@@ -31,7 +31,7 @@ function ContactInfo() {
          {tContact("get_back_to_you")}
         </p>
         <p>
-          <b>support@xmentor.vn</b>
+          <b>support@jlpt.vn</b>
         </p>
       </div>
       <div className="shadow social-info p-4 rounded">

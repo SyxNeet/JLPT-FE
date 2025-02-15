@@ -134,7 +134,7 @@ function NavigationBar() {
           >
             <Image
               src="/images/logo-96.png"
-              alt="X-Mentor logo"
+              alt="JLPT logo"
               width={32}
               height={32}
               loading="eager"
@@ -150,9 +150,6 @@ function NavigationBar() {
                 {isLoggedIn ? (
                   <Nav.Menu icon={profileElement}>
                     <Nav>
-                      <Nav.Item as={NavLink} href="/my-course">
-                        {tHeader("my_courses")}
-                      </Nav.Item>
                       <Nav.Item as={NavLink} href="/profile">
                         {tHeader("my_profile")}
                       </Nav.Item>

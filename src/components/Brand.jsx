@@ -8,11 +8,11 @@ const Brand = (props) => {
     <Stack className="brand" {...props} as={Link} href="/">
       <Image
         src="/images/logo-96.png"
-        alt="X-Mentor logo"
+        alt="JLPT logo"
         width={32}
         height={32}
       />
-      <span style={{ marginLeft: 14 }}>X-Mentor</span>
+      <span style={{ marginLeft: 14 }}>JLPT</span>
     </Stack>
   );
 };

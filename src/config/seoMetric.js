@@ -1,5 +1,5 @@
 export const defaultMetaData = {
-  title: "X-Mentor Academy",
+  title: "JLPT Academy",
   description:
     "Access over 250 IT certification practice tests. Study and practice at your preferred pace using our exclusive content. Enhance your skills today to pave the way for a more promising future.",
   favicon: "/favicon.ico",

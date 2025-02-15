@@ -70,15 +70,7 @@ function MetaData(props) {
               "description": description,
               "author": {
                 "@type": "Person",
-                "name": "XMentor",
-              },
-              "publisher": {
-                "@type": "Organization",
-                "name": "XMentor",
-                "logo": {
-                  "@type": "ImageObject",
-                  "url": "https://api.xmentor.vn/public/logo/XMentorLogo.png"
-                }
+                "name": "JLPT",
               }
             })
           }}

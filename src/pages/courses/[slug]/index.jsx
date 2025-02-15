@@ -112,7 +112,6 @@ function CourseDetailPage({ course }) {
   const metaData = {
     title: `${course.name} - ${tCommon("x_mentor")}`,
     image: `/images/courses/${course.slug}.jpg`,
-    canonicalUrl: `https://xmentor.vn/vi/courses/${course.slug}`,
     ogTypeArticle: true,
     isFollow: true,
   };

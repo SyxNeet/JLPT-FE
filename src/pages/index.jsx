@@ -25,7 +25,6 @@ export async function getStaticProps({ locale }) {
 export default function Home({ bestCourses, trendingCourses }) {
   return (
     <PageContainer metaData={{
-      canonicalUrl: `https://xmentor.vn`,
       isFollow: true,
     }}>
       <IntroductionSection />

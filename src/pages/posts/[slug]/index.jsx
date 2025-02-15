@@ -55,7 +55,6 @@ function PostDetail({ post, relatedPost, locale }) {
 
   const metaData = {
     title: `${post.title}`,
-    canonicalUrl: `https://xmentor.vn/vi/posts/${post.slug}`,
     ogTypeArticle: true,
     description: post.description,
     isFollow: true,
@@ -124,7 +123,7 @@ function PostDetail({ post, relatedPost, locale }) {
       metaData={metaData}>
       <div className="bg-gradient-1 py-5 d-flex justify-content-center align-items-center flex-wrap gap-4">
         <div className="my-5 d-flex justify-content-center flex-column align-items-center text-uppercase text-light">
-          <div className="display-4">X-Mentor</div>
+          <div className="display-4">JLPT</div>
           <div>{"Your future's navigator"}</div>
         </div>
         <Image
@@ -148,7 +147,7 @@ function PostDetail({ post, relatedPost, locale }) {
             <h1>{post.title.toUpperCase()}</h1>
             <div>
               <i>
-                Viết bởi: xmentor | {post.created_at}
+                Viết bởi: admin | {post.created_at}
               </i>
             </div>
           </Col>

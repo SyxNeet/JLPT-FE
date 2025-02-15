@@ -51,7 +51,6 @@ const userInfoFormModel = Schema.Model({
 
 const TABS = {
   USER_INFO: "USER_INFO",
-  ORDER_HISTORY: "ORDER_HISTORY",
   CHANGE_PWD: "CHANGE_PWD",
 };
 
@@ -249,33 +248,7 @@ function ProfilePage({ user, order_user}) {
           </Col>
         </Row>
       </Grid>
-
-
-      <hr></hr>
-      <Row className="show-grid d-flex align-items-center pt-3 pb-3">
-        <Col xs={24} sm={24} md={6}>
-          <div className="d-flex justify-content-center">
-            <Avatar circle className="me-2" style={{ background: "#111", width:"6em", height:"6em" }}>
-              {getAvatarCharacter(user.name)}
-            </Avatar>
-          </div>
-        </Col>
-        <Col xs={24} sm={24} md={12}>
-            <div style={{"marginLeft": "20px"}}>
-            <Button appearance="ghost" active>
-              {tProfile("update_avatar")}
-            </Button>
-            <div className="mt-2">
-              <h6 style={{ fontSize: '14px', color: 'gray' }}>{tProfile("please_select_an_image_smaller_than_5mb")}</h6>
-            </div>
-            <div>
-              <h6 style={{ fontSize: '14px', color: 'gray' }}>{tProfile("choose_an_appropriate,_non-offensive_image")}</h6>
-            </div>
-          </div>
-        </Col>
-      </Row>
-
-      
+     
       <hr></hr>
       <h4>{tProfile("my_information")}</h4>
       <p style={{paddingBottom: 10}}>{tProfile("update_information.")}</p>
@@ -516,7 +489,6 @@ function ProfilePage({ user, order_user}) {
     const tabsMap = {
       [TABS.USER_INFO]: renderUserInforForm,
       [TABS.CHANGE_PWD]: renderPasswordForm,
-      [TABS.ORDER_HISTORY]: renderOrderHistoryForm,
     };
 
     return tabsMap[activeTab]();
@@ -556,14 +528,6 @@ function ProfilePage({ user, order_user}) {
                 style={{ flex: '1 1 0%' }}
               >
                 <span className="nav-text">{tProfile("change_password")}</span>
-              </Nav.Item>
-              <Nav.Item
-                eventKey={TABS.ORDER_HISTORY}
-                className={clsx({ "bg-light": activeTab === TABS.ORDER_HISTORY })}
-                icon={<MdShoppingCart />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">{tProfile("order_history")}</span>
               </Nav.Item>
             </Nav>
           </Col>

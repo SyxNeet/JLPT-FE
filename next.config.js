@@ -22,11 +22,6 @@ const nextConfig = {
         pathname: "/**",
       },
       {
-        protocol: "https",
-        hostname: "api.xmentor.vn",
-        pathname: "/**",
-      },
-      {
         protocol: "http",
         hostname: "localhost",
       },

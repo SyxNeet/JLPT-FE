@@ -33,7 +33,7 @@ function ContactUsPage() {
     >
       <div className="bg-gradient-1 py-5 d-flex justify-content-center align-items-center flex-wrap gap-4">
         <div className="my-5 d-flex justify-content-center flex-column align-items-center text-uppercase text-light">
-          <h1>X-Mentor</h1>
+          <h1>JLPT</h1>
           <h5>Your future&apos;s navigator</h5>
         </div>
         <Image

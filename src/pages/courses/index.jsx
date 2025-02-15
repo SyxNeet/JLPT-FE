@@ -269,7 +269,6 @@ function CoursePage({ query }) {
       className="full-height"
       metaData={{
         title: tCourses("meta_title"),
-        canonicalUrl: `https://xmentor.vn/vi/courses`,
         isFollow: true,
       }}
     >

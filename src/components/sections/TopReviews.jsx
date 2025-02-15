@@ -11,7 +11,7 @@ const mockReviewData = [
     rating: 5.0,
     feedbackTitle: "A Comprehensive Learning Platform",
     feedbackContent:
-      "XMentor offers a well-rounded combination of course materials, videos, exercises, hands-on practice, and exam questions with answers. It's a holistic solution for preparing for exams, acquiring knowledge, and enhancing skills, with a special focus on cloud-based learning.",
+      "JLPT offers a well-rounded combination of course materials, videos, exercises, hands-on practice, and exam questions with answers. It's a holistic solution for preparing for exams, acquiring knowledge, and enhancing skills, with a special focus on cloud-based learning.",
   },
   {
     name: "Tran Van Thanh",
@@ -19,7 +19,7 @@ const mockReviewData = [
     rating: 5.0,
     feedbackTitle: "Key to Certification Success",
     feedbackContent:
-      "I discovered XMentor two years ago and utilized it to achieve my certifications. This platform is exceptional for practicing and obtaining the certifications you desire. Extensive practice with exam questions boosted my confidence. I wholeheartedly recommend it to anyone seeking knowledge and certification success.",
+      "I discovered JLPT two years ago and utilized it to achieve my certifications. This platform is exceptional for practicing and obtaining the certifications you desire. Extensive practice with exam questions boosted my confidence. I wholeheartedly recommend it to anyone seeking knowledge and certification success.",
   },
   {
     name: "Quoc Nguyen",
@@ -27,7 +27,7 @@ const mockReviewData = [
     rating: 5.0,
     feedbackTitle: "Outstanding Practice Examinations",
     feedbackContent:
-      "The practice exams on XMentor are impressive and ensure exam success. The detailed explanations provided will help you master the essential concepts required for your certifications.",
+      "The practice exams on JLPT are impressive and ensure exam success. The detailed explanations provided will help you master the essential concepts required for your certifications.",
   },
   {
     name: "Hoang Tran",
@@ -35,15 +35,15 @@ const mockReviewData = [
     rating: 5.0,
     feedbackTitle: "Learning and Succeeding in Certifications",
     feedbackContent:
-      "My goal was to attain certification and gain a deep understanding of AWS. With XMentor, I not only learned but also passed the certification, acquiring a solid grasp of the topics.",
+      "My goal was to attain certification and gain a deep understanding of AWS. With JLPT, I not only learned but also passed the certification, acquiring a solid grasp of the topics.",
   },
   {
     name: "Nguyen Van Duy",
     jobRole: "Software Engineer",
     rating: 5.0,
-    feedbackTitle: "XMentor is the Ultimate IT Certification Companion",
+    feedbackTitle: "JLPT is the Ultimate IT Certification Companion",
     feedbackContent:
-      "Whether it's AWS, Azure, or any technology, XMentor is the ultimate platform for IT certification preparation. It's consistently delivered value, helping me successfully complete all my exams through its practice questions and labs, fostering confidence and knowledge acquisition.",
+      "Whether it's AWS, Azure, or any technology, JLPT is the ultimate platform for IT certification preparation. It's consistently delivered value, helping me successfully complete all my exams through its practice questions and labs, fostering confidence and knowledge acquisition.",
   },
 ];
 
