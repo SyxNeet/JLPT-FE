@@ -1,0 +1,211 @@
+import DetailError from "@/utils/DetailError";
+import api from "./api";
+import { cleanObject } from "@/utils/objectUtils";
+
+export const AUTH_ERROR = {
+  UNVERIFIED_EMAIL: "UNVERIFIED_EMAIL",
+};
+
+const authService = {
+  login: async ({ email, password, code }) => {
+    try {
+      let response = {};
+      // login with Google
+      if (code) {
+        response = await api.post("/api/auth/google/login", { code });
+      } else {
+        // login with email & password
+        response = await api.post("/api/auth/login", { email, password });
+      }
+
+      if (response.success) {
+        return response.data;
+      }
+
+      // return error
+      return response;
+    } catch (error) {
+      return new DetailError(error.message, "LOGIN_FAILED");
+    }
+  },
+
+  register: async ({ email, name, password }) => {
+    try {
+      return await api.post("/api/auth/register", {
+        email,
+        name,
+        password,
+      });
+    } catch (error) {
+      return new DetailError(error.message, "REGISTER_FAILED");
+    }
+  },
+
+  getUserInfo: async (options) => {
+    try {
+      const response = await api.get("/api/auth/me", options);
+
+      if (response.success) {
+        return response.data;
+      } else {
+        throw new Error(response?.error?.detail || "Some error occured!");
+      }
+    } catch (error) {
+      console.log("Can not get user info:", error?.message);
+      return null;
+    }
+  },
+  
+  getUserOrders: async (options, page, page_size) => {
+    const params = { page, page_size };
+    try {
+      const response = await api.get("/api/orders/me", {
+        params,
+        ...options,
+      });
+  
+      if (response.success) {
+        return response;
+      } else {
+        throw new Error(response?.error?.detail || "Some error occurred!");
+      }
+    } catch (error) {
+      console.log("Can not get user orders:", error?.message);
+      return null;
+    }
+  },
+
+  updateUserInfo: async ({ name, phone, job_title, address }, options) => {
+    const payload = cleanObject({ name, phone, job_title, address });
+
+    try {
+      const response = await api.patch("/api/auth/me", payload, options);
+
+      if (response.success) {
+        return response.success;
+      } else {
+        throw new Error(response?.error?.detail || "Some error occured!");
+      }
+    } catch (error) {
+      console.log("Can not update user info:", error?.message);
+      return false;
+    }
+  },
+
+  changePassword: async ({ currentPassword, newPassword }, options) => {
+    try {
+      const response = await api.post(
+        "/api/auth/change-password",
+        { current_password: currentPassword, new_password: newPassword },
+        options
+      );
+
+      if (response.success) {
+        return response.success;
+      } else {
+        throw new Error(response?.error?.detail || "Some error occured!");
+      }
+    } catch (error) {
+      console.log("Can not change password:", error?.message);
+      return false;
+    }
+  },
+
+  forgotPassword: async ({ email }) => {
+    try {
+      const response = await api.post("/api/auth/forget-password", {
+        email,
+      });
+
+      if (response.success) {
+        return { success: true };
+      } else {
+        throw new Error(response?.error?.detail || "Some error occured!");
+      }
+    } catch (error) {
+      console.log("Can not reset password:", error?.message);
+      return {
+        error: error.message,
+      };
+    }
+  },
+
+  requestVerifyEmail: async ({ email }) => {
+    try {
+      const response = await api.post("/api/auth/request-verify-mail", {
+        email,
+      });
+
+      if (response.success) {
+        return { success: true };
+      } else {
+        throw new Error(response?.error?.detail || "Some error occured!");
+      }
+    } catch (error) {
+      console.log("Can not request to verify email:", error?.message);
+      return {
+        error: error.message,
+      };
+    }
+  },
+
+  verifyEmail: async (token) => {
+    try {
+      const response = await api.post("/api/auth/request-verify-mail", {
+        token,
+      });
+
+      if (response.success) {
+        return { success: true };
+      } else {
+        throw new Error(response?.error?.detail || "Some error occured!");
+      }
+    } catch (error) {
+      console.log("Can not verify email:", error?.message);
+      return {
+        error: error.message,
+      };
+    }
+  },
+
+  resetPassword: async ({ password, token }) => {
+    try {
+      const response = await api.post("/api/auth/reset-password", {
+        password,
+        token,
+      });
+
+      if (response.success) {
+        return response.success;
+      } else {
+        throw new Error(response?.error?.detail || "Some error occured!");
+      }
+    } catch (error) {
+      console.log("Can not reset password:", error?.message);
+      return false;
+    }
+  },
+
+  getGoogleLoginUrl: async () => {
+    try {
+      const response = await api.get("/api/auth/google/login-url");
+      if (response.success) {
+        return response.data.login_url;
+      }
+    } catch (error) {
+      return null;
+    }
+  },
+
+  // TODO: hasn't implemented yet - BE remove token
+  logout: async () => {
+    try {
+      const response = await api.post("/api/auth/logout");
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+};
+
+export default authService;

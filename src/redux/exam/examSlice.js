@@ -1,0 +1,150 @@
+import { createSlice, createSelector } from "@reduxjs/toolkit";
+import { HYDRATE } from "next-redux-wrapper";
+import { EXAM_MODE, checkQuizAnswer } from "./examHelper";
+
+const examSlice = createSlice({
+  name: "exam",
+  initialState: {
+    error: null,
+    isLoading: false,
+    quizData: null,
+    activeQuizIndex: 0,
+    isSubmitted: false,
+    quizResultId: null,
+    examMode: null,
+  },
+
+  reducers: {
+    examActionStart: (state) => {
+      state.isLoading = true;
+      state.error = null;
+    },
+
+    examActionFailure: (state, action) => {
+      state.isLoading = false;
+      state.error = action.payload;
+    },
+
+    examActionFinished: (state, action) => {
+      state.isLoading = false;
+      state.error = null;
+    },
+
+    setActiveQuizIndex: (state, action) => {
+      const newIndex = action.payload;
+
+      if (newIndex >= 0 && newIndex < state.quizData?.exam?.length) {
+        state.activeQuizIndex = newIndex;
+      }
+    },
+
+    setQuizCheckResult: (state) => {
+      state.quizData.exam[state.activeQuizIndex].isCheckedResult = true;
+    },
+
+    setQuizData: (state, action) => {
+      state.quizData = action.payload;
+    },
+
+    setSubmitStatus: (state, action) => {
+      state.isSubmitted = action.payload;
+    },
+
+    updateExamMode: (state, action) => {
+      state.examMode = action.payload;
+    },
+
+    updateQuizAnswer: (state, action) => {
+      const { index, user_answer } = action.payload;
+
+      state.quizData.exam[index].user_answer = user_answer;
+    },
+
+    updateQuizFlag: (state, action) => {
+      const { index, isFlagged } = action.payload;
+      state.quizData.exam[index].isFlagged = isFlagged;
+    },
+
+    updateSubmitStatus: (state, action) => {
+      state.isSubmitted = true;
+      state.quizResultId = action.payload;
+    },
+  },
+
+  extraReducers: {
+    [HYDRATE]: (state, action) => {
+      return {
+        ...state,
+        ...action.payload.exam,
+      };
+    },
+  },
+});
+
+/**
+ * SELECTORS
+ */
+
+const selectQuizData = (state) => state.exam.quizData;
+
+export const selectIsPracticeMode = (state) =>
+  state.exam.examMode === EXAM_MODE.PRACTICE;
+
+export const selectQuizInfo = createSelector(selectQuizData, (quizData) => {
+  const quizInfo = {
+    ...quizData,
+  };
+
+  // remove redundant field
+  delete quizInfo.exam;
+
+  return quizInfo;
+});
+
+export const selectQuizList = createSelector(selectQuizData, (quizData) => {
+  const quizList = quizData.exam || [];
+
+  return quizList.map((quiz) => {
+    return {
+      ...quiz,
+      isAnswered: quiz.user_answer?.length > 0,
+      isCorrect: checkQuizAnswer(quiz),
+    };
+  });
+});
+
+export const selectActiveQuiz = createSelector(
+  selectQuizList,
+  (state) => state.exam.activeQuizIndex,
+  (quizList, index) => {
+    return quizList[index];
+  }
+);
+
+export const selectExamResult = createSelector(selectQuizData, (quizData) => {
+  const quizInfo = {
+    ...quizData,
+  };
+
+  // remove redundant fields
+  delete quizInfo.exam;
+  delete quizInfo.quiz_info;
+
+  return quizInfo;
+});
+
+export const {
+  examActionStart,
+  examActionFailure,
+  examActionFinished,
+  setActiveQuizIndex,
+  setQuizCheckResult,
+  setQuizData,
+  setSubmitStatus,
+  updateExamMode,
+  updateQuizAnswer,
+  updateQuizFlag,
+  updateSubmitStatus,
+} = examSlice.actions;
+
+export default examSlice.reducer;

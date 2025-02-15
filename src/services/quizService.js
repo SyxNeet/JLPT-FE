@@ -1,0 +1,156 @@
+import api from "./api";
+
+function formatExamBeforeSubmit(quiz) {
+  const {
+    id,
+    score = 0,
+    total_time = 0,
+    question_count,
+    correct_answer = 0,
+    is_pass = false,
+    exam,
+  } = quiz;
+
+  const answer_detail = exam.map(({ id, user_answer }) => ({
+    quiz_question_id: id,
+    user_answer,
+  }));
+
+  return {
+    quiz_id: id,
+    score,
+    total_time,
+    question_count,
+    correct_answer,
+    is_pass,
+    answer_detail,
+  };
+}
+
+function formatQuizList(quizList) {
+  return quizList.map((quiz) => {
+    return {
+      ...quiz,
+      // add id (index) for each answer in list_answer
+      list_answer: quiz.list_answer.map((answer, index) => ({
+        ...answer,
+        id: `${index}`,
+      })),
+    };
+  });
+}
+
+const quizService = {
+  getQuizDetailById: async (id, options) => {
+    if (!id) {
+      return null;
+    }
+
+    try {
+      const response = await api.get(`/api/exam/quizzes/${id}`, options);
+
+      if (response.success && response.data?.id) {
+        return response.data;
+      }
+    } catch (error) {
+      console.log("Can not get quiz detail ", error.message);
+    }
+
+    return null;
+  },
+
+  getQuizzesListById: async (id, options) => {
+    if (!id) {
+      return null;
+    }
+
+    try {
+      const response = await api.get(
+        `/api/exam/quizzes/${id}/full-exam`,
+        options
+      );
+
+      if (response.success && response.data?.id) {
+        const quizData = response.data;
+        quizData.exam = formatQuizList(quizData.exam);
+
+        return quizData;
+      }
+    } catch (error) {
+      console.log("Can not get quiz detail ", error.message);
+    }
+
+    return null;
+  },
+
+  getQuizHistories: async (id, options) => {
+    if (!id) {
+      return null;
+    }
+
+    try {
+      const response = await api.get(
+        `/api/exam/quizzes/${id}//my-answer-histories`,
+        options
+      );
+
+      if (response.success && response.data?.length) {
+        return response.data;
+      }
+    } catch (error) {
+      console.log("Can not get quiz histories ", error.message);
+    }
+
+    return [];
+  },
+
+  getExamAnswerHistory: async (id, options) => {
+    if (!id) {
+      return null;
+    }
+
+    try {
+      const response = await api.get(
+        `/api/exam/quiz-answer-histories/${id}`,
+        options
+      );
+
+      if (response.success && response.data?.id) {
+        const quizData = response.data;
+        quizData.exam = formatQuizList(quizData.answer_detail);
+
+        delete quizData.answer_detail;
+
+        return quizData;
+      }
+    } catch (error) {
+      console.log("Can not get exam quiz answer history ", error.message);
+    }
+
+    return {};
+  },
+
+  submitExam: async (quiz) => {
+    if (!quiz?.id) {
+      return false;
+    }
+
+    try {
+      const convertedData = formatExamBeforeSubmit(quiz);
+      const response = await api.post(
+        `/api/exam/quizzes/submit`,
+        convertedData
+      );
+
+      if (response.success && response.data?.id) {
+        return response.data.id;
+      }
+    } catch (error) {
+      console.log("Can not submit exam ", error.message);
+    }
+
+    return false;
+  },
+};
+
+export default quizService;

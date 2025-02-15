@@ -1,0 +1,9 @@
+# *
+User-agent: *
+Allow: /
+
+# Host
+Host: https://xmentor.vn
+
+# Sitemaps
+Sitemap: https://xmentor.vn/sitemap.xml
