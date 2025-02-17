@@ -128,7 +128,7 @@ const SignUp = () => {
 
       // reset error to avoid error message is shown up when user navigates to sign-in page
       dispatch(
-        setAuthState({
+        resetAuthState({
           error: null,
           errorCode: null,
         })

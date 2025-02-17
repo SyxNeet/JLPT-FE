@@ -16,6 +16,7 @@ import {
   Placeholder,
   Row,
   Stack,
+  SelectPicker,
 } from "rsuite";
 import Breadcrumb, {
   breadcrumbItems,
@@ -42,6 +43,22 @@ import useLocale from "@/hooks/useLocale";
 
 const FILTER_BOX_CLASS_NAME = "course-filter-container";
 const SEARCH_DELAY_TIME = 400;
+
+const levelOptions = [
+  { label: "N1", value: "N1" },
+  { label: "N2", value: "N2" },
+  { label: "N3", value: "N3" },
+  { label: "N4", value: "N4" },
+  { label: "N5", value: "N5" },
+];
+
+const yearOptions = [
+  { label: "2025", value: "2025" },
+  { label: "2024", value: "2024" },
+  { label: "2023", value: "2023" },
+  { label: "2022", value: "2022" },
+  { label: "2021", value: "2021" },
+];
 
 const breadcrumbs = [
   {
@@ -100,6 +117,8 @@ function CoursePage({ query }) {
   );
 
   const [searchKey, setSearchKey] = useState(query.keyword || "");
+  const [selectedLevel, setSelectedLevel] = useState(query.level || null);
+  const [selectedYear, setSelectedYear] = useState(query.year || null);
 
   const {
     data: categoryList = staticCategories,
@@ -150,6 +169,16 @@ function CoursePage({ query }) {
     if (screenSize.isSmallerThan.lg) {
       toggleShowFilter();
     }
+  };
+
+  const handleChangeLevel = (value) => {
+    setSelectedLevel(value);
+    setCourseListQuery((query) => ({ ...query, level: value, page: 1 }));
+  };
+
+  const handleChangeYear = (value) => {
+    setSelectedYear(value);
+    setCourseListQuery((query) => ({ ...query, year: value, page: 1 }));
   };
 
   const filterBoxFooter = () => {
@@ -287,6 +316,22 @@ function CoursePage({ query }) {
                 <SearchIcon />
               </InputGroup.Button>
             </InputGroup>
+          </Stack>
+          <Stack justifyContent="center" className="mt-3">
+            <SelectPicker
+              data={levelOptions}
+              value={selectedLevel}
+              onChange={handleChangeLevel}
+              placeholder="Select Level"
+              style={{ width: 200 }}
+            />
+            <SelectPicker
+              data={yearOptions}
+              value={selectedYear}
+              onChange={handleChangeYear}
+              placeholder="Select Year"
+              style={{ width: 200, marginLeft: 10 }}
+            />
           </Stack>
         </Content>
       </div>

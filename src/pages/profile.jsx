@@ -15,6 +15,7 @@ import clsx from "clsx";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import useLocale from "@/hooks/useLocale";
 import { useRouter } from 'next/router';
+import jwt from 'jsonwebtoken';
 
 const { StringType } = Schema.Types;
 
@@ -61,17 +62,21 @@ const defaultPasswordFormValues = {
 };
 
 export async function getServerSideProps({ req, locale, query }) {
-  
+  const token = req.headers.authorization.split(' ')[1];
+  const decodedToken = jwt.decode(token);
+  const userId = decodedToken.id;
+
   const user = await authService.getUserInfo({
     headers: req.headers,
+    userId: userId,
   });
 
   const page = parseInt(query.page) || 1;
 
   const order_user = await authService.getUserOrders({
     headers: req.headers,
+    userId: userId,
   }, page, 10);
-  
 
   const translation = await serverSideTranslations(
     locale,

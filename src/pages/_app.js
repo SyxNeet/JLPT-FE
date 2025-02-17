@@ -14,7 +14,7 @@ import { useEffect } from "react";
 import { getToken, getUser } from "@/utils/storageUtils";
 import { ScreenSizeProvider } from "@/contexts/ScreenSizeContext";
 import Footer from "@/components/shared/Footer";
-import FacebookChatPlugin from "@/components/social-media/FacebookChatPlugin";
+// import FacebookChatPlugin from "@/components/social-media/FacebookChatPlugin";
 
 import nextI18NextConfig from "../../next-i18next.config";
 
@@ -69,7 +69,7 @@ function App({ Component, ...rest }) {
             <Component {...props.pageProps} />
             <PrivateRoute condition={showNav}>
               <Footer />
-              <FacebookChatPlugin />
+              {/* <FacebookChatPlugin /> */}
             </PrivateRoute>
           </IconContext.Provider>
         </CustomProvider>
