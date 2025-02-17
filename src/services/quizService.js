@@ -41,6 +41,23 @@ function formatQuizList(quizList) {
 }
 
 const quizService = {
+  searchQuiz: async (query, options) => {
+    try {
+      const response = await api.get("/api/exam/quizzes/search", {
+        params: query,
+        ...options,
+      });
+
+      if (response.success && response.data?.data?.length) {
+        return response.data;
+      }
+    } catch (error) {
+      console.log("Can not get quiz list ", error.message);
+    }
+
+
+    return {};
+  },
   getQuizDetailById: async (id, options) => {
     if (!id) {
       return null;
@@ -48,7 +65,7 @@ const quizService = {
 
     try {
       const response = await api.get(`/api/exam/quizzes/${id}`, options);
-
+      console.log("response", response);
       if (response.success && response.data?.id) {
         return response.data;
       }

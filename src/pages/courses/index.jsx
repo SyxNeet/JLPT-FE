@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { useEffect, useMemo, useState } from "react";
 
 // components
+import Breadcrumb from "@/components/Navigation/Breadcrumb";
 import {
   Button,
   CheckTreePicker,
@@ -18,31 +18,27 @@ import {
   Stack,
   SelectPicker,
 } from "rsuite";
-import Breadcrumb, {
-  breadcrumbItems,
-} from "@/components/Navigation/Breadcrumb";
 
 // icons
 import CloseIcon from "@rsuite/icons/Close";
-import CourseCard from "@/components/courses/CourseCard";
 import SearchIcon from "@rsuite/icons/Search";
 
 // hooks
-import useToggle from "@/hooks/useToggle";
-import useSWR from "swr";
-import { useRouter } from "next/router";
 import { useScreenSize } from "@/contexts/ScreenSizeContext";
+import useToggle from "@/hooks/useToggle";
+import { useRouter } from "next/router";
+import useSWR from "swr";
 
 // others
-import { courseService } from "@/services";
 import PageContainer from "@/components/common/PageContainer";
+import { quizService } from "@/services";
+import { SEARCH_DELAY_TIME } from "@/utils/constant";
 import { debounce } from "lodash-es";
-import staticCategories from "@/static-contents/staticCategories";
-import { combineListLocales, localeItems } from "@/config/localeConfig";
-import useLocale from "@/hooks/useLocale";
+import QuizCard from "@/components/quiz/QuizCard";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { combineListLocales } from "@/config/localeConfig";
 
-const FILTER_BOX_CLASS_NAME = "course-filter-container";
-const SEARCH_DELAY_TIME = 400;
+const FILTER_BOX_CLASS_NAME = "source-filter-container";
 
 const levelOptions = [
   { label: "N1", value: "N1" },
@@ -62,20 +58,16 @@ const yearOptions = [
 
 const breadcrumbs = [
   {
-    name: breadcrumbItems.home,
+    name: "Home",
     url: "/",
     isActive: false,
   },
   {
-    name: breadcrumbItems.courses,
-    url: "/courses",
+    name: "Sources",
+    url: "/sources",
     isActive: true,
   },
 ];
-
-const CourseItemComponent = (item) => {
-  return <div className="text-ellipsis">{item.label}</div>;
-};
 
 function getQueryData(query = {}) {
   const categoryIds = query.category_ids;
@@ -93,10 +85,14 @@ function getQueryData(query = {}) {
   };
 }
 
+function formatQuery(query = {}) {
+  return { ...query };
+}
+
 export async function getServerSideProps({ query, locale }) {
   const translation = await serverSideTranslations(
     locale,
-    combineListLocales(localeItems.searchCourse, localeItems.courseCard)
+    combineListLocales()
   );
 
   return {
@@ -107,12 +103,10 @@ export async function getServerSideProps({ query, locale }) {
   };
 }
 
-function CoursePage({ query }) {
-  const { t: tButton } = useLocale(localeItems.button);
-  const { t: tCourses } = useLocale(localeItems.searchCourse);
+function SourcesPage({ query }) {
   const router = useRouter();
 
-  const [courseListQuery, setCourseListQuery] = useState(() =>
+  const [sourceListQuery, setCourseListQuery] = useState(() =>
     getQueryData(query)
   );
 
@@ -121,17 +115,11 @@ function CoursePage({ query }) {
   const [selectedYear, setSelectedYear] = useState(query.year || null);
 
   const {
-    data: categoryList = staticCategories,
-    error: categoryListError,
-    isLoading: categoryListIsLoading,
-  } = useSWR("groupCategories", () => courseService.getGroupCategories());
-
-  const {
-    data: { data: courseList, totalPage } = {},
+    data: { data: sourceList, totalPage } = {},
     error: courseListError,
-    isLoading: courseListIsLoading,
-  } = useSWR(["courseList", courseListQuery], () =>
-    courseService.searchCourses(courseListQuery)
+    isLoading: sourceListIsLoading,
+  } = useSWR(["sourceList", sourceListQuery], () =>
+    quizService.searchQuiz(formatQuery(sourceListQuery))
   );
 
   const [showFilter, toggleShowFilter] = useToggle(false);
@@ -159,6 +147,7 @@ function CoursePage({ query }) {
       }, SEARCH_DELAY_TIME),
     []
   );
+
 
   const handleChangeSearchKeyword = (value) => {
     setSearchKey(value);
@@ -190,14 +179,14 @@ function CoursePage({ query }) {
     return (
       <Stack justifyContent="flex-end" className="p-3">
         <Button onClick={handleToggleFilter} endIcon={<CloseIcon />}>
-          {tButton("close")}
+          Close
         </Button>
       </Stack>
     );
   };
 
-  const renderCourseList = () => {
-    if (courseListIsLoading) {
+  const renderSourceList = () => {
+    if (sourceListIsLoading) {
       // TODO: Improve loading card placeholder
       return (
         <div>
@@ -207,22 +196,19 @@ function CoursePage({ query }) {
       );
     }
 
-    if (!courseList?.length) {
+    if (!sourceList?.length) {
       return (
-        <Message showIcon type="info" header={tCourses("no_result_title")}>
-          {tCourses("no_result_description")}
+        <Message showIcon type="info" header="No Results Found">
+          Sorry, no results match your selected search/filter criteria. Please
+          try again with different criteria.
         </Message>
       );
     }
 
     return (
-      <div className="card-list-grid">
-        {courseList.map((item) => (
-          <CourseCard
-            key={item.id}
-            {...item}
-            className="horizontal-layout-desktop"
-          />
+      <div className="source-list-grid">
+        {sourceList.map((item) => (
+          <QuizCard key={item.id} {...item} />
         ))}
       </div>
     );
@@ -230,7 +216,7 @@ function CoursePage({ query }) {
 
   const handleChangePage = (page) => {
     const newQuery = {
-      ...courseListQuery,
+      ...sourceListQuery,
       page,
     };
 
@@ -238,16 +224,19 @@ function CoursePage({ query }) {
   };
 
   const handleChangeFilterCategory = (value) => {
-    setCourseListQuery((query) => ({ ...query, category_ids: value, page: 1 }));
+    setCourseListQuery((query) => ({
+      ...query,
+      category_ids: value.flat(),
+      page: 1,
+    }));
   };
-
   useEffect(() => {
     router.push({
       pathname: router.pathname,
-      query: courseListQuery,
+      query: sourceListQuery,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [courseListQuery]);
+  }, [sourceListQuery]);
 
   useEffect(() => {
     // hide filter in md & lower devices ann show it in large device by default
@@ -272,7 +261,7 @@ function CoursePage({ query }) {
   }, [screenSize.breakpoint]);
 
   const renderPagination = () => {
-    return courseList?.length ? (
+    return sourceList?.length ? (
       <Stack justifyContent="center">
         <Pagination
           className="mt-4"
@@ -283,7 +272,7 @@ function CoursePage({ query }) {
           size="sm"
           total={totalPage}
           limit={1}
-          activePage={+(courseListQuery.page || 1)}
+          activePage={+(sourceListQuery.page || 1)}
           onChangePage={handleChangePage}
           boundaryLinks
           ellipsis
@@ -297,9 +286,10 @@ function CoursePage({ query }) {
     <PageContainer
       className="full-height"
       metaData={{
-        title: tCourses("meta_title"),
+        title: "Search sources",
         isFollow: true,
-      }}
+        canonicalUrl: `https://xmentor.vn/vi/sources`,
+     }}
     >
       <div className="bg-gradient-5 pt-4 pb-5">
         <Content className="container">
@@ -307,10 +297,10 @@ function CoursePage({ query }) {
           <Stack justifyContent="center">
             <InputGroup inside>
               <Input
-                placeholder={tCourses("search_placeholder")}
+                placeholder="Search courses name..."
                 value={searchKey}
                 onChange={handleChangeSearchKeyword}
-                style={{ width: screenSize.isGreaterThan.xs ? 360 : 240 }}
+                style={{ width: 360 }}
               />
               <InputGroup.Button>
                 <SearchIcon />
@@ -338,8 +328,8 @@ function CoursePage({ query }) {
 
       <Content className="container mt-3 mb-5">
         <Row>
-          <Col xs={24} md={24} lg={24}>
-            <div className="ps-lg-3">{renderCourseList()}</div>
+          <Col xs={24} md={24} lg={18}>
+            <div className="ps-lg-3">{renderSourceList()}</div>
             {renderPagination()}
           </Col>
         </Row>
@@ -348,4 +338,4 @@ function CoursePage({ query }) {
   );
 }
 
-export default CoursePage;
+export default SourcesPage;
