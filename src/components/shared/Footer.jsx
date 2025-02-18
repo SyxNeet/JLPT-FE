@@ -17,7 +17,7 @@ function Footer() {
         <Row>
           <Col lg={8} sm={24}>
             <h5>{tCommon("x_mentor_academy")}</h5>
-            <p>{tFooter("description")}</p>
+            <p>Truy cập các bài kiểm tra thực hành với chứng chỉ Nhật Bản. Học tập và thực hành theo tốc độ ưa thích của bạn bằng cách sử dụng nội dung độc quyền của chúng tôi. Hãy nâng cao kỹ năng của bạn ngay hôm nay để mở đường cho một tương lai hứa hẹn hơn.</p>
           </Col>
           <Col lgPush={1} lg={7} sm={10}>
             <h5>{tFooter("navigation")}</h5>
@@ -27,13 +27,13 @@ function Footer() {
                 <NavLink href="/">{tHeader("home")}</NavLink>
               </li>
               <li>
-                <NavLink href="/courses">{tHeader("search_courses")}</NavLink>
+                <NavLink href="/courses">{tHeader("Blog")}</NavLink>
               </li>
               <li>
-                <NavLink href="/sources">{tHeader("share_source")}</NavLink>
+                {/* <NavLink href="/sources">{tHeader("share_source")}</NavLink> */}
               </li>
               <li>
-                <NavLink href="/about-us">{tHeader("about_us")}</NavLink>
+                {/* <NavLink href="/about-us">{tHeader("about_us")}</NavLink> */}
               </li>
             </ul>
           </Col>

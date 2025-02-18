@@ -10,10 +10,28 @@ function ExamSimulator() {
   const { t: tButton } = useTranslation(localeItems.button);
 
   return (
-    <div className="container py-5">
+    <div className="container ">
       <Row className="d-flex flex-wrap align-items-center">
+        
+        <Col
+          xs={24}
+          md={12}
+          className="py-3 d-flex flex-column align-items-center "
+        >
+          {/* <h2 className="mb-3">{tHome("exam_simulator")}</h2>
+          <p className="lead mb-3">{tHome("exam_description")}</p>
+          <Button
+            size="lg"
+            appearance="ghost"
+            className="rounded-pill px-4 w-fit-content px-4 py-3 text-18 border-3"
+            as={NavLink}
+            href="/courses"
+          >
+            {tButton("try_it_now")}
+          </Button> */}
+        </Col>
         <Col xs={24} md={12}>
-          <Image
+          {/* <Image
             src="/images/sections/online-test.svg"
             alt="Exam simulator"
             width="400"
@@ -25,24 +43,7 @@ function ExamSimulator() {
               maxWidth: "400px",
               display: "block",
             }}
-          />
-        </Col>
-        <Col
-          xs={24}
-          md={12}
-          className="py-3 d-flex flex-column align-items-center "
-        >
-          <h2 className="mb-3">{tHome("exam_simulator")}</h2>
-          <p className="lead mb-3">{tHome("exam_description")}</p>
-          <Button
-            size="lg"
-            appearance="ghost"
-            className="rounded-pill px-4 w-fit-content px-4 py-3 text-18 border-3"
-            as={NavLink}
-            href="/courses"
-          >
-            {tButton("try_it_now")}
-          </Button>
+          /> */}
         </Col>
       </Row>
     </div>

@@ -13,6 +13,8 @@
     aspect-ratio: 3/2;
     object-fit: cover;
   }
+  background: #CCEFDC;
+  border: 1px solid #00B14F;
 }
 
 .source-list-grid {
@@ -31,7 +33,11 @@
   }
 
   .source-list-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 30px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-gap: 16px;
+    width: 100%;
+    margin-top: 20px;
+
   }
 }

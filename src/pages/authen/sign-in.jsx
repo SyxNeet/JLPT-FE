@@ -16,6 +16,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import LanguageSwitch from "@/components/Navigation/LanguageSwitch";
 import useLocale from "@/hooks/useLocale";
+import { useBodyClass } from "@/hooks/useBodyClass";
 
 const { StringType } = Schema.Types;
 
@@ -96,6 +97,9 @@ const SignIn = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
 
+  useBodyClass("background-login");
+  
+
   return (
     <PageContainer metaData={{ title: tSignIn("meta_title") }}>
       <Stack
@@ -106,7 +110,7 @@ const SignIn = () => {
       >
         <Brand style={{ marginBottom: 10 }} />
 
-        <Stack.Item className="authen-card">
+        <Stack.Item className="authen-card bg-white shadow-sm" style={{borderRadius: '10px'}}>
           <Panel shaded header={tSignIn("heading")}>
             <p style={{ marginBottom: 10 }}>
               <span className="text-muted">{tSignIn("new_here")} </span>{" "}
