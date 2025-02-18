@@ -17,13 +17,14 @@ export const login = createAsyncThunk(
       thunkAPI.dispatch(authActionStart());
 
       const { token, error, ...user } = await authService.login(credentials);
+      console.log(token);
+      console.log(user);
 
-      if (error) {
-        thunkAPI.dispatch(authActionFailure(error));
-      } else if (user?.id && token) {
+
+      if (user?.result?.id && token) {
         setToken(token);
-        setUser(user);
-        thunkAPI.dispatch(loginSuccess(user));
+        setUser(user?.result);
+        thunkAPI.dispatch(loginSuccess(user?.result));
       } else {
         throw new Error("Server error!");
       }

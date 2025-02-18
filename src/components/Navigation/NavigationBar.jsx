@@ -19,6 +19,7 @@ import useToggle from "@/hooks/useToggle";
 import { getAvatarCharacter } from "@/utils/stringUtils";
 import { logout } from "@/redux/auth/authThunk";
 import MenuIcon from "@rsuite/icons/Menu";
+import AdminIcon from '@rsuite/icons/Admin';
 import Image from "next/image";
 import NavLink from "./NavLink";
 import LanguageSwitch from "./LanguageSwitch";
@@ -29,15 +30,15 @@ function NavigationBar() {
   const { t: tHeader } = useTranslation(localeItems.header);
 
   const navItems = [
+    // {
+    //   label: tHeader("home"),
+    //   path: "/",
+    //   icon: <MdOutlineHome />,
+    // },
     {
-      label: tHeader("home"),
-      path: "/",
-      icon: <MdOutlineHome />,
-    },
-    {
-      label: tHeader("courses"),
+      label: tHeader("Blog"),
       path: "/courses",
-      icon: <SearchIcon />,
+      // icon: <SearchIcon />,
       prominent: true,
     },
   ];
@@ -45,6 +46,21 @@ function NavigationBar() {
   const [pageLoaded, setPageLoaded] = useState(false);
   const { isLoggedIn, user } = useSelector((state) => state.auth);
   const [showMobileMenu, toggleShowMobileMenu] = useToggle(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  useEffect(() => {
+    const handleScroll = () => {
+        if (window.scrollY > 50) {
+            setIsScrolled(true);
+        } else {
+            setIsScrolled(false);
+        }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+        window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   const screenSize = useScreenSize();
 
@@ -75,6 +91,8 @@ function NavigationBar() {
               eventKey={item.path}
               icon={(showIcon || item.prominent) && item.icon}
               onClick={toggleShowMobileMenu}
+              className="text-white nav-item-custom"
+              style={{fontSize: 'x-large', fontWeight: 'bolder' }}
             >
               {item.label}
             </Nav.Item>
@@ -118,8 +136,8 @@ function NavigationBar() {
 
   return (
     <>
-      <Navbar className="bg-white shadow-sm">
-        <div className="container">
+      <Navbar className="navbar shadow-sm h-8">
+        <div className="container d-flex justify-between">
           {isMobile && (
             <Nav className="d-inline d-lg-none">
               <Nav.Item onClick={toggleShowMobileMenu}>
@@ -127,23 +145,25 @@ function NavigationBar() {
               </Nav.Item>
             </Nav>
           )}
-          <Navbar.Brand
-            as={NavLink}
-            href="/"
-            className="fw-bold ps-0 brand-name"
-          >
-            <Image
-              src="/images/logo-96.png"
-              alt="JLPT logo"
-              width={32}
-              height={32}
-              loading="eager"
-            />
-            <span className="ps-4 ms-3 fw-500 text-uppercase ">
-              {tCommon("x_mentor")}
-            </span>
-          </Navbar.Brand>
-          {!isMobile && renderNavItems()}
+          <div className="container d-flex" style={{gap: '100px'}}>
+            <Navbar.Brand
+              as={NavLink}
+              href="/"
+              className="fw-bold brand-name"
+            >
+              <Image
+                src="/images/logo-jlpt.png"
+                alt="JLPT logo"
+                width={128}
+                height={128}
+                loading="eager"
+              />
+
+            </Navbar.Brand>
+            {!isMobile && renderNavItems()}
+          </div>
+
+
           <Nav pullRight>
             {pageLoaded && (
               <>
@@ -165,9 +185,13 @@ function NavigationBar() {
                   <Nav.Item
                     as={NavLink}
                     href={`/authen/sign-in?redirectUrl=${pathname}`}
-                    icon={<MdLogin />}
+                    // icon={<MdLogin />}
+                    className="nav-item-login"
                   >
-                    {tHeader("sign_in")}
+                    <div className="bg-white d-flex align-items-center justify-content-center" style={{ width: '50px', height: '50px', borderRadius: '50%'}}>
+                      <AdminIcon style={{ color: 'black', width:'50px', height: '30px' }} />
+                    </div>
+                    {/* {tHeader("sign_in")} */}
                   </Nav.Item>
                 )}
               </>

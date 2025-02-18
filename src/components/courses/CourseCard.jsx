@@ -74,13 +74,13 @@ function CourseCard({
       className={clsx("course-card-container p-0 shadow", className)}
       onClick={navigateDetail}
     >
-      <SafeImage
+      {/* <SafeImage
         src={`/images/courses/${courseImage}.jpg`}
         height="270"
         width="480"
         className="course-thumbnail"
         alt={name}
-      />
+      /> */}
       <div className="course-card-content py-3 px-2">
         <NavLink
           className="h6 mb-2 fw-500 text-color-inherit"

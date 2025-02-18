@@ -38,3 +38,76 @@
     overflow: auto;
   }
 }
+
+body {
+  background-color: #00B14F;
+}
+
+.background-login {
+  background-color: #fff !important;
+}
+
+.background-home {
+  font-family: Arial, sans-serif;
+  
+  /* Đặt hình nền */
+  background-image: url('../../../public/images/background_home.jpg');
+
+  /* Phủ lớp màu gradient */
+  position: relative;
+
+  background-size: cover; /* Đảm bảo ảnh phủ toàn bộ */
+  background-position: center; /* Căn giữa ảnh */
+  background-repeat: no-repeat; /* Không lặp lại */
+  width: 100vw;
+  height: 100vh;
+}
+
+.background-home::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90.2deg, #00B14F 20.1%, rgba(0, 177, 79, 0.5) 74.91%, rgba(0, 177, 79, 0) 99.82%);
+  z-index: -1;
+}
+
+.background-course {
+  font-family: Arial, sans-serif;
+  
+  /* Đặt hình nền */
+  background-image: url('../../../public/images/background_course.png');
+
+  /* Phủ lớp màu gradient */
+  position: relative;
+
+  background-size: cover; /* Đảm bảo ảnh phủ toàn bộ */
+  background-position: center; /* Căn giữa ảnh */
+  background-repeat: no-repeat; /* Không lặp lại */
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Mặc định header trong suốt */
+.header-transparent {
+  background-color: transparent;
+}
+
+/* Khi cuộn xuống, header có màu xanh */
+.header-colored {
+  background-color: rgba(0, 177, 79, 0.9); /* Màu xanh với độ trong suốt */
+}
+
+.nav-item-custom:hover {
+  background-color: rgba(0, 177, 79, 0.9) !important; /* Nền mờ trắng */
+  color: #ffffff !important; /* Màu chữ */
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+.nav-item-login:hover {
+  background-color: transparent !important; /* Nền mờ trắng */
+  color: #ffffff !important; /* Màu chữ */
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+}

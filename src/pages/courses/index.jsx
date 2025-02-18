@@ -16,6 +16,7 @@ import {
   Placeholder,
   Row,
   Stack,
+  SelectPicker,
 } from "rsuite";
 
 // icons
@@ -37,7 +38,26 @@ import QuizCard from "@/components/quiz/QuizCard";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { combineListLocales } from "@/config/localeConfig";
 
+import { useBodyClass } from "@/hooks/useBodyClass";
+import { useHeaderClass } from "@/hooks/useHeaderClass";
+
 const FILTER_BOX_CLASS_NAME = "source-filter-container";
+
+const levelOptions = [
+  { label: "N1", value: "N1" },
+  { label: "N2", value: "N2" },
+  { label: "N3", value: "N3" },
+  { label: "N4", value: "N4" },
+  { label: "N5", value: "N5" },
+];
+
+const yearOptions = [
+  { label: "2025", value: "2025" },
+  { label: "2024", value: "2024" },
+  { label: "2023", value: "2023" },
+  { label: "2022", value: "2022" },
+  { label: "2021", value: "2021" },
+];
 
 const breadcrumbs = [
   {
@@ -94,6 +114,8 @@ function SourcesPage({ query }) {
   );
 
   const [searchKey, setSearchKey] = useState(query.keyword || "");
+  const [selectedLevel, setSelectedLevel] = useState(query.level || null);
+  const [selectedYear, setSelectedYear] = useState(query.year || null);
 
   const {
     data: { data: sourceList, totalPage } = {},
@@ -141,6 +163,16 @@ function SourcesPage({ query }) {
     }
   };
 
+  const handleChangeLevel = (value) => {
+    setSelectedLevel(value);
+    setCourseListQuery((query) => ({ ...query, level: value, page: 1 }));
+  };
+
+  const handleChangeYear = (value) => {
+    setSelectedYear(value);
+    setCourseListQuery((query) => ({ ...query, year: value, page: 1 }));
+  };
+
   const filterBoxFooter = () => {
     // only render in lg and smaller screen
     if (screenSize.isGreaterThan.lg) {
@@ -153,6 +185,38 @@ function SourcesPage({ query }) {
           Close
         </Button>
       </Stack>
+    );
+  };
+
+  // MINH HỌA CHO CÁC KHÓA HỌC PHỔ BIẾN
+  const renderSourceList_test = () => {
+    if (sourceListIsLoading) {
+      // TODO: Improve loading card placeholder
+      return (
+        <div>
+          <Placeholder.Paragraph rows={1} />
+          <Loader backdrop content="loading..." vertical />
+        </div>
+      );
+    }
+
+    if (!sourceList?.length) {
+      return (
+        <Message showIcon type="info" header="No Results Found">
+          Sorry, no results match your selected search/filter criteria. Please
+          try again with different criteria.
+        </Message>
+      );
+    }
+    // Giới hạn chỉ lấy 3 phần tử
+    const limitedSourceList = sourceList.slice(0, 3);
+
+    return (
+      <div className="source-list-grid">
+        {limitedSourceList.map((item) => (
+          <QuizCard key={item.id} {...item} />
+        ))}
+      </div>
     );
   };
 
@@ -235,7 +299,8 @@ function SourcesPage({ query }) {
     return sourceList?.length ? (
       <Stack justifyContent="center">
         <Pagination
-          className="mt-4"
+          className="mt-4 bg-white"
+          style={{borderRadius: '20px'}}
           first
           last
           prev={screenSize.isGreaterThan.md}
@@ -253,6 +318,9 @@ function SourcesPage({ query }) {
     ) : null;
   };
 
+  useBodyClass("background-course");
+  useHeaderClass("header-colored");
+
   return (
     <PageContainer
       className="full-height"
@@ -262,10 +330,10 @@ function SourcesPage({ query }) {
         canonicalUrl: `https://xmentor.vn/vi/sources`,
      }}
     >
-      <div className="bg-gradient-5 pt-4 pb-5">
+      <div className="pt-4 pb-5" style={{background: '#3E67D6'}}>
         <Content className="container">
-          <Breadcrumb items={breadcrumbs} />
-          <Stack justifyContent="center">
+          {/* <Breadcrumb items={breadcrumbs} /> */}
+          {/* <Stack justifyContent="center">
             <InputGroup inside>
               <Input
                 placeholder="Search courses name..."
@@ -277,18 +345,46 @@ function SourcesPage({ query }) {
                 <SearchIcon />
               </InputGroup.Button>
             </InputGroup>
+          </Stack> */}
+          <Stack justifyContent="center" className="mt-3">
+            <SelectPicker
+              data={levelOptions}
+              value={selectedLevel}
+              onChange={handleChangeLevel}
+              placeholder="Select Level"
+              style={{ width: 200 }}
+            />
+            <SelectPicker
+              data={yearOptions}
+              value={selectedYear}
+              onChange={handleChangeYear}
+              placeholder="Select Year"
+              style={{ width: 200, marginLeft: 10 }}
+            />
           </Stack>
         </Content>
       </div>
+      <Content className="container mt-3 mb-5">
+        <Row className="d-flex justify-content-center" >
+          <Col xs={24} md={24} lg={18}>
+            <div className="ps-lg-3">{renderSourceList_test()}</div>
+          </Col>
+        </Row>
+      </Content>
+      
+      <div className="pt-4 pb-3 bg-white d-flex justify-content-center align-items-center" style={{height: '150px'}}>
+        <p style={{fontSize: 'xx-large', fontWeight: 'bold'}}>Kho đề thi JLPT Các Năm</p>
+      </div>
 
       <Content className="container mt-3 mb-5">
-        <Row>
+        <Row className="d-flex justify-content-center" >
           <Col xs={24} md={24} lg={18}>
             <div className="ps-lg-3">{renderSourceList()}</div>
             {renderPagination()}
           </Col>
         </Row>
       </Content>
+
     </PageContainer>
   );
 }

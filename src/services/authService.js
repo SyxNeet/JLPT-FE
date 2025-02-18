@@ -7,43 +7,30 @@ export const AUTH_ERROR = {
 };
 
 const authService = {
-  login: async ({ email, password, code }) => {
+  login: async ({ email, password }) => {
     try {
-      let response = {};
-      // login with Google
-      if (code) {
-        response = await api.post("/api/auth/google/login", { code });
-      } else {
-        // login with email & password
-        response = await api.post("/api/auth/login", { email, password });
-      }
-
-      if (response.success) {
-        return response.data;
-      }
-
-      // return error
-      return response;
+      return await api.post("/api/user/login", { email, password });
+      
     } catch (error) {
-      return new DetailError(error.message, "LOGIN_FAILED");
+      throw new DetailError(error.response?.data?.message, "LOGIN_FAILED");
     }
   },
 
   register: async ({ email, name, password }) => {
     try {
-      return await api.post("/api/auth/register", {
+      return await api.post("/api/user/register", {
         email,
         name,
         password,
       });
     } catch (error) {
-      return new DetailError(error.message, "REGISTER_FAILED");
+      return new DetailError(error.response?.data?.message, "REGISTER_FAILED");
     }
   },
 
-  getUserInfo: async (options) => {
+  getUserInfo: async (id) => {
     try {
-      const response = await api.get("/api/auth/me", options);
+      const response = await api.get(`/api/user/${id}`);
 
       if (response.success) {
         return response.data;
