@@ -130,7 +130,6 @@ const ResultCell = ({ rowData, dataKey, ...props }) => {
 
 const ReviewCell = ({ rowData, dataKey, ...props }) => {
   const { t: tQuiz } = useLocale(localeItems.quizDetail);
-
   return (
     <Cell {...props}>
       <Button
