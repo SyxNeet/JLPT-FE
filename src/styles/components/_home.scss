@@ -39,9 +39,9 @@
   }
 }
 
-body {
-  background-color: #00B14F;
-}
+// body {
+//   background-color: #00B14F;
+// }
 
 .background-login {
   background-color: #fff !important;
@@ -96,8 +96,8 @@ body {
 }
 
 /* Khi cuộn xuống, header có màu xanh */
-.header-colored {
-  background-color: rgba(0, 177, 79, 0.9); /* Màu xanh với độ trong suốt */
+.navbar {
+  background-color: rgba(0, 177, 79, 0.9) !important; /* Màu xanh với độ trong suốt */
 }
 
 .nav-item-custom:hover {
