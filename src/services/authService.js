@@ -28,9 +28,9 @@ const authService = {
     }
   },
 
-  getUserInfo: async (id) => {
+  getUserInfo: async (options) => {
     try {
-      const response = await api.get(`/api/user/${id}`);
+      const response = await api.get(`/api/user/me`, options);
 
       if (response.success) {
         return response.data;

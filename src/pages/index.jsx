@@ -12,7 +12,7 @@ import { useBodyClass } from "@/hooks/useBodyClass";
 import { useHeaderClass } from "@/hooks/useHeaderClass";
 
 export async function getStaticProps({ locale }) {
-  const response = await courseService.getTrendingCourses();
+  // const response = await courseService.getTrendingCourses();
   const translation = await serverSideTranslations(
     locale,
     combineListLocales("home")
@@ -20,7 +20,7 @@ export async function getStaticProps({ locale }) {
 
   return {
     props: {
-      ...response,
+      // ...response,
       ...translation,
     },
   };

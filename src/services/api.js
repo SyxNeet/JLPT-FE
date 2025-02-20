@@ -12,7 +12,8 @@ const apiConfig = {
 
 const interceptorHandlers = [
   (config) => {
-    const token = getToken();
+  
+    let token = getToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
