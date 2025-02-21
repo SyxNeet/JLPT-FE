@@ -36,8 +36,14 @@ function NavigationBar() {
     //   icon: <MdOutlineHome />,
     // },
     {
-      label: tHeader("Blog"),
-      path: "/courses",
+      label: tHeader("Diễn đàn"),
+      path: "/post",
+      // icon: <SearchIcon />,
+      prominent: true,
+    },
+    {
+      label: tHeader("Liên hệ"),
+      path: "/contact",
       // icon: <SearchIcon />,
       prominent: true,
     },

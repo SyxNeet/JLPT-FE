@@ -37,6 +37,10 @@ const passwordFormModel = Schema.Model({
     .isRequired("This field is required."),
 });
 
+const activateFormModel = Schema.Model({
+  code: StringType().isRequired("This field is required."),
+});
+
 const userInfoFormModel = Schema.Model({
   name: StringType()
     .maxLength(30, "The maximum is only 30 characters.")
@@ -53,12 +57,17 @@ const TABS = {
   USER_INFO: "USER_INFO",
   ORDER_HISTORY: "ORDER_HISTORY",
   CHANGE_PWD: "CHANGE_PWD",
+  ACTIVE_CODE: "ACTIVE_CODE",
 };
 
 const defaultPasswordFormValues = {
   currentPassword: "",
   newPassword: "",
   confirmPassword: "",
+};
+
+const defaultActivateFormValues = {
+  code: "",
 };
 
 export async function getServerSideProps({ req, locale, query }) {
@@ -106,6 +115,11 @@ function ProfilePage({ user, order_user}) {
     defaultPasswordFormValues
   );
 
+  const activateFormRef = useRef(null);
+  const [activateFormValue, setActivateFormValue] = useState(
+    defaultActivateFormValues
+  );
+
   const [userInfoFormValue, setUserInfoFormValue] = useState({
     name: user.name,
     phone: user.phone,
@@ -147,12 +161,34 @@ function ProfilePage({ user, order_user}) {
       showToast("Some errors occured!", { type: "error" });
     }
   };
+  const handleActivateCode = async () => {
+    if (!activateFormRef.current.check()) {
+      return;
+    }
+    setIsLoading(true);
+    const status = await authService.activateCode(activateFormValue);
+    setIsLoading(false);
+
+    if (status) {
+      showToast("Kích hoạt thành công");
+      // reset state
+      setActivateFormValue(defaultActivateFormValues);
+    } else {
+      showToast("Some errors occured!", { type: "error" });
+    }
+  }
 
   const handleFormSubmit = () => {
-    if (activeTab === TABS.USER_INFO) {
-      handleUpdateProfile();
-    } else {
-      handleUpdatePassword();
+    switch (activeTab) {
+      case TABS.USER_INFO:
+        handleUpdateProfile();
+        break;
+      case TABS.CHANGE_PWD:
+        handleUpdatePassword();
+        break;
+      case TABS.ACTIVE_CODE:
+        handleActivateCode();
+        break;
     }
   };
 
@@ -166,6 +202,21 @@ function ProfilePage({ user, order_user}) {
         disabled={isLoading}
       >
         {tProfile("update")}
+      </Button>
+    </div>
+  );
+
+
+  const renderActivateFormAction = () => (
+    <div className="d-flex justify-content-between">
+      <Button
+        onClick={handleFormSubmit}
+        appearance="primary"
+        type="submit"
+        loading={isLoading}
+        disabled={isLoading}
+      >
+       Kích hoạt
       </Button>
     </div>
   );
@@ -512,11 +563,46 @@ function ProfilePage({ user, order_user}) {
     </div>
   );
 
+  const renderActivateCode = () => (
+    <div
+    className="bg-white" 
+    style={{boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', borderRadius: 10, padding: 30}}
+    >
+      <h4>Voucher kích hoạt</h4>
+      <p style={{paddingBottom: 10}}>Nhập mã kích hoạt để trở thành premium user</p>
+      <Row className="show-grid "> 
+        <Form
+          className="mt-2"
+          ref={activateFormRef}
+          model={activateFormModel}
+          onChange={setActivateFormValue}
+          formValue={activateFormValue}
+          fluid={screenSize.isSmallerThan.md}
+        >
+          <div className="form-change-pass gap-2">
+            <Col xs={24} sm={24} md={12} >
+              <Form.Group>
+                <Form.Control
+                  name="code"
+                  type="text"
+                  placeholder="Nhập mã kích hoạt"
+                />
+              </Form.Group>
+              <Form.Group>{renderActivateFormAction()}</Form.Group>
+            </Col>
+        
+          </div>
+        </Form>
+      </Row>
+    </div>
+  );
+
   const renderTab = () => {
     const tabsMap = {
       [TABS.USER_INFO]: renderUserInforForm,
       [TABS.CHANGE_PWD]: renderPasswordForm,
       [TABS.ORDER_HISTORY]: renderOrderHistoryForm,
+      [TABS.ACTIVE_CODE]: renderActivateCode,
     };
 
     return tabsMap[activeTab]();
@@ -564,6 +650,14 @@ function ProfilePage({ user, order_user}) {
                 style={{ flex: '1 1 0%' }}
               >
                 <span className="nav-text">{tProfile("order_history")}</span>
+              </Nav.Item>
+              <Nav.Item
+                eventKey={TABS.ACTIVE_CODE}
+                className={clsx({ "bg-light": activeTab === TABS.ORDER_HISTORY })}
+                icon={<MdShoppingCart />}
+                style={{ flex: '1 1 0%' }}
+              >
+                <span className="nav-text">Voucher kích hoạt</span>
               </Nav.Item>
             </Nav>
           </Col>

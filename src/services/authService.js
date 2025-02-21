@@ -98,6 +98,25 @@ const authService = {
     }
   },
 
+  activateCode: async ({ code }, options) => {
+    try {
+      const response = await api.post(
+        "/api/code/activate",
+        { code: code },
+        options
+      );
+
+      if (response.success) {
+        return response.success;
+      } else {
+        throw new Error(response?.error?.detail || "Some error occured!");
+      }
+    } catch (error) {
+      console.log("Can not change password:", error?.message);
+      return false;
+    }
+  },
+
   forgotPassword: async ({ email }) => {
     try {
       const response = await api.post("/api/auth/forget-password", {
