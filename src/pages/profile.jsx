@@ -1,8 +1,9 @@
 import PageContainer from "@/components/common/PageContainer";
 import React, { useState, useRef, useEffect } from "react";
-import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid  } from "rsuite";
+import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid, SelectPicker   } from "rsuite";
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
+import GearIcon from '@rsuite/icons/Gear';
 import { MdVpnKey, MdPerson, MdShoppingCart } from "react-icons/md";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getAvatarCharacter } from "@/utils/stringUtils";
@@ -15,6 +16,7 @@ import clsx from "clsx";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import useLocale from "@/hooks/useLocale";
 import { useRouter } from 'next/router';
+import useSelectData from "@/hooks/useSelectData";
 
 const { StringType } = Schema.Types;
 
@@ -102,6 +104,7 @@ export async function getServerSideProps({ req, locale, query }) {
 }
 
 function ProfilePage({ user, order_user}) {
+  const { genderData, levelData, countryData } = useSelectData();
 
   const { t: tProfile } = useLocale(localeItems.profile);
   const [visibleCurrentPassword, toggleVisibleCurrentPassword] =
@@ -123,8 +126,10 @@ function ProfilePage({ user, order_user}) {
   const [userInfoFormValue, setUserInfoFormValue] = useState({
     name: user.name,
     phone: user.phone,
-    job_title: user.job_title,
-    address: user.address,
+    birthday: user.birthday,
+    gender: user.gender,
+    country: user.country,
+    level: user.level,
   });
 
   const { showToast } = useMessage();
@@ -140,6 +145,7 @@ function ProfilePage({ user, order_user}) {
 
     if (status) {
       showToast("Your information is updated");
+      router.push("/");
     } else {
       showToast("Some errors occured!", { type: "error" });
     }
@@ -226,113 +232,65 @@ function ProfilePage({ user, order_user}) {
     className="bg-white" 
     style={{boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', borderRadius: 10, padding: 30}}
     >
-      {/* {!user.active && <VerifyEmailSection email={user.email} />} */}
+      <div style={{ position: "relative" }}>
+        {/* Hình ảnh */}
+        <img
+          src="https://graphicsfamily.com/wp-content/uploads/edd/2021/01/Web-banner-template-with-sports-concept-scaled.jpg"
+          alt="profile"
+          style={{ width: "100%", height: "200px", borderRadius: "50px", objectFit: "cover" }}
+        />
 
-      <h4>{tProfile("overview")}</h4>
+        {/* Avatar */}
+        <div
+          style={{
+            position: "absolute",
+            left: "20px", // Điều chỉnh khoảng cách từ lề trái
+            bottom: "-40px", // Điều chỉnh khoảng cách từ lề dưới
+          }}
+        >
+          <Avatar
+            circle
+            style={{ background: "#111", width: "8em", height: "8em" , border: "7px solid #fff", borderRadius: "50%"}}
+          >
+            {user.profilePic ? (
+              <img
+                src={user.profilePic}
+                alt="avatar"
+                style={{ width: "100%", height: "100%", borderRadius: "50%" }}
+              />
+            ) : (
+              getAvatarCharacter(user.profilePic)
+            )}
+          </Avatar>
 
-      <Grid fluid className="pb-3 pt-2">
-        <Row className="show-grid ">
-          <Col xs={24} sm={24} md={6}>
-            <div className="d-flex d-md-block pb-2">
-              <div className="col-6">
-                {tProfile("full_name")}
-              </div>
-              <div className="col-5">
-                <p style={{ fontWeight: 'bold', fontSize: '16px' }}>
-                  {user.name || <span style={{ color: 'red' }}>Chưa cập nhật</span>}
-                </p>
-              </div>
-            </div>
-            <div className="d-flex d-md-block pb-2">
-              <div className="col-6">
-                {tProfile("job_title")}
-              </div>
-              <div className="col-5">
-                <p style={{ fontWeight: 'bold', fontSize: '14px' }}>
-                  {user.job_title || <span style={{ color: 'red' }}>Chưa cập nhật</span>}
-                </p>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={24} md={12}>
-            <div className="d-flex d-md-block pb-2">
-              <div className="col-6">
-                {tProfile("email")}
-              </div>
-              <div className="col-5">
-                <p style={{ fontWeight: 'bold', fontSize: '14px' }}>
-                  {user.email || <span style={{ color: 'red', fontWeight: 'bold' }}>Chưa cập nhật</span>}
-                </p>
-              </div>
-            </div>
-            <div className="d-flex d-md-block pb-2">
-              <div className="col-6">
-                {tProfile("address")}
-              </div>
-              <div className="flex-grow"> 
-                <p style={{ fontWeight: 'bold', fontSize: '14px' }}>
-                  {user.address || <span style={{ color: 'red'}}>Chưa cập nhật</span>}
-                </p>
-              </div>
-            </div>
-          </Col>
-          <Col xs={24} sm={24} md={6}>
-            <div className="d-flex d-md-block pb-2">
-              <div className="col-6">
-                {tProfile("phone")}
-              </div>
-              <div className="flex-grow">
-                <p style={{ fontWeight: 'bold', fontSize: '14px' }}>
-                  {user.phone || <span style={{ color: 'red'}}>Chưa cập nhật</span>}
-                </p>
-              </div>
-            </div>
-            {/* <div className="d-flex d-md-block pb-2">
-              <div className="col-6">
-                {tProfile("date_of_joining")}
-              </div>
-              <div className="col-5">
-                <p style={{ fontWeight: 'bold', fontSize: '13px', color: 'red' }}>
-                  {user.date_of_joining}
-                </p>
-              </div>
-            </div> */}
-          </Col>
-        </Row>
-      </Grid>
-
-
-      <hr></hr>
-      <Row className="show-grid d-flex align-items-center pt-3 pb-3">
-        <Col xs={24} sm={24} md={6}>
-          <div className="d-flex justify-content-center">
-            <Avatar circle className="me-2" style={{ background: "#111", width:"6em", height:"6em" }}>
-              {getAvatarCharacter(user.name)}
-            </Avatar>
+          {/* Icon camera */}
+          <div
+            style={{
+              position: "absolute",
+              right: "0", // Đặt icon ở góc phải
+              bottom: "0", // Đặt icon ở góc dưới
+              backgroundColor: "rgba(0, 0, 0, 0.6)", // Màu nền cho icon
+              borderRadius: "10px", // Bo tròn icon
+              padding: "4px", // Khoảng cách giữa icon và viền
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "24px", // Kích thước icon
+              height: "24px", // Kích thước icon
+            }}
+          >
+            <GearIcon style={{ color: "#fff" }} />
           </div>
-        </Col>
-        <Col xs={24} sm={24} md={12}>
-            <div style={{"marginLeft": "20px"}}>
-            <Button appearance="ghost" active>
-              {tProfile("update_avatar")}
-            </Button>
-            <div className="mt-2">
-              <h6 style={{ fontSize: '14px', color: 'gray' }}>{tProfile("please_select_an_image_smaller_than_5mb")}</h6>
-            </div>
-            <div>
-              <h6 style={{ fontSize: '14px', color: 'gray' }}>{tProfile("choose_an_appropriate,_non-offensive_image")}</h6>
-            </div>
-          </div>
-        </Col>
-      </Row>
+        </div>
+
+      </div>
 
       
-      <hr></hr>
-      <h4>{tProfile("my_information")}</h4>
-      <p style={{paddingBottom: 10}}>{tProfile("update_information.")}</p>
+      {/* <h4 className="pt-5">{tProfile("my_information")}</h4>
+      <p style={{paddingBottom: 10}}>{tProfile("update_information.")}</p> */}
 
       <Form
-        className="mt-2"
+        className="mt-2 pt-5"
         ref={formRef}
         model={userInfoFormModel}
         onChange={setUserInfoFormValue}
@@ -340,9 +298,23 @@ function ProfilePage({ user, order_user}) {
         fluid
       >
         <Row>
-          <Col xs={24} lg={12} className="mb-3">
+          <Col xs={24} className="mb-3">
             <Form.Group>
-              <Form.ControlLabel>Email</Form.ControlLabel>
+              <Form.ControlLabel>Tên học viên*</Form.ControlLabel>
+              <Form.Control
+                name="full_name"
+                type="text"
+                value={userInfoFormValue.name}
+                onChange={(value) =>
+                  setUserInfoFormValue((prev) => ({ ...prev, name: value }))
+                }
+                placeholder={tProfile("enter_your_name")}
+              />
+            </Form.Group>
+          </Col>
+          <Col xs={24} className="mb-3">
+            <Form.Group>
+              <Form.ControlLabel>Email*</Form.ControlLabel>
               <Form.Control
                 name="user-email"
                 type="email"
@@ -351,43 +323,81 @@ function ProfilePage({ user, order_user}) {
               />
             </Form.Group>
           </Col>
-          <Col xs={24} lg={12} className="mb-3">
+          <Col xs={24} className="mb-3">
             <Form.Group>
-              <Form.ControlLabel>{tProfile("full_name")}</Form.ControlLabel>
-              <Form.Control
-                name="full_name"
-                type="text"
-                placeholder={tProfile("enter_your_name")}
-              />
-            </Form.Group>
-          </Col>
-          <Col xs={24} lg={12} className="mb-3">
-            <Form.Group>
-              <Form.ControlLabel>{tProfile("phone")}</Form.ControlLabel>
+              <Form.ControlLabel>{tProfile("phone")}*</Form.ControlLabel>
               <Form.Control
                 name="phone"
                 type="text"
+                value={userInfoFormValue.phone}
+                onChange={(value) =>
+                  setUserInfoFormValue((prev) => ({ ...prev, phone: value }))
+                }
                 placeholder={tProfile("phone_number")}
               />
             </Form.Group>
           </Col>
           <Col xs={24} lg={12} className="mb-3">
             <Form.Group>
-              <Form.ControlLabel>{tProfile("job_title")}</Form.ControlLabel>
-              <Form.Control
-                name="job_title"
-                type="text"
-                placeholder="Ex: Software Engineer"
+              <Form.ControlLabel>Ngày sinh*</Form.ControlLabel>
+              <DatePicker
+                name="birthday"
+                placeholder="Chọn ngày sinh"
+                style={{ width: "100%" }}
+                value={new Date(userInfoFormValue.birthday)}
+                onChange={(value) =>
+                  setUserInfoFormValue((prev) => ({ ...prev, birthday: value }))
+                }
               />
             </Form.Group>
           </Col>
-          <Col xs={24} className="mb-3">
+          <Col xs={24} lg={12} className="mb-3">
             <Form.Group>
-              <Form.ControlLabel>{tProfile("address")}</Form.ControlLabel>
-              <Form.Control name="address" type="text" placeholder={tProfile("address")} />
+              <Form.ControlLabel>Giới tính*</Form.ControlLabel>
+              <SelectPicker 
+                name="gender" 
+                data={genderData} 
+                placeholder="Chọn giới tính" 
+                style={{ width: "100%" }} 
+                value={userInfoFormValue.gender}
+                onChange={(value) =>
+                  setUserInfoFormValue((prev) => ({ ...prev, gender: value }))
+                }
+              />
+            </Form.Group>
+          </Col>
+          <Col xs={24} lg={12} className="mb-3">
+            <Form.Group>
+              <Form.ControlLabel>Quốc gia*</Form.ControlLabel>
+              <SelectPicker 
+                name="gender" 
+                data={countryData} 
+                placeholder="Chọn quốc gia" 
+                style={{ width: "100%" }}
+                value={userInfoFormValue.country}
+                onChange={(value) =>
+                  setUserInfoFormValue((prev) => ({ ...prev, country: value }))
+                }
+              />
+            </Form.Group>
+          </Col>
+          <Col xs={24} lg={12} className="mb-3">
+            <Form.Group>
+              <Form.ControlLabel>Cấp độ*</Form.ControlLabel>
+              <SelectPicker 
+                name="level" 
+                data={levelData} 
+                placeholder="Chọn cấp độ" 
+                style={{ width: "100%" }}
+                value={userInfoFormValue.level}
+                onChange={(value) =>
+                  setUserInfoFormValue((prev) => ({ ...prev, level: value }))
+                } 
+              />
             </Form.Group>
           </Col>
         </Row>
+
 
         {renderFormAction()}
       </Form>
