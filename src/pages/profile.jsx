@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid, SelectPicker   } from "rsuite";
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
-import GearIcon from '@rsuite/icons/Gear';
+import ImageIcon from '@rsuite/icons/Image';
 import { MdVpnKey, MdPerson, MdShoppingCart } from "react-icons/md";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getAvatarCharacter } from "@/utils/stringUtils";
@@ -279,7 +279,7 @@ function ProfilePage({ user, order_user}) {
               height: "24px", // Kích thước icon
             }}
           >
-            <GearIcon style={{ color: "#fff" }} />
+            <ImageIcon style={{ color: "#fff" }} />
           </div>
         </div>
 
