@@ -8,6 +8,8 @@ import {
   Stack,
   Divider,
   Schema,
+  DatePicker,
+  SelectPicker,
 } from "rsuite";
 
 import EyeIcon from "@rsuite/icons/legacy/Eye";
@@ -25,8 +27,9 @@ import { combineListLocales, localeItems } from "@/config/localeConfig";
 import LanguageSwitch from "@/components/Navigation/LanguageSwitch";
 import useLocale from "@/hooks/useLocale";
 import { useBodyClass } from "@/hooks/useBodyClass";
+import useSelectData from '@/hooks/useSelectData';
 
-const { StringType } = Schema.Types;
+const { StringType, DateType } = Schema.Types;
 
 export async function getStaticProps({ locale }) {
   const translation = await serverSideTranslations(
@@ -42,9 +45,16 @@ export async function getStaticProps({ locale }) {
 }
 
 const SignUp = () => {
+  const { genderData, levelData, countryData } = useSelectData();
+  
   const [formValue, setFormValue] = useState({
     name: "",
     email: "",
+    phone: "",
+    birthday: "",
+    gender: "",
+    country: "",
+    level: "",
     password: "",
     confirmPassword: "",
   });
@@ -75,27 +85,40 @@ const SignUp = () => {
     email: StringType()
       .isEmail(tFormRule("invalid_email_message"))
       .isRequired(tFormRule("require_field_message")),
+    // phone: StringType()
+    //   .pattern(/^\d{10,15}$/, tFormRule("invalid_phone_message")) // Số điện thoại phải có từ 10-15 chữ số
+    //   .isRequired(tFormRule("require_field_message")),
+    // birthday: DateType()
+    //   .isRequired(tFormRule("require_field_message"))
+    //   .max(new Date(), tFormRule("invalid_birthday_message")), // Không thể nhập ngày sinh trong tương lai
+    // gender: StringType()
+    //   .isRequired(tFormRule("require_field_message")),
+    // country: StringType()
+    //   .isRequired(tFormRule("require_field_message")),
+    // level: StringType()
+    //   .isRequired(tFormRule("require_field_message")),
     password: StringType()
       .minLength(8, tFormRule("min_8_character"))
       .containsUppercaseLetter(tFormRule("uppercase_rule"))
       .containsLowercaseLetter(tFormRule("lowercase_rule"))
       .isRequired(tFormRule("require_field_message")),
     confirmPassword: StringType()
-      .addRule((value, data) => {
-        if (value !== data.password) {
-          return false;
-        }
-        return true;
-      }, tFormRule("password_not_match"))
+      .addRule((value, data) => value === data.password, tFormRule("password_not_match"))
       .isRequired(tFormRule("require_field_message")),
   });
+  
 
   const handleRegister = () => {
     if (formRef.current.check()) {
       dispatch(
         register({
-          email: formValue.email,
           name: formValue.name,
+          email: formValue.email,
+          phone: formValue.phone,
+          birthday: formValue.birthday,
+          gender: formValue.gender,
+          country: formValue.country,
+          level: formValue.level,
           password: formValue.password,
         })
       );
@@ -175,6 +198,57 @@ const SignUp = () => {
               <Form.Group>
                 <Form.ControlLabel>{tSignUp("email")}</Form.ControlLabel>
                 <Form.Control name="email" />
+              </Form.Group>
+              <Form.Group>
+                <Form.ControlLabel>Số điện thoại</Form.ControlLabel>
+                <Form.Control name="phone" />
+              </Form.Group>
+              <Form.Group>
+              <Form.ControlLabel>Ngày sinh</Form.ControlLabel>
+                <DatePicker
+                  name="birthday"
+                  placeholder="Chọn ngày sinh"
+                  style={{ width: "100%" }}
+                  onChange={(date) =>
+                    setFormValue((prev) => ({ ...prev, birthday: date }))
+                  }
+                />
+              </Form.Group>
+              <Form.Group>
+                <Form.ControlLabel>Giới tính</Form.ControlLabel>
+                <SelectPicker 
+                  name="gender" 
+                  data={genderData} 
+                  placeholder="Chọn giới tính" 
+                  style={{ width: "100%" }}
+                  onSelect={(value) => {
+                    setFormValue((prev) => ({ ...prev, gender: value }));
+                  }} 
+                />
+              </Form.Group>
+              <Form.Group>
+                <Form.ControlLabel>Quốc gia</Form.ControlLabel>
+                <SelectPicker 
+                  name="country" 
+                  data={countryData} 
+                  placeholder="Chọn quốc gia" 
+                  style={{ width: "100%" }}
+                  onSelect={(value) => {
+                    setFormValue((prev) => ({ ...prev, country: value }));
+                  }}  
+                />
+              </Form.Group>
+              <Form.Group>
+                <Form.ControlLabel>Cấp độ</Form.ControlLabel>
+                <SelectPicker 
+                  name="level" 
+                  data={levelData} 
+                  placeholder="Chọn cấp độ" 
+                  style={{ width: "100%" }}
+                  onSelect={(value) => {
+                    setFormValue((prev) => ({ ...prev, level: value }));
+                  }}  
+                />
               </Form.Group>
               <Form.Group>
                 <Form.ControlLabel>{tSignUp("password")}</Form.ControlLabel>

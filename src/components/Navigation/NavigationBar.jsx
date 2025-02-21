@@ -9,6 +9,7 @@ import {
   MdOutlineWorkOutline,
 } from "react-icons/md";
 import SearchIcon from "@rsuite/icons/Search";
+import NoticeIcon from '@rsuite/icons/Notice';
 
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "next-i18next";
@@ -76,12 +77,20 @@ function NavigationBar() {
 
   const profileElement = useMemo(() => {
     return isLoggedIn && user ? (
-      <div className="pe-0">
-        <Avatar size="sm" className="me-2" style={{ background: "#111" }}>
-          {getAvatarCharacter(user.name)}
-        </Avatar>
-        <span className="d-none d-md-inline-block">{user.name}</span>
-      </div>
+      <Avatar
+        circle
+        style={{ background: "#111", width: "3em", height: "3em" , border: "2px solid #fff", borderRadius: "50%"}}
+      >
+        {user.profile_pic ? (
+          <img
+            src={user.profile_pic}
+            alt="avatar"
+            style={{ width: "100%", height: "100%", borderRadius: "50%" }}
+          />
+        ) : (
+          getAvatarCharacter(user.profile_pic)
+        )}
+      </Avatar>
     ) : null;
   }, [isLoggedIn, user]);
 
@@ -171,10 +180,12 @@ function NavigationBar() {
 
 
           <Nav pullRight>
+            {/* <NoticeIcon style={{ color: 'white', fontSize: '30px' }} /> */}
+
             {pageLoaded && (
               <>
                 {isLoggedIn ? (
-                  <Nav.Menu icon={profileElement}>
+                  <Nav.Menu icon={profileElement} className="nav-item-login">
                     <Nav>
                       <Nav.Item as={NavLink} href="/profile">
                         {tHeader("my_profile")}

@@ -16,11 +16,16 @@ const authService = {
     }
   },
 
-  register: async ({ email, name, password }) => {
+  register: async ({name, email, phone, birthday, gender, country, level, password }) => {
     try {
       return await api.post("/api/user/register", {
-        email,
         name,
+        email,
+        phone,
+        birthday,
+        gender,
+        country,
+        level,
         password,
       });
     } catch (error) {
@@ -62,14 +67,14 @@ const authService = {
     }
   },
 
-  updateUserInfo: async ({ name, phone, job_title, address }, options) => {
-    const payload = cleanObject({ name, phone, job_title, address });
+  updateUserInfo: async ({ name, phone, birthday, gender, country, level}, options) => {
+    const payload = cleanObject({ name, phone, birthday, gender, country, level});
 
     try {
-      const response = await api.patch("/api/auth/me", payload, options);
+      const response = await api.patch("/api/user/updateme", payload, options);
 
       if (response.success) {
-        return response.success;
+        return response.data;
       } else {
         throw new Error(response?.error?.detail || "Some error occured!");
       }
