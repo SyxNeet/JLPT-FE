@@ -126,11 +126,6 @@ function Question({ quiz, index, showResult }) {
               {isCorrect ? tQuestion("correct") : tQuestion("incorrect")}
             </span>
           )}
-          <IconButton
-            disabled={isShowResult}
-            icon={flagIcon}
-            onClick={toggleFlagQuestion}
-          />
         </div>
       </div>
       <RichText content={question_text} />

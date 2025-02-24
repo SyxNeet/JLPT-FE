@@ -206,7 +206,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
         <Row>
           <Col xs={24} xl={18}>
             <div className="shadow-sm rounded-4">
-              <Question index={activeQuizIndex} key={activeQuizIndex} />
+           
 
               {isPracticeMode && !activeQuiz.isCheckedResult && (
                 <Button

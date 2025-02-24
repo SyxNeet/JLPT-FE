@@ -100,6 +100,35 @@ const quizService = {
     return null;
   },
 
+  getQuizzesListById2: async (id, options) => {
+    if (!id) {
+      return null;
+    }
+
+    try {
+      const response = await api.get(
+        `/api/exam/courses/${id}/full-exam`,
+        options
+      );
+
+      if (response.success) {
+        let courseData = response.data;
+        courseData= courseData.map((i) => {
+          i.exam = formatQuizList(i.exam);
+          return i
+        })
+      
+
+        return courseData;
+      }
+    } catch (error) {
+      console.log("Can not get quiz detail ", error.message);
+    }
+
+    return null;
+  },
+
+
   getQuizHistories: async (id, options) => {
     if (!id) {
       return null;

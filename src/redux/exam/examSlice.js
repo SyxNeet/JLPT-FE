@@ -7,7 +7,9 @@ const examSlice = createSlice({
   initialState: {
     error: null,
     isLoading: false,
+    fullQuizData: null,
     quizData: null,
+    quizSection: null,
     activeQuizIndex: 0,
     isSubmitted: false,
     quizResultId: null,
@@ -46,8 +48,16 @@ const examSlice = createSlice({
       state.quizData = action.payload;
     },
 
+    setFullQuizData: (state, action) => {
+      state.fullQuizData = action.payload;
+    },
+
     setSubmitStatus: (state, action) => {
       state.isSubmitted = action.payload;
+    },
+
+    setQuizSection : (state, action) => {
+      state.quizSection = action.payload;
     },
 
     updateExamMode: (state, action) => {
@@ -86,6 +96,7 @@ const examSlice = createSlice({
  */
 
 const selectQuizData = (state) => state.exam.quizData;
+const selectquizSection = (state) => state.exam.quizSection;
 
 export const selectIsPracticeMode = (state) =>
   state.exam.examMode === EXAM_MODE.PRACTICE;
@@ -112,6 +123,10 @@ export const selectQuizList = createSelector(selectQuizData, (quizData) => {
     };
   });
 });
+
+export const selectQuizSection = createSelector(selectquizSection, (quizSection) => {
+  return quizSection;
+})
 
 export const selectActiveQuiz = createSelector(
   selectQuizList,
@@ -141,6 +156,8 @@ export const {
   setQuizCheckResult,
   setQuizData,
   setSubmitStatus,
+  setQuizSection,
+  setQuizFullData,
   updateExamMode,
   updateQuizAnswer,
   updateQuizFlag,
