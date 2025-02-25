@@ -11,7 +11,6 @@ import React, {
 } from "react";
 import { MdOutlineTimer } from "react-icons/md";
 
-// timer in second
 function Timer(
   {
     className = "",
@@ -35,82 +34,158 @@ function Timer(
     getTotalTime: () => duration - timeLeft,
   }));
 
-  const stopTimmer = useCallback(() => {
+  const stopTimer = useCallback(() => {
     clearInterval(timerInterval);
     setTimerInterval(null);
     onFinish(duration - timeLeft);
   }, [duration, onFinish, timeLeft, timerInterval]);
 
   useEffect(() => {
-    // Create an interval to decrement timeLeft by 1 second
-    const timmerId = setInterval(() => {
+    const timerId = setInterval(() => {
       setTimeLeft((prevTime) => prevTime - 1);
       if (!timerStarted) {
-        onStart(); // Call the onStart callback when the timer starts
+        onStart();
         setTimerStarted(true);
       }
     }, 1000);
 
-    setTimerInterval(timmerId);
+    setTimerInterval(timerId);
 
     return () => {
-      clearInterval(timmerId);
+      clearInterval(timerId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    // Exit the timer when timeLeft reaches 0
     if (timeLeft <= 0 || forceStop) {
-      stopTimmer();
+      stopTimer();
     }
-  }, [forceStop, stopTimmer, timeLeft]);
+  }, [forceStop, stopTimer, timeLeft]);
 
   const getColor = () => {
     if (timeLeft < 60) {
       return "text-danger";
     }
-
     if (timeLeft < 60 * 5) {
       return "text-warning";
     }
-
     return "text-success";
   };
 
-  // Format the timeLeft value into minutes and seconds
-  const minutes = Math.floor(timeLeft / 60);
+  // Tính giờ, phút, giây
+  const hours = Math.floor(timeLeft / 3600);
+  const minutes = Math.floor((timeLeft % 3600) / 60);
   const seconds = timeLeft % 60;
 
-  // Add leading zeros to seconds if necessary
-  const formattedSeconds = seconds < 10 ? `0${seconds}` : seconds;
+  // Thêm hàm format cho đẹp
+  const formatTime = (val) => (val < 10 ? `0${val}` : val);
 
-  const getTimeDisplay = () => {
-    if (concise && minutes < 1) {
-      return formattedSeconds;
-    }
-
-    return `${minutes}:${formattedSeconds}`;
-  };
+  // UI hiển thị "HH : MM : SS"
+  // Trường hợp concise = true mà < 1 giờ, bạn có thể tự điều chỉnh
+  const displayHours = formatTime(hours);
+  const displayMinutes = formatTime(minutes);
+  const displaySeconds = formatTime(seconds);
 
   if (timeLeft <= 0 && timeUpContent) {
     return <span className={className}>{timeUpContent}</span>;
   }
 
-  return showTimeOnly ? (
-    <span className={className}>{getTimeDisplay()}</span>
-  ) : (
+  if (showTimeOnly) {
+    // Nếu chỉ muốn hiển thị mỗi thời gian (không có icon, text "Time left", v.v.)
+    return (
+      <span className={className}>
+        {displayHours}:{displayMinutes}:{displaySeconds}
+      </span>
+    );
+  }
+
+  return (
     <div
       className={clsx(
-        "text-14 d-flex align-items-center p-2",
-        getColor(),
+        "d-flex flex-column align-items-center justify-content-center p-3",
         className
       )}
+      style={{
+        borderRadius: "8px",
+        width: "fit-content",
+      }}
     >
-      <MdOutlineTimer />
-      <span className="ps-1">
-        {tQuestion("time_left")}: {getTimeDisplay()}
-      </span>
+      <div className="fw-bold mb-2" style={{ fontSize: "16px", fontWeight: "bold" }}>
+        {tQuestion("time_left")}
+      </div>
+      {/* Dòng dưới đây: 3 ô cho giờ : phút : giây */}
+      <div className="d-flex align-items-center">
+        {/* Box Hours */}
+        <div className="d-flex flex-column align-items-center justify-content-center mx-1">
+          <div
+            className={clsx(
+              "d-flex flex-column align-items-center justify-content-center mx-1",
+              getColor()
+            )}
+            style={{
+              backgroundColor: "#00B14F",
+              borderRadius: "6px",
+              width: "50px",
+              height: "50px",
+            }}
+          >
+            <div style={{ fontSize: "20px", fontWeight: "bold", color: "white" }}>
+              {displayHours}
+            </div>
+          </div>
+          <div style={{ fontSize: "13px" }}>Giờ</div>
+        </div>
+
+        <div style={{ fontSize: "20px", fontWeight: "bold", marginBottom: '1.5rem' }}>:</div>
+
+        {/* Box Minutes */}
+        <div className="d-flex flex-column align-items-center justify-content-center mx-1">
+
+          <div
+            className={clsx(
+              "d-flex flex-column align-items-center justify-content-center mx-1",
+              getColor()
+            )}
+            style={{
+              backgroundColor: "#00B14F",
+              borderRadius: "6px",
+              width: "50px",
+              height: "50px",
+            }}
+          >
+            <div style={{ fontSize: "20px", fontWeight: "bold" , color: "white"}}>
+              {displayMinutes}
+            </div>
+          </div>
+          <div style={{ fontSize: "13px" }}>Phút</div>
+        </div>
+
+        <div style={{ fontSize: "20px", fontWeight: "bold", marginBottom: '1.5rem' }}>:</div>
+
+        {/* Box Seconds */}
+        <div className="d-flex flex-column align-items-center justify-content-center mx-1">
+
+          <div
+            className={clsx(
+              "d-flex flex-column align-items-center justify-content-center mx-1",
+              getColor()
+            )}
+            style={{
+              backgroundColor: "#00B14F",
+              borderRadius: "6px",
+              width: "50px",
+              height: "50px",
+            }}
+          >
+            <div style={{ fontSize: "20px", fontWeight: "bold" , color: "white"}}>
+              {displaySeconds}
+            </div>
+          </div>
+          <div style={{ fontSize: "13px" }}>Giây</div>
+        </div>
+
+      </div>
     </div>
   );
 }

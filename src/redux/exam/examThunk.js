@@ -5,7 +5,6 @@ import {
   setQuizData,
   updateSubmitStatus,
   setQuizSection,
-  setFullQuizData
 } from "./examSlice";
 import { quizService } from "@/services";
 
@@ -14,21 +13,22 @@ export const getQuizList = createAsyncThunk(
   async ({ id, options }, thunkAPI) => {
     try {
       const response = await quizService.getQuizzesListById2(id, options);
-      console.log("response", response);
       if (response) {
-        console.log("123")
-        thunkAPI.dispatch(setQuizData(response[1]));
-        console.log("adafd")
+        thunkAPI.dispatch(setQuizData(response[0]));
+
         let quizSection = response.map(i => {
-          return i.id
+          return {
+            id: i.id,
+            title: i.title,
+            question_count: i.question_count,
+            duration: i.duration,
+            exam: i.exam,
+          }
         })
-        console.log("hâhha", quizSection);
+
+        // console.log("response", quizSection);
+
         thunkAPI.dispatch(setQuizSection(quizSection));
-
-        thunkAPI.dispatch(setFullQuizData(response));
-        console.log("sadffsad")
-
-       
        
       } else {
         throw new Error("Server error!");

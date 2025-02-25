@@ -125,8 +125,22 @@ export const selectQuizList = createSelector(selectQuizData, (quizData) => {
 });
 
 export const selectQuizSection = createSelector(selectquizSection, (quizSection) => {
-  return quizSection;
-})
+  if (!quizSection) return null;
+
+
+  const quizSectionNew = quizSection.map((section) => ({
+    ...section,
+    exam: section.exam?.map((quiz) => ({
+      ...quiz,
+      isAnswered: quiz.user_answer?.length > 0,
+      isCorrect: checkQuizAnswer(quiz),
+    })),
+  }));
+
+  // console.log("quizSectionNew: ", quizSectionNew);
+
+  return quizSectionNew;
+});
 
 export const selectActiveQuiz = createSelector(
   selectQuizList,

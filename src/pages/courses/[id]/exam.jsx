@@ -7,7 +7,6 @@ import Breadcrumb, {
 import ExamModeOptions from "@/components/quiz/ExamModeOptions";
 import Question from "@/components/quiz/Question";
 import QuizNavigation from "@/components/quiz/QuizNavigation";
-import Timer from "@/components/quiz/Timer";
 import { useScreenSize } from "@/contexts/ScreenSizeContext";
 import useToggle from "@/hooks/useToggle";
 import { wrapper } from "@/redux";
@@ -25,9 +24,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { connect, useDispatch, useSelector } from "react-redux";
 import { Button, Col, Divider, Drawer, Row, Tag } from "rsuite";
 
+import {MdCheckCircleOutline } from "react-icons/md";
+
 import ArrowLeftLineIcon from "@rsuite/icons/ArrowLeftLine";
 import ArrowRightLineIcon from "@rsuite/icons/ArrowRightLine";
-import { MdCheckCircleOutline, MdFileUpload } from "react-icons/md";
+
 import { Trans } from "next-i18next";
 
 import { combineListLocales, localeItems } from "@/config/localeConfig";
@@ -67,6 +68,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
         };
       }
 
+
       const translation = await serverSideTranslations(
         locale,
         combineListLocales(localeItems.quizExam, localeItems.quizQuestion)
@@ -81,13 +83,15 @@ export const getServerSideProps = wrapper.getServerSideProps(
 );
 
 function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
+
+  const [activeSection, setActiveSection] = useState(quizSection[0]?.id);
+
   const [showModal, toggleShowModal] = useToggle(false);
   const [showQuizNavigation, toggleShowQuizNavigation] = useToggle(false);
   const [modalData, setModalData] = useState({
     title: "",
     content: "",
   });
-  const timerRef = useRef(null);
 
   const { examMode, isSubmitted, quizResultId } = useSelector(
     (state) => state.exam
@@ -95,6 +99,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
 
   const isPracticeMode = useSelector(selectIsPracticeMode);
   const activeQuiz = useSelector(selectActiveQuiz);
+  const timerRef = useRef(null);
 
   const { isDesktop } = useScreenSize();
 
@@ -143,26 +148,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
     dispatch(setQuizCheckResult());
   };
 
-  const handlePreSubmit = () => {
-    const skippedQuestion =
-      quizList.length - quizList.filter((item) => item.isAnswered).length;
-
-    let message = tExam("do_you_want_to_submit");
-
-    if (skippedQuestion) {
-      message = tExam(
-        skippedQuestion > 1 ? "skip_and_submit_plural" : "skip_and_submit",
-        { count: skippedQuestion }
-      );
-    }
-
-    setModalData({
-      title: skippedQuestion > 0 ? tExam("notice") : "",
-      content: message,
-    });
-
-    toggleShowModal();
-  };
+  
 
   const handleSubmit = () => {
     const totalTime = timerRef.current.getTotalTime();
@@ -176,25 +162,11 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
     toggleShowModal();
   };
 
-  const handleTimeUp = () => {
-    // TODO: add notification before submit automatically
-    handleSubmit();
-  };
 
   const renderExamContent = () => {
     return (
       <div className="mb-5">
         <div className="d-flex justify-content-end mb-2">
-          {!isPracticeMode && (
-            <Tag>
-              <Timer
-                ref={timerRef}
-                duration={quizInfo.time_minute * 60}
-                onFinish={handleTimeUp}
-              />
-            </Tag>
-          )}
-
           <NoSSR>
             {!isDesktop && (
               <Button className="ms-3" onClick={toggleShowQuizNavigation}>
@@ -204,13 +176,30 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
           </NoSSR>
         </div>
         <Row>
-          <Col xs={24} xl={18}>
+          <Col xs={24} xl={15}>
             <div className="shadow-sm rounded-4">
-              { quizList.length > 0 && 
-                quizList.map((quiz, index) => (
-                  <Question index={index} key={index} />
-                ))}
-          
+              {/* Lấy danh sách câu hỏi từ quizSection hiện tại */}
+              {(() => {
+                // Tìm section hiện tại dựa trên activeSection
+                const currentSection = quizSection.find(section => section.id === activeSection);
+                
+                // Lấy danh sách câu hỏi của section hiện tại
+                const questions = currentSection?.exam || []; // Đảm bảo rằng thuộc tính chứa câu hỏi là 'questions'
+
+                // Kiểm tra nếu có câu hỏi trong section hiện tại
+                if (questions.length > 0) {
+                  return (
+                    <>
+                      {questions.map((quiz, index) => (
+                        <Question index={index} key={quiz.id || index} quiz={quiz} />
+                      ))}
+                    </>
+                  );
+                } else {
+                  return <p>No questions available in this section.</p>;
+                }
+              })()}
+
               {isPracticeMode && !activeQuiz.isCheckedResult && (
                 <Button
                   className="m-3"
@@ -224,42 +213,56 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
                 </Button>
               )}
 
-              <Divider className="m-2 mx-3" />
-
-              <div className="d-flex justify-content-between gap-4 pt-3 pb-4 px-3">
-                <div></div>
-                <div>
-                  {!isPracticeMode && (
-                    <Button
-                      appearance="primary"
-                      color="yellow"
-                      onClick={handlePreSubmit}
-                      endIcon={<MdFileUpload />}
-                    >
-                      {tExam("submit")}
-                    </Button>
-                  )}
-                </div>
-              </div>
             </div>
           </Col>
           <NoSSR>
             {isDesktop ? (
-              <Col xl={6}>
+              <Col xs={24} xl={9}>
                 {/* quiz section */}
-                {/* iterate quizsection */}
-                    {quizSection.map((name, index) => (
-                      <li key={index}>
-                    {name}
-                      </li>
+
+                {/* hiển thị các quiz trong course */}
+                <div className="d-flex flex-column p-3">
+                  <div className="d-flex justify-content-between">
+                    {quizSection.map((section) => (
+                      <div
+                        key={section.id}
+                        className={`shadow-sm pt-3 text-center ${
+                          activeSection === section.id ? "active-section" : ""
+                        }`}
+                        style={{ width: "100%", cursor: "pointer" }}
+                        // onClick={() => setActiveSection(section.id)} // Kích hoạt sự kiện onClick
+                      >
+                        <h5>{section.title}</h5>
+                        <p
+                          className="mb-0"
+                          style={{ color: activeSection === section.id ? "#00B14F" : "#FF0000" }}
+                        >
+                          {activeSection === section.id ? "Đang làm" : "Chưa làm"}
+                        </p>
+                      </div>
                     ))}
+                  </div>
 
-                
+                  {/* Kiểm tra và truyền questions vào QuizNavigation */}
+                  {(() => {
+                    const currentSection = quizSection.find(section => section.id === activeSection);
+                    const questions = currentSection?.exam || [];
 
-                <QuizNavigation
-                  className="shadow-sm rounded-4 p-3"
-                  onSelect={() => toggleShowQuizNavigation(false)}
-                />
+                    {/* console.log("Current Section:", currentSection);
+                    console.log("Questions:", questions); */}
+
+                    return (
+                      <QuizNavigation
+                        className="shadow-sm p-3"
+                        onSelect={() => toggleShowQuizNavigation(false)}
+                        activeSection={activeSection}
+                        quizSection={quizSection}
+                        setActiveSection={setActiveSection}
+                        questions={questions} // Truyền questions của activeSection
+                      />
+                    );
+                  })()}
+                </div>
               </Col>
             ) : (
               <Drawer

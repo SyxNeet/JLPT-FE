@@ -51,13 +51,12 @@ const levelOptions = [
   { label: "N5", value: "N5" },
 ];
 
-const yearOptions = [
-  { label: "2025", value: "2025" },
-  { label: "2024", value: "2024" },
-  { label: "2023", value: "2023" },
-  { label: "2022", value: "2022" },
-  { label: "2021", value: "2021" },
-];
+// Tạo mảng năm từ 1970 đến năm hiện tại
+  const currentYear = new Date().getFullYear();
+  const yearOptions = [];
+  for (let year = 1970; year <= currentYear; year++) {
+      yearOptions.push({ label: year.toString(), value: year.toString() });
+  }
 
 const breadcrumbs = [
   {
