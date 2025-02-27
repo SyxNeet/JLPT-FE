@@ -9,6 +9,7 @@ function formatExamBeforeSubmit(quiz) {
     correct_answer = 0,
     is_pass = false,
     exam,
+    attend_course_id
   } = quiz;
 
   const answer_detail = exam.map(({ id, user_answer }) => ({
@@ -24,6 +25,7 @@ function formatExamBeforeSubmit(quiz) {
     correct_answer,
     is_pass,
     answer_detail,
+    attend_course_id
   };
 }
 
@@ -128,6 +130,26 @@ const quizService = {
     return null;
   },
 
+  attendCourseQuizExam: async (id, options) => {
+    if (!id) {
+      return null;
+    }
+
+    try {
+      const response = await api.post(
+        `/api/exam/courses/${id}/attend-exam`,
+        options
+      );
+
+      if (response.success) {
+        return response.data.id
+      }
+    } catch (error) {
+      console.log("Can not get quiz detail ", error.message);
+    }
+
+    return null;
+  },
 
   getQuizHistories: async (id, options) => {
     if (!id) {
@@ -171,6 +193,40 @@ const quizService = {
       }
     } catch (error) {
       console.log("Can not get exam quiz answer history ", error.message);
+    }
+
+    return {};
+  },
+
+  getCourseExamAnswerHistory: async (id, options) => {
+    if (!id) {
+      return null;
+    }
+
+    try {
+      const response = await api.get(
+        `/api/exam/course-answer-histories/${id}`,
+        options
+      );
+
+      if (response.success && response.data?.id) {
+        let quizData = response.data;
+
+        if (quizData.detail_quizzes) {
+          quizData.detail_quizzes = quizData.detail_quizzes.map((quiz) => {
+            quiz.exam = formatQuizList(quiz.answer_detail);
+            return quiz;
+          });
+        }
+        console.log("call api")
+        for (let i of quizData.detail_quizzes) {
+          console.log("-------")
+          console.log(i.exam)
+        }
+        return quizData;
+      }
+    } catch (error) {
+      console.log("Can not get exam course answer history ", error.message);
     }
 
     return {};

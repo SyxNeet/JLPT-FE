@@ -1,0 +1,250 @@
+import React, { useMemo, useState } from "react";
+import PageContainer from "@/components/common/PageContainer";
+import Breadcrumb, {
+  breadcrumbItems,
+} from "@/components/Navigation/Breadcrumb";
+import { wrapper } from "@/redux";
+import { getCourseExamAnswerHistory } from "@/redux/exam/examThunk";
+import { connect } from "react-redux";
+import {
+  selectExamResult,
+  selectFullQuizInfo,
+  selectQuizInfo,
+  selectQuizList,
+} from "@/redux/exam/examSlice";
+import Question from "@/components/quiz/Question";
+import { Message, Tag, Button } from "rsuite";
+import { formatToPercentage } from "@/utils/stringUtils";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { combineListLocales, localeItems } from "@/config/localeConfig";
+import useLocale from "@/hooks/useLocale";
+import Tabs from "rsuite/Tabs";
+import Tab from "rsuite/Tab";
+import Card from "rsuite/Card";
+import Image from "next/image";
+
+const breadcrumbs = [
+  {
+    name: breadcrumbItems.home,
+    url: "/",
+    isActive: false,
+  },
+  {
+    name: breadcrumbItems.courses,
+    url: "/courses",
+    isActive: false,
+  },
+];
+
+export const getServerSideProps = wrapper.getServerSideProps(
+  (store) =>
+    async ({ params, req, locale }) => {
+      await store.dispatch(
+        getCourseExamAnswerHistory({
+          id: params.id,
+          options: {
+            headers: req.headers,
+          },
+        })
+      );
+
+      const quizData = store.getState()?.exam?.quizData;
+
+      // return 404 page if quizData
+      if (!quizData) {
+        return {
+          notFound: true,
+        };
+      }
+
+      const translation = await serverSideTranslations(
+        locale,
+        combineListLocales(localeItems.quizResult, localeItems.quizQuestion)
+      );
+
+      return {
+        props: {
+          ...translation,
+        },
+      };
+    }
+);
+
+
+
+function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
+  const { t: tResult } = useLocale(localeItems.quizResult);
+  const [activeTab, setActiveTab] = useState(0); // Track active tab
+
+  const quizData = useMemo(() => {
+    return fullQuiz?.detail_quizzes?.[activeTab]?.exam || [];
+  }, [activeTab, fullQuiz]);
+
+
+
+  const ExamResultCard = ({ name, date, scores }) => {
+
+    // Mock data
+    name = "Nguyễn Văn A";
+    date = "20/10/2021";
+    scores = {
+      language: 45,
+      reading: 30,
+      listening: 40,
+      total: 115,
+    };
+
+    return (
+      <div className="d-flex justify-content-center mt-4">
+        <Card width={800} bordered className="w-2/5 p-4 bg-white shadow-lg rounded-lg p-6 border-2 border-green-300">
+          {/* Header */}
+          <div className="text-center">
+            <Image
+                src="/images/payment/vietqr.png"
+                width={128}
+                height={41}
+                alt="payment method"
+              />
+            <h2 className="text-xl mt-2 text-green-700"  style={{color: "green", fontWeight: 600}}>Trình Độ N3</h2>
+          </div>
+
+          {/* Candidate Info */}
+          <div className="mx-4 text-gray-700 d-flex justify-content-between align-start px-6">
+            <p><span className="font-semibold">Họ và tên:</span> <b>{name}</b></p>
+            <p><span className="font-semibold">Ngày tham gia:</span> <b>{date}</b></p>
+          </div>
+
+          {/* Congratulations Message */}
+          <div className="my-4 italic text-center fw-600" style={{color: "green"}}>
+            “Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được những điều cao hơn.”
+          </div>
+
+          {/* Score Table */}
+          <div className="mt-6 d-flex justify-content-center">
+            <table className="w-full border-collapse border border-gray-400">
+              
+              <thead>
+                <tr>
+                  <th colSpan="4" className="text-center bg-green-200 border border-gray-400 p-2">Điểm thành phần</th>
+                </tr>
+                <tr className="bg-green-100">
+                  <th className="border border-gray-400 p-2">Kiến thức ngôn ngữ</th>
+                  <th className="border border-gray-400 p-2">Đọc hiểu</th>
+                  <th className="border border-gray-400 p-2">Nghe hiểu</th>
+                  <th className="border border-gray-400 p-2">Tổng điểm</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="text-center">
+                  <td className="border border-gray-400 p-2">{scores.language || "?"}/60</td>
+                  <td className="border border-gray-400 p-2">{scores.reading || "?"}/60</td>
+                  <td className="border border-gray-400 p-2">{scores.listening || "?"}/60</td>
+                  <td className="border border-gray-400 p-2">{scores.total || "?"}/180</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Motivation Message */}
+          <div className="mt-4 text-gray-600 text-center italic">
+            “Điểm số chỉ là một phần nhỏ trong hành trình học tập; chính sự cố gắng và sự tiến bộ của bạn mới là điều đáng trân trọng nhất.”
+          </div>
+
+          {/* Footer */}
+          <div className="mt-4 text-center text-gray-700 font-semibold">
+            <a href="https://khodethiJLPT.com" className="text-blue-500 hover:underline">
+              khodethiJLPT.com
+            </a>
+          </div>
+        </Card>
+      </div>
+    );
+  };
+
+
+
+
+  return (
+    <PageContainer className="container full-height" metaData={{ title: quizInfo.name }}>
+      <div className="pt-3">
+        <Breadcrumb items={breadcrumbItems} />
+      </div>
+
+      {/* thông báo chúc mừng */}
+      <ExamResultCard />
+
+      {/* lịch sử thi */}
+      {/* lịch sử thi */}
+      <div className="d-flex justify-content-center mt-4">
+      <Card width={800} >
+
+        {fullQuiz?.detail_quizzes?.length > 0 && (
+          <Tabs 
+            defaultActiveKey={0} 
+            onSelect={setActiveTab}
+            className="w-100"
+            variant="pills"
+            fill
+            style={{
+              "--tab-count": fullQuiz.detail_quizzes.length,
+            }}
+          >
+            {fullQuiz.detail_quizzes.map((list, index) => (
+              <Tab 
+                eventKey={index} 
+                key={index} 
+                title={`Tab ${index + 1}`} 
+                tabClassName="text-center"
+                style={{flexBasis: `calc(100% / var(--tab-count))`}}
+              >
+                <div className="shadow-sm rounded-4 p-4 bg-white">
+                  {list.exam.map((q, idx) => (
+                    <Question index={idx} key={`${q.id}`} quiz={q} showResult />
+                  ))}
+                </div>
+              </Tab>
+            ))}
+          </Tabs>
+        )}
+
+        <style jsx global>{`
+          .rs-nav-tabs {
+            display: flex;
+            width: 100%;
+          }
+          .rs-nav-item {
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            width: calc(100% / var(--tab-count)) !important;
+          }
+          .rs-nav-item .rs-nav-item-content {
+            width: 100%;
+            text-align: center;
+            padding-left: 0;
+            padding-right: 0;
+          }
+        `}</style>
+
+      </Card>
+      </div>
+    </PageContainer>
+  );
+}
+
+
+const mapStateToProps = (state) => {
+  const quizInfo = selectQuizInfo(state)?.quiz_info;
+  const quizList = selectQuizList(state);
+  const examResult = selectExamResult(state);
+  const fullQuizData = selectFullQuizInfo(state);
+
+  console.log("fullQuizData", fullQuizData);
+  return {
+    quizInfo,
+    quizList,
+    examResult,
+    fullQuiz: fullQuizData,
+  };
+};
+
+export default connect(mapStateToProps)(ExamResult);

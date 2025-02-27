@@ -8,8 +8,9 @@ const examSlice = createSlice({
     error: null,
     isLoading: false,
     fullQuizData: null,
+    attendCourseId: null,
     quizData: null,
-    quizSection: null,
+    quizSection: [],
     activeQuizIndex: 0,
     isSubmitted: false,
     quizResultId: null,
@@ -38,6 +39,16 @@ const examSlice = createSlice({
       if (newIndex >= 0 && newIndex < state.quizData?.exam?.length) {
         state.activeQuizIndex = newIndex;
       }
+    },
+
+    setActiveSection : (state, action) => {
+      console.log("action.payload", action.payload);
+      console.log("state", state);
+      state.activeSection = action.payload;
+    },
+
+    setAttendCourseId : (state, action) => {
+      state.attendCourseId = action.payload;
     },
 
     setQuizCheckResult: (state) => {
@@ -70,6 +81,7 @@ const examSlice = createSlice({
       state.quizData.exam[index].user_answer = user_answer;
     },
 
+
     updateQuizFlag: (state, action) => {
       const { index, isFlagged } = action.payload;
       state.quizData.exam[index].isFlagged = isFlagged;
@@ -97,6 +109,8 @@ const examSlice = createSlice({
 
 const selectQuizData = (state) => state.exam.quizData;
 const selectquizSection = (state) => state.exam.quizSection;
+const selectactiveSection = (state) => state.exam.activeSection;
+const selectFullQuizData = (state) => state.exam.fullQuizData;
 
 export const selectIsPracticeMode = (state) =>
   state.exam.examMode === EXAM_MODE.PRACTICE;
@@ -110,6 +124,10 @@ export const selectQuizInfo = createSelector(selectQuizData, (quizData) => {
   delete quizInfo.exam;
 
   return quizInfo;
+});
+
+export const selectFullQuizInfo = createSelector(selectFullQuizData, (fullQuizData) => {
+  return fullQuizData;
 });
 
 export const selectQuizList = createSelector(selectQuizData, (quizData) => {
@@ -126,6 +144,10 @@ export const selectQuizList = createSelector(selectQuizData, (quizData) => {
 
 export const selectQuizSection = createSelector(selectquizSection, (quizSection) => {
   return quizSection;
+})
+
+export const selectActiveSection = createSelector(selectactiveSection, (activeSection) => {
+  return activeSection;
 })
 
 export const selectActiveQuiz = createSelector(
@@ -160,7 +182,10 @@ export const {
   setQuizFullData,
   updateExamMode,
   updateQuizAnswer,
+  setFullQuizData,
   updateQuizFlag,
+  setActiveSection,
+  setAttendCourseId,
   updateSubmitStatus,
 } = examSlice.actions;
 

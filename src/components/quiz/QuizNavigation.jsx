@@ -44,7 +44,7 @@ function QuizNavigation({
     return {
       appearance: isActive || isAnswered ? "primary" : "default",
       color,
-      disabled: isActive,
+      disabled: false,
     };
   };
 

@@ -17,10 +17,16 @@ import {
   selectQuizInfo,
   selectQuizList,
   selectQuizSection,
+  selectActiveSection,
+  setActiveSection,
+  selectFullQuizInfo,
   setActiveQuizIndex,
   setQuizCheckResult,
+  updateQuizAnswer,
+  setQuizData,
+  updateSubmitStatus,
 } from "@/redux/exam/examSlice";
-import { getQuizList, submitExam } from "@/redux/exam/examThunk";
+import { getQuizList, submitExam, attendCourseQuiz } from "@/redux/exam/examThunk";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { connect, useDispatch, useSelector } from "react-redux";
 import { Button, Col, Divider, Drawer, Row, Tag } from "rsuite";
@@ -80,7 +86,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
     }
 );
 
-function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
+function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }) {
   const [showModal, toggleShowModal] = useToggle(false);
   const [showQuizNavigation, toggleShowQuizNavigation] = useToggle(false);
   const [modalData, setModalData] = useState({
@@ -89,7 +95,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
   });
   const timerRef = useRef(null);
 
-  const { examMode, isSubmitted, quizResultId } = useSelector(
+  let { examMode, isSubmitted, quizResultId, attendCourseId, activeSection } = useSelector(
     (state) => state.exam
   );
 
@@ -104,12 +110,21 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
 
   useEffect(() => {
     // redirect to result page after submitting
-    if (isSubmitted && quizResultId) {
+    if (isSubmitted && attendCourseId) {
       // TODO: research why error occurs when using router.replace
-      window.location.replace(`/quiz/${quizResultId}/result`);
+      window.location.replace(`/courses/${attendCourseId}/result`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSubmitted, quizResultId]);
+  }, [isSubmitted, attendCourseId]);
+
+  useEffect(() => {
+    if (examMode) {
+      console.log("attendCourseQuiz")
+      dispatch(attendCourseQuiz({
+        id: quizInfo.id
+      }))
+    }
+  }, [examMode]);
 
   const breadcrumbItems = useMemo(() => {
     if (quizInfo?.id) {
@@ -165,15 +180,42 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
   };
 
   const handleSubmit = () => {
+    // submit bài thi tiếp theo
+
     const totalTime = timerRef.current.getTotalTime();
     const quizData = {
       ...quizInfo,
       total_time: totalTime,
       exam: quizList,
     };
+    console.log("attendCourseId", attendCourseId)
+    dispatch(submitExam({
+      payload: {
+        ...quizData,
+        attend_course_id: attendCourseId
+      }
+    }));
 
-    dispatch(submitExam({ payload: quizData }));
+    // 
+    activeSection += 1;
+    if (activeSection == quizSection.length) {
+      dispatch(updateSubmitStatus(attendCourseId));
+      return;
+    }
+
+
+    dispatch(setActiveSection(activeSection ))
+    dispatch(setQuizData(fullQuiz[activeSection ]));
+    dispatch(setActiveQuizIndex(0));
+
+    console.log("abc jaha")
+    console.log(quizInfo)
+   
+    
     toggleShowModal();
+
+    // ---
+   
   };
 
   const handleTimeUp = () => {
@@ -185,15 +227,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
     return (
       <div className="mb-5">
         <div className="d-flex justify-content-end mb-2">
-          {!isPracticeMode && (
-            <Tag>
-              <Timer
-                ref={timerRef}
-                duration={quizInfo.time_minute * 60}
-                onFinish={handleTimeUp}
-              />
-            </Tag>
-          )}
+
 
           <NoSSR>
             {!isDesktop && (
@@ -206,11 +240,11 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
         <Row>
           <Col xs={24} xl={18}>
             <div className="shadow-sm rounded-4">
-              { quizList.length > 0 && 
+              {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
-                  <Question index={index} key={index} />
+                  <Question index={index} key={quiz.id} quiz={quiz} />
                 ))}
-          
+
               {isPracticeMode && !activeQuiz.isCheckedResult && (
                 <Button
                   className="m-3"
@@ -223,44 +257,68 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
                   {tExam("show_answer")}
                 </Button>
               )}
-
-              <Divider className="m-2 mx-3" />
-
-              <div className="d-flex justify-content-between gap-4 pt-3 pb-4 px-3">
-                <div></div>
-                <div>
-                  {!isPracticeMode && (
-                    <Button
-                      appearance="primary"
-                      color="yellow"
-                      onClick={handlePreSubmit}
-                      endIcon={<MdFileUpload />}
-                    >
-                      {tExam("submit")}
-                    </Button>
-                  )}
-                </div>
-              </div>
             </div>
           </Col>
           <NoSSR>
             {isDesktop ? (
               <Col xl={6}>
-                {/* quiz section */}
-                {/* iterate quizsection */}
-                    {quizSection.map((name, index) => (
-                      <li key={index}>
-                    {name}
-                      </li>
+                <div className="shadow-sm rounded-4 p-3" style={{ position: "sticky", top: "20px", zIndex: 1000 }}>
+                  {/* Tiêu đề */}
+                  <h5 className="text-center mb-3">Danh sách phần thi</h5>
+
+                  {/* Danh sách quiz */}
+                  <div className="d-flex flex-column mb-5">
+                  <div className="d-flex justify-content-between">
+                    {quizSection.map((section, idx) => (
+                      <div
+                        key={section.id}
+                        className={`shadow-sm pt-3 text-center ${
+                          activeSection === section.id ? "active-section" : ""
+                        }`}
+                        style={{ width: "100%", cursor: "pointer" }}
+                        // onClick={() => setActiveSection(section.id)} // Kích hoạt sự kiện onClick
+                      >
+                        <h5>{section.title}</h5>
+                        <p
+                          className="mb-0"
+                          style={{ color: activeSection === idx ? "#00B14F" : "#FF0000" }}
+                        >
+                          {activeSection === idx ? "Đang làm" : "Chưa làm"}
+                        </p>
+                      </div>
                     ))}
+                  </div>
+                  </div>
 
-                
+                  {/* Timer */}
+                  {!isPracticeMode && (
+                    <div className="text-center mb-3">
+                      <Tag>
+                        <Timer ref={timerRef} duration={quizInfo.time_minute * 60} onFinish={handleTimeUp} />
+                      </Tag>
+                    </div>
+                  )}
 
-                <QuizNavigation
-                  className="shadow-sm rounded-4 p-3"
-                  onSelect={() => toggleShowQuizNavigation(false)}
-                />
+                  {/* Quiz Navigation */}
+                  <div className="mb-3">
+                    <QuizNavigation onSelect={() => toggleShowQuizNavigation(false)} />
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="text-center">
+                    <Button
+                      appearance="primary"
+                      color="yellow"
+                      onClick={handleSubmit}
+                      endIcon={<MdFileUpload />}
+                    >
+                      {tExam("submit")}
+                    </Button>
+                  </div>
+                </div>
               </Col>
+
+
             ) : (
               <Drawer
                 open={showQuizNavigation}
@@ -289,26 +347,29 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection}) {
       metaData={{ title: quizInfo.name }}
     >
       {examMode ? renderExamContent() : <ExamModeOptions />}
-      <CustomModal
-        isShow={showModal}
-        {...modalData}
-        handleOk={handleSubmit}
-        handleCancel={toggleShowModal}
-      />
     </PageContainer>
   );
 }
 
 const mapStateToProps = (state) => {
+  console.log("mapStateToProps")
   const quizInfo = selectQuizInfo(state);
   const quizList = selectQuizList(state);
   const quizSection = selectQuizSection(state);
+  // const activeSection = selectActiveSection(state);
+  const fullQuiz = selectFullQuizInfo(state);
+  console.log("quizInfo", quizInfo)
+  console.log("quizList", quizList)
+  console.log("quizSection", quizSection)
+  console.log("fullquiz", fullQuiz)
 
   return {
     quizInfo,
     quizList,
     quizSection,
     activeQuizIndex: state.exam.activeQuizIndex,
+    // activeSection: activeSection,
+    fullQuiz,
   };
 };
 
