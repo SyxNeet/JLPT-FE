@@ -13,27 +13,15 @@ function QuizCard({
   _id,
   title,
   description,
-  questionCount,
-  duration
+  enrollments,
+  level,
+  year
 }) {
   const router = useRouter();
 
   const rawDescription = getRawText(description);
   const navigateToDetail = () => {
     router.push(`/quiz/${_id}`);
-  };
-
-  const renderPrice = ({is_free, price}) => {
-    if (is_free) {
-      return (
-        <Tag className="ms-2 fw-700 text-uppercase" color="blue">
-          free
-        </Tag>
-      );
-    }
-
-    // return price
-    return  <div class="ms-2"><span class="text-danger" style={{fontSize: '20px'}}><b>{price} đ</b></span></div>
   };
 
   return (
@@ -52,17 +40,17 @@ function QuizCard({
           {/* level */}
           <div>
             <Tag color="cyan" className="text-uppercase p-3">
-              N1
+              {level}
             </Tag>
           </div>
         </div>
         {/* <TextTruncated lines={3}>{description}</TextTruncated> */}
         <div class="d-flex justify-content-between mt-2 flex-column gap-2" style={{ color: 'gray'}}>
           <div class="d-flex">
-            <span class="mx-2" style={{ fontWeight: 'bold'}}>+ {questionCount} lượt làm bài</span>
+            <span class="mx-2" style={{ fontWeight: 'bold'}}>+ {enrollments} lượt làm bài</span>
           </div>
           <div class="d-flex">
-            <span class="mx-2">Thời gian: {duration} phút</span>
+            <span class="mx-2">Năm {year}</span>
           </div>
         </div>
       </div>

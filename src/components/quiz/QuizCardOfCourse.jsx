@@ -1,0 +1,93 @@
+import { useMemo } from "react";
+import { useRouter } from "next/router";
+import { Tag } from "rsuite";
+
+import { getRawText } from "@/utils/stringUtils";
+import NavLink from "../Navigation/NavLink";
+import SafeImage from "../common/SafeImage";
+import TextTruncated from "../common/TextTruncated";
+
+import TouchIcon from '@rsuite/icons/Touch';
+
+function QuizCardOfCourse({
+  _id,
+  title,
+  description,
+  quizzes,
+  level
+}) {
+  const router = useRouter();
+
+  const rawDescription = getRawText(description);
+  const navigateToDetail = () => {
+    router.push(`/courses/${_id}/exam`);
+  };
+
+  const navigateToQuizDetail = (quizId) => {
+    router.push(`/quiz/${quizId}`);
+  };
+
+  const renderPrice = ({is_free, price}) => {
+    if (is_free) {
+      return (
+        <Tag className="ms-2 fw-700 text-uppercase" color="blue">
+          free
+        </Tag>
+      );
+    }
+    
+  };
+  const totalQuestions = quizzes.reduce((sum, quiz) => sum + (quiz.duration || 0), 0);
+
+  return (
+    <div className="d-flex flex-column gap-3 source-card-container-course p-2">
+      <div
+        className="quiz-card-container cursor-pointer "
+        onClick={navigateToDetail}
+      >
+        <div className="d-flex flex-column justify-content-between p-3 h-100 ">
+          <div className="d-flex flex-column justify-content-center align-items-center">
+            <NavLink
+              className="h5 fw-500 text-color-inherit text-decoration-none"
+              href={`/quiz/${_id}`}
+            >
+              <TextTruncated lines={3}>{title}</TextTruncated>
+            </NavLink>
+            <div class="d-flex">
+              <span class="mx-2" style={{ fontWeight: 'bold'}}>{description}</span>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between mt-2 flex-column gap-2" style={{ color: 'gray'}}>
+            <div class="d-flex justify-content-center">
+              <span className="mx-2">Thời gian: {totalQuestions} phút</span>
+
+            </div>
+          </div>
+        </div>
+      </div>
+      {/*3 cái quiz hình tròn */}
+      <div className="d-flex justify-content-between gap-4 ">
+
+      {Array.isArray(quizzes) && quizzes.length > 0 ? (
+          quizzes.slice(0, 3).map((quiz) => (
+            <div
+              key={quiz._id}
+              className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
+              style={{ width: "80px", height: "80px" }}
+              onClick={() => navigateToQuizDetail(quiz._id)}
+            >
+              <TextTruncated lines={2} className="text-center small">
+                {quiz.title}
+              </TextTruncated>
+            </div>
+          ))
+        ) : (
+          <p className="text-muted">Không có bài quiz nào</p>
+        )}
+      </div>
+    </div>
+    
+  );
+}
+
+export default QuizCardOfCourse;

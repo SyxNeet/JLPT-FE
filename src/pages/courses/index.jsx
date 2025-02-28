@@ -31,7 +31,7 @@ import useSWR from "swr";
 
 // others
 import PageContainer from "@/components/common/PageContainer";
-import { quizService } from "@/services";
+import { quizService, courseService } from "@/services";
 import { SEARCH_DELAY_TIME } from "@/utils/constant";
 import { debounce } from "lodash-es";
 import QuizCard from "@/components/quiz/QuizCard";
@@ -40,6 +40,7 @@ import { combineListLocales } from "@/config/localeConfig";
 
 import { useBodyClass } from "@/hooks/useBodyClass";
 import { useHeaderClass } from "@/hooks/useHeaderClass";
+import QuizCardOfCourse from "@/components/quiz/QuizCardOfCourse";
 
 const FILTER_BOX_CLASS_NAME = "source-filter-container";
 
@@ -72,18 +73,10 @@ const breadcrumbs = [
 ];
 
 function getQueryData(query = {}) {
-  const categoryIds = query.category_ids;
-  let categoryIdsQuery = null;
-
-  if (categoryIds) {
-    categoryIdsQuery =
-      categoryIds instanceof Array ? categoryIds : [categoryIds];
-  }
-
   return {
-    ...(query.keyword ? { keyword: query.keyword } : {}),
     ...(query.page ? { page: query.page } : {}),
-    ...(categoryIdsQuery ? { category_ids: categoryIdsQuery } : {}),
+    ...(query.level ? { level: query.level } : {}),
+    ...(query.year ? { year: query.year } : {}),
   };
 }
 
@@ -117,12 +110,21 @@ function SourcesPage({ query }) {
   const [selectedYear, setSelectedYear] = useState(query.year || null);
 
   const {
-    data: { data: sourceList, totalPage } = {},
+    data: { data: courceList} = {},
     error: courseListError,
+    isLoading: courceListIsLoading,
+  } = useSWR(["courceList"], () =>
+    courseService.getTrendingCourses(formatQuery())
+  );
+
+  const {
+    data: { data: sourceList, totalPage } = {},
+    error: sourseListError,
     isLoading: sourceListIsLoading,
   } = useSWR(["sourceList", sourceListQuery], () =>
     quizService.searchQuiz(formatQuery(sourceListQuery))
   );
+
 
   const [showFilter, toggleShowFilter] = useToggle(false);
   const [filterBoxMetric, setFilterBoxMetric] = useState({ width: "0px" });
@@ -188,8 +190,8 @@ function SourcesPage({ query }) {
   };
 
   // MINH HỌA CHO CÁC KHÓA HỌC PHỔ BIẾN
-  const renderSourceList_test = () => {
-    if (sourceListIsLoading) {
+  const renderTrendingCourceList = () => {
+    if (courceListIsLoading) {
       // TODO: Improve loading card placeholder
       return (
         <div>
@@ -199,7 +201,7 @@ function SourcesPage({ query }) {
       );
     }
 
-    if (!sourceList?.length) {
+    if (!courceList?.length) {
       return (
         <Message showIcon type="info" header="No Results Found">
           Sorry, no results match your selected search/filter criteria. Please
@@ -207,13 +209,12 @@ function SourcesPage({ query }) {
         </Message>
       );
     }
-    // Giới hạn chỉ lấy 3 phần tử
-    const limitedSourceList = sourceList.slice(0, 3);
+    const limitedSourceList = courceList;
 
     return (
-      <div className="source-list-grid">
+      <div className="source-list-grid" style={{gap: "100px"}}>
         {limitedSourceList.map((item) => (
-          <QuizCard key={item.id} {...item} />
+          <QuizCardOfCourse key={item.id} {...item} />
         ))}
       </div>
     );
@@ -366,7 +367,7 @@ function SourcesPage({ query }) {
       <Content className="container mt-3 mb-5">
         <Row className="d-flex justify-content-center" >
           <Col xs={24} md={24} lg={18}>
-            <div className="ps-lg-3">{renderSourceList_test()}</div>
+            <div className="ps-lg-3">{renderTrendingCourceList()}</div>
           </Col>
         </Row>
       </Content>

@@ -38,7 +38,7 @@ function NavigationBar() {
     // },
     {
       label: tHeader("Diễn đàn"),
-      path: "/post",
+      path: "/posts",
       // icon: <SearchIcon />,
       prominent: true,
     },

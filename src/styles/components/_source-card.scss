@@ -17,6 +17,30 @@
   box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
 }
 
+.quiz-card-container {
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  justify-self: center;
+  display: flex;
+  flex-flow: column;
+  overflow: hidden;
+  background: #CCEFDC;
+  // box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+  border: 2px solid #00B14F;
+  border-radius: 20px;
+}
+
+.source-card-container-course{
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  justify-self: center;
+  display: flex;
+  flex-flow: column;
+  overflow: hidden;
+}
+
 .source-list-grid {
   display: grid;
   grid-template-columns: 1fr;

@@ -15,6 +15,9 @@ import { useMemo } from "react";
 import { Nav } from "rsuite";
 import { useScreenSize } from "@/contexts/ScreenSizeContext";
 import RelatedPost from "@/components/post/RelatedPost";
+import { format } from "date-fns";
+
+
 const breadcrumbs = [
   {
     name: breadcrumbItems.home,
@@ -61,7 +64,6 @@ function PostDetail({ post, relatedPost, locale }) {
   };
   const { isMobile } = useScreenSize();
   const screenSize = useScreenSize();
-  const [activeTab, setActiveTab] = useState(post.menu[0].id);
   const breadcrumbItems = useMemo(
     () => [
       ...breadcrumbs,
@@ -73,50 +75,7 @@ function PostDetail({ post, relatedPost, locale }) {
     [post.title]
   );
 
-  const renderMenu = (menus) => {
-    const handleMenuClick = (menuId) => {
-      // Set the active tab
-      setActiveTab(menuId);
-  
-      // Scroll to the element with the corresponding id
-      const element = document.getElementById(menuId);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    };
-
-    return (
-      <div>
-        <div className="mx-2 my-3">
-                <b>Nội dung</b>
-              </div> 
-        <Nav
-          activeKey={activeTab}
-          onSelect={handleMenuClick}
-          appearance="subtle"
-          vertical={screenSize.isGreaterThan.sm}
-          reversed
-          style={{ borderRight: "2px solid #7c0fd1" }}
-          className="d-flex d-md-block justify-content-around" // Thay đổi ở đây
-        >
-          {/* for list menu and create tab */}
-          {menus.map((menu) => (
-            <Nav.Item
-              key={menu.id}
-              eventKey={menu.id}
-              className={`d-flex align-items-center ${menu.id === activeTab ? "custom-active-nav-item" : ""}`}
-              onClick={() => handleMenuClick(menu.id)}
-            >
-              {menu.icon}
-              <span className="ml-2" style={{ fontSize: 14, fontWeight: 500 }}>
-                {menu.title}
-              </span>
-            </Nav.Item>
-          ))}
-        </Nav>
-      </div>
-    );
-  };
+  const formattedDate = format(new Date(post.createdAt), "HH:mm:ss - dd-MM-yyyy");
 
   return (
     <PageContainer
@@ -128,8 +87,8 @@ function PostDetail({ post, relatedPost, locale }) {
         </div>
         <Image
           src="/images/about-us/key-success.svg"
-          width={360}
-          height={360}
+          width={180}
+          height={180}
           alt="Mission"
           style={{
             width: "auto",
@@ -143,35 +102,32 @@ function PostDetail({ post, relatedPost, locale }) {
 
         {/* TITLE */}
         <Row className="">
-          <Col sm={24} md={18}>
+          <Col sm={24}>
             <h1>{post.title.toUpperCase()}</h1>
             <div>
               <i>
-                Viết bởi: admin | {post.created_at}
+                Viết bởi: admin | {formattedDate}
               </i>
             </div>
           </Col>
+          
+          
         </Row>
 
         {/*CONTENT + MENU   */}
         <Row className="mt-5">
-          <Col sm={24} md={18}>
+          <Col sm={24}>
             <div
-              className=""
+              className=" text-justify"
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
           </Col>
-          <Col sm={24} md={6}>
-          {!isMobile && (
-            
-            renderMenu(post.menu)
-          )}
-         
-          </Col>
+
         </Row>
       </div>
 
       <RelatedPost posts={relatedPost}></RelatedPost>
+      
     </PageContainer>
   );
 }

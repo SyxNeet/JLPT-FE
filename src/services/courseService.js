@@ -158,25 +158,21 @@ const courseService = {
 
   getTrendingCourses: async () => {
     try {
-      const response = await api.get(`/api/exam/trending-courses`);
+      const response = await api.get(`/api/exam/courses/trending-course`);
 
-      if (response.success) {
-        const { best_course: bestCourses, trending: trendingCourses } =
-          response.data;
-        return {
-          bestCourses,
-          trendingCourses,
-        };
+      if (response.success && response.data?.data?.length) {
+        return response.data;
       }
+
     } catch (error) {
       console.log("Can not get trending courses ", error.message);
     }
 
     return {
-      bestCourses: [],
       trendingCourses: [],
     };
   },
+
 };
 
 export default courseService;

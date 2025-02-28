@@ -7,9 +7,12 @@ const examSlice = createSlice({
   initialState: {
     error: null,
     isLoading: false,
+
     fullQuizData: null,
-    quizData: null,
     quizSection: null,
+    
+    quizData: null,
+    
     activeQuizIndex: 0,
     isSubmitted: false,
     quizResultId: null,

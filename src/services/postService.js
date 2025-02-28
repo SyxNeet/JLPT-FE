@@ -47,22 +47,21 @@ const TEST_DATA = [
   }]
 
 const postService = {
-  getListPost: async () => {
+  getListPost: async (search = "", page = 1, limit = 10) => {
     try {
-      const response = await api.get(`/api/posts`);
+        const params = { search, page, limit };
+        // if (search != "") params.search = search; // Chỉ thêm nếu search có giá trị
 
-      if (response.success) {
-        return {
-          data: response.data,
-          totalPage: response.total_page,
-          page: response.page,
-        };
-      }
+        const response = await api.get(`/api/post/posts-list`, { params });
+
+        if (response.success) {
+            return response.data;
+        }
     } catch (error) {
-      console.log("Can not get post", error.message);
+        console.log("Can not get post", error.message);
     }
 
-    return { data: [], totalPage: 0 };
+    return { data: [], totalPage: 0, page: 1 };
   },
 
   getRelatedPost: async (slug) => {
@@ -70,7 +69,7 @@ const postService = {
       return null;
     }
     try {
-      const response = await api.get(`/api/posts/slugs/${slug}/related`);
+      const response = await api.get(`/api/post/slugs/${slug}/related`);
 
       if (response.success) {
         return {
@@ -91,9 +90,11 @@ const postService = {
     }
 
     try {
-      const response = await api.get(`/api/posts/slugs/${slug}`);
+      const response = await api.get(`/api/post/slugs/${slug}`);
 
-      if (response.success && response.data?.id) {
+      if (response.success) {
+        console.log("Data received from API:", response.data); // Kiểm tra dữ liệu trả về
+
         return response.data;
       }
     } catch (error) {

@@ -43,7 +43,7 @@ function formatQuizList(quizList) {
 const quizService = {
   searchQuiz: async (query, options) => {
     try {
-      const response = await api.get("/api/exam/quizzes/search", {
+      const response = await api.get("/api/exam/courses/search", {
         params: query,
         ...options,
       });
