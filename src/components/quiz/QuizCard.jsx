@@ -21,7 +21,7 @@ function QuizCard({
 
   const rawDescription = getRawText(description);
   const navigateToDetail = () => {
-    router.push(`/quiz/${_id}`);
+    router.push(`/courses/${_id}/exam`);
   };
 
   return (
@@ -33,7 +33,7 @@ function QuizCard({
         <div className="d-flex justify-content-between ">
           <NavLink
             className="h5 fw-500 text-color-inherit text-decoration-none"
-            href={`/quiz/${_id}`}
+            href={`/courses/${_id}/exam`}
           >
             <TextTruncated lines={3}>{title}</TextTruncated>
           </NavLink>

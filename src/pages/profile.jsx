@@ -4,7 +4,7 @@ import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pag
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
 import ImageIcon from '@rsuite/icons/Image';
-import { MdVpnKey, MdPerson, MdShoppingCart } from "react-icons/md";
+import { MdVpnKey, MdPerson, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory } from "react-icons/md";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getAvatarCharacter } from "@/utils/stringUtils";
 import { authService } from "@/services";
@@ -57,7 +57,7 @@ const userInfoFormModel = Schema.Model({
 
 const TABS = {
   USER_INFO: "USER_INFO",
-  ORDER_HISTORY: "ORDER_HISTORY",
+  EXAM_HISTORY: "EXAM_HISTORY",
   CHANGE_PWD: "CHANGE_PWD",
   ACTIVE_CODE: "ACTIVE_CODE",
 };
@@ -417,34 +417,54 @@ function ProfilePage({ user, order_user}) {
   };
 
   const router = useRouter();
-  const [orders, setOrders] = useState(order_user.data);
+  const [orders, setOrders] = useState([]);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: 10,
+    pages: 0
+  });
   const [activePage, setActivePage] = useState(parseInt(router.query.page) || 1);
 
-  // useEffect(() => {
-  //   const fetchOrders = async () => {
-  //     const newOrders = await authService.getUserOrders({
-  //       headers: {},
-  //     }, activePage, 10);
-  //     setOrders(newOrders.data);
-  //   };
+  useEffect(() => {
+    const fetchOrders = async () => {
+      const response = await authService.getUserExamHistory({
+        headers: {},
+      }, activePage, 10);
+      
+      if (response && response.success) {
+        setOrders(response.data);
+        setPagination(response.pagination || {
+          total: 0,
+          page: activePage,
+          limit: 10,
+          pages: 0
+        });
+      }
+    };
 
-  //   fetchOrders();
-  // }, [activePage]);
+    fetchOrders();
+  }, [activePage]);
 
   const handlePageChange = (newPage) => {
     setActivePage(newPage);
+    
+    // Optionally update URL to reflect page change
+    router.push({
+      pathname: router.pathname,
+      query: { ...router.query, page: newPage }
+    }, undefined, { shallow: true });
   };
 
-  const renderOrderHistoryForm = () => {
+  const renderExamHistoryForm = () => {
     return(
       <div
           className="bg-white" 
           style={{boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', borderRadius: 5, padding: 30}}
           >
-        <h4>{tProfile("my_order_history")}</h4>
-        <p style={{paddingBottom: 10}}>{tProfile("display_information_about_the_products_you_have_purchased_at_x-mentor_shop.")}</p>
+        <h4>Lịch sử thi</h4>
+        <p style={{paddingBottom: 10}}>Lịch sử tham gia thi của bạn</p>
         <hr></hr>
-        {/* {!user.active && <VerifyEmailSection email={user.email} />} */}
         <Form
           className="mt-2"
           ref={formRef}
@@ -454,48 +474,89 @@ function ProfilePage({ user, order_user}) {
           fluid
         >
           <Table
-            height={400}
+            autoHeight
+            hover
+            bordered
+            cellBordered
             data={orders}
+            loading={!orders.length}
+            wordWrap
+            style={{ width: '100%' }}
           >
-            <Column align="center" width={150}>
-              <HeaderCell style={{ fontSize: 18, fontWeight: 500}}>{tProfile("create_at")}</HeaderCell>
-              <Cell dataKey="created_at">
-                {rowData => formatDate(rowData.created_at)}
+            <Column align="center" width={120} fixed>
+              <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Ngày thi</HeaderCell>
+              <Cell>
+                {rowData => formatDate(rowData.createdAt || rowData.created_at)}
               </Cell>
             </Column>
 
-            <Column align="center" width={130}>
-              <HeaderCell style={{ fontSize: 18, fontWeight: 500}}>{tProfile("order_code")}</HeaderCell>
-              <Cell dataKey="code" />
-            </Column>
-
-            <Column width={300}>
-              <HeaderCell style={{ fontSize: 18, fontWeight: 500}}>{tProfile("product")}</HeaderCell>
-              <Cell dataKey="items[0].product_name" />
+            <Column align="left" flexGrow={1}>
+              <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Tên Đề thi</HeaderCell>
+              <Cell>
+                {rowData => rowData.course_info?.title || rowData.quiz_name || rowData.items?.[0]?.product_name || "N/A"}
+              </Cell>
             </Column>
 
             <Column align="center" width={100}>
-              <HeaderCell style={{ fontSize: 18, fontWeight: 500}}>{tProfile("total_amount")}</HeaderCell>
-              <Cell dataKey="total_amount" />
+              <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Cấp độ</HeaderCell>
+              <Cell>
+                {rowData => {
+                  const level = rowData.course_info?.level || rowData.level;
+                  // Map level values to display values if needed
+                  const levelMap = {
+                    'basic': 'N5',
+                    'normal': 'N4',
+                    'medium': 'N3',
+                    'advanced': 'N2',
+                    'expert': 'N1'
+                  };
+                  return levelMap[level] || level || 'N/A';
+                }}
+              </Cell>
             </Column>
 
             <Column align="center" width={100}>
-              <HeaderCell style={{ fontSize: 18, fontWeight: 500}}>{tProfile("status")}</HeaderCell>
-              <Cell dataKey="status" style={{color: '#50C878'}} />
+              <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Năm thi</HeaderCell>
+              <Cell>
+                {rowData => {
+                  // Extract year from the createdAt date
+                  const date = rowData.createdAt || rowData.created_at;
+                  return date ? new Date(date).getFullYear() : 'N/A';
+                }}
+              </Cell>
+            </Column>
+
+            <Column align="center" width={100}>
+              <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Tổng điểm</HeaderCell>
+              <Cell>
+                {rowData => {
+                  const score = rowData.score || rowData.total_score || 0;
+                  const questionCount = rowData.course_info?.questionCount || 180;
+                  return `${score}/${questionCount}`;
+                }}
+              </Cell>
             </Column>
           </Table>
           <div style={{display: 'flex', justifyContent: 'center', paddingTop: 10}}>
-          <Pagination
+            <Pagination
               prev
               last
               next
               first
               size="xs"
-              total={order_user.total_page}
-              limit={1}
+              total={pagination.total}
+              limit={pagination.limit}
+              maxButtons={5}
               activePage={activePage}
               onChangePage={handlePageChange}
+              className="mt-3"
             />
+          </div>
+          <div className="text-center mt-2 text-muted">
+            <small>
+              Hiển thị {orders.length} trong tổng số {pagination.total} kết quả 
+              (Trang {pagination.page}/{pagination.pages})
+            </small>
           </div>
         </Form>
       </div>
@@ -611,7 +672,7 @@ function ProfilePage({ user, order_user}) {
     const tabsMap = {
       [TABS.USER_INFO]: renderUserInforForm,
       [TABS.CHANGE_PWD]: renderPasswordForm,
-      [TABS.ORDER_HISTORY]: renderOrderHistoryForm,
+      [TABS.EXAM_HISTORY]: renderExamHistoryForm,
       [TABS.ACTIVE_CODE]: renderActivateCode,
     };
 
@@ -654,17 +715,17 @@ function ProfilePage({ user, order_user}) {
                 <span className="nav-text">{tProfile("change_password")}</span>
               </Nav.Item>
               <Nav.Item
-                eventKey={TABS.ORDER_HISTORY}
-                className={clsx({ "bg-light": activeTab === TABS.ORDER_HISTORY })}
-                icon={<MdShoppingCart />}
+                eventKey={TABS.EXAM_HISTORY}
+                className={clsx({ "bg-light": activeTab === TABS.EXAM_HISTORY })}
+                icon={<MdHistory />}
                 style={{ flex: '1 1 0%' }}
               >
-                <span className="nav-text">{tProfile("order_history")}</span>
+                <span className="nav-text">Lịch sử thi</span>
               </Nav.Item>
               <Nav.Item
                 eventKey={TABS.ACTIVE_CODE}
-                className={clsx({ "bg-light": activeTab === TABS.ORDER_HISTORY })}
-                icon={<MdShoppingCart />}
+                className={clsx({ "bg-light": activeTab === TABS.ACTIVE_CODE })}
+                icon={<MdDiscount />}
                 style={{ flex: '1 1 0%' }}
               >
                 <span className="nav-text">Voucher kích hoạt</span>

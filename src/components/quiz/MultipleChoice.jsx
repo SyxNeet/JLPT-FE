@@ -37,7 +37,8 @@ function MultipleChoice({
     // type 2: array (multiple answers), type 2 OR 3: string
     value = question_type === 2 ? user_answer : user_answer?.[0];
   }
-
+  console.log("order",order)
+  console.log("value", value)
   return (
     <Form.Group controlId={`question-${order}`}>
       <GroupElement

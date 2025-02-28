@@ -32,11 +32,13 @@ const questionMap = {
 
 // TODO: implement the logic to show detail answer status (which is correct/incorrect answers)
 function Question({ quiz, index, showResult }) {
+  console.log("quiz", quiz);
   const { t: tQuestion } = useLocale(localeItems.quizQuestion);
   const dispatch = useDispatch();
   const {
     id,
     question_text,
+    group,
     general_feedback,
     isFlagged,
     isCorrect,
@@ -117,7 +119,7 @@ function Question({ quiz, index, showResult }) {
             )
           ) : null}
           <span className={clsx("fw-bold h6 mb-0", { "ms-2": isShowResult })}>
-            {tQuestion("question")} {order}:
+            {group} {tQuestion("question")} {order}:
           </span>
         </div>
         <div>
