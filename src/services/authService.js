@@ -48,10 +48,10 @@ const authService = {
     }
   },
   
-  getUserOrders: async (options, page, page_size) => {
+  getUserExamHistory: async (options, page, page_size) => {
     const params = { page, page_size };
     try {
-      const response = await api.get("/api/orders/me", {
+      const response = await api.get("/api/exam/course-histories", {
         params,
         ...options,
       });
