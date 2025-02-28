@@ -126,6 +126,7 @@ export const selectQuizInfo = createSelector(selectQuizData, (quizData) => {
   return quizInfo;
 });
 
+
 export const selectFullQuizInfo = createSelector(selectFullQuizData, (fullQuizData) => {
   return fullQuizData;
 });

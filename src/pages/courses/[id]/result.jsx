@@ -5,12 +5,14 @@ import Breadcrumb, {
 } from "@/components/Navigation/Breadcrumb";
 import { wrapper } from "@/redux";
 import { getCourseExamAnswerHistory } from "@/redux/exam/examThunk";
+import { EXAM_MODE, checkQuizAnswer } from "@/redux/exam/examHelper";
 import { connect } from "react-redux";
 import {
   selectExamResult,
   selectFullQuizInfo,
   selectQuizInfo,
   selectQuizList,
+  setQuizData,
 } from "@/redux/exam/examSlice";
 import Question from "@/components/quiz/Question";
 import { Message, Tag, Button } from "rsuite";
@@ -75,7 +77,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
 function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
   const { t: tResult } = useLocale(localeItems.quizResult);
   const [activeTab, setActiveTab] = useState(0); // Track active tab
-
+  console.log("fullQuiz", fullQuiz);
   const quizData = useMemo(() => {
     return fullQuiz?.detail_quizzes?.[activeTab]?.exam || [];
   }, [activeTab, fullQuiz]);
@@ -100,9 +102,9 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
           {/* Header */}
           <div className="text-center">
             <Image
-                src="/images/payment/vietqr.png"
-                width={128}
-                height={41}
+                src="/images/result/congratulation.png"
+                width={300}
+                height={120}
                 alt="payment method"
               />
             <h2 className="text-xl mt-2 text-green-700"  style={{color: "green", fontWeight: 600}}>Trình Độ N3</h2>
@@ -181,7 +183,10 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
         {fullQuiz?.detail_quizzes?.length > 0 && (
           <Tabs 
             defaultActiveKey={0} 
-            onSelect={setActiveTab}
+            onSelect={(key) => {
+                setActiveTab(key)
+              }
+            }
             className="w-100"
             variant="pills"
             fill
@@ -239,11 +244,29 @@ const mapStateToProps = (state) => {
   const fullQuizData = selectFullQuizInfo(state);
 
   console.log("fullQuizData", fullQuizData);
+  
+  // Create a deep copy with modifications instead of mutating the original
+  const processedFullQuizData = {
+    ...fullQuizData,
+    detail_quizzes: fullQuizData?.detail_quizzes?.map((quiz) => {
+      return {
+        ...quiz,
+        exam: quiz.exam?.map((q) => {
+          return {
+            ...q,
+            isAnswered: quiz.user_answer?.length > 0,
+            isCorrect: checkQuizAnswer(q, quiz.user_answer)
+          }
+        }) || []
+      };
+    }) || []
+  };
+  
   return {
     quizInfo,
     quizList,
     examResult,
-    fullQuiz: fullQuizData,
+    fullQuiz: processedFullQuizData,
   };
 };
 

@@ -3,7 +3,15 @@ const { i18n } = require("./next-i18next.config.js");
 
 const nextConfig = {
   reactStrictMode: true,
-  i18n,
+  i18n: {
+    defaultLocale: 'vi',
+    locales: ['vi', 'en'],
+    localeDetection: true,
+    domains: [],
+    // This setting prevents adding the locale prefix to URLs for the default locale
+    // So '/courses' instead of '/vi/courses'
+    defaultLocale: 'vi',
+  },
   images: {
     remotePatterns: [
       {

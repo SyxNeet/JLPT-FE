@@ -182,7 +182,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
   const handleSubmit = () => {
     // submit bài thi tiếp theo
 
-    const totalTime = timerRef.current.getTotalTime();
+    const totalTime = timerRef.current?.getTotalTime() || 0;
     const quizData = {
       ...quizInfo,
       total_time: totalTime,
@@ -203,19 +203,22 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
       return;
     }
 
-
-    dispatch(setActiveSection(activeSection ))
-    dispatch(setQuizData(fullQuiz[activeSection ]));
+    // Set the quiz data before trying to reset the timer
+    dispatch(setActiveSection(activeSection));
+    dispatch(setQuizData(fullQuiz[activeSection]));
     dispatch(setActiveQuizIndex(0));
 
-    console.log("abc jaha")
-    console.log(quizInfo)
-   
+    // Add a short delay to ensure the Timer component has been re-rendered with new duration
+    setTimeout(() => {
+      // Safe check if the timer ref and resetTimer method exist
+      if (timerRef.current && typeof timerRef.current.resetTimer === 'function') {
+        timerRef.current.resetTimer();
+      } else {
+        console.warn('Timer resetTimer method is not available');
+      }
+    }, 100);
     
     toggleShowModal();
-
-    // ---
-   
   };
 
   const handleTimeUp = () => {
@@ -267,7 +270,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
                   <h5 className="text-center mb-3">Danh sách phần thi</h5>
 
                   {/* Danh sách quiz */}
-                  <div className="d-flex flex-column mb-5">
+                  <div className="d-flex flex-column my-4">
                   <div className="d-flex justify-content-between">
                     {quizSection.map((section, idx) => (
                       <div
@@ -290,12 +293,33 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
                   </div>
                   </div>
 
-                  {/* Timer */}
+                    {/* Audio player if quizInfo has audio field */}
+                    {quizInfo?.audio && (
+                      <div className="my-2">
+                        <audio 
+                          controls 
+                          className="w-100" 
+                          key={`audio-${activeSection}-${quizInfo.id}`}
+                        >
+                          <source src={quizInfo.audio} type="audio/mpeg" />
+                          Your browser does not support the audio element.
+                        </audio>
+                      </div>
+                    )}
+
+                  {/* Timer and Audio */}
                   {!isPracticeMode && (
-                    <div className="text-center mb-3">
+                    <div className="my-4 text-center my-4">
                       <Tag>
-                        <Timer ref={timerRef} duration={quizInfo.time_minute * 60} onFinish={handleTimeUp} />
+                        <Timer 
+                          ref={timerRef} 
+                          key={`timer-section-${activeSection}`} 
+                          duration={quizInfo.time_minute * 60} 
+                          onFinish={handleTimeUp} 
+                        />
                       </Tag>
+                      
+                  
                     </div>
                   )}
 

@@ -29,7 +29,7 @@ export const getQuizList = createAsyncThunk(
         let quizSection = response.map(i => {
           return {
             id: i.id,
-            title: "name 1",
+            title: i.title,
             // question_count: i.question_count,
             // duration: i.duration,
             exam: i.exam,
