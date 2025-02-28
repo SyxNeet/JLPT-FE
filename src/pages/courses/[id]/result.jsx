@@ -20,9 +20,10 @@ import { formatToPercentage } from "@/utils/stringUtils";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import useLocale from "@/hooks/useLocale";
-import Tabs from "rsuite/Tabs";
-import Tab from "rsuite/Tab";
-import Card from "rsuite/Card";
+// import Tabs from "rsuite/Tabs";
+// import Tab from "rsuite/Tab";
+// import Card from "rsuite/Card";
+import {Tabs, Tab, Card} from "rsuite";
 import Image from "next/image";
 
 const breadcrumbs = [

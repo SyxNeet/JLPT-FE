@@ -189,7 +189,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
             <Tag>
               <Timer
                 ref={timerRef}
-                duration={quizInfo.time_minute * 60}
+                duration={quizInfo.duration * 60}
                 onFinish={handleTimeUp}
               />
             </Tag>

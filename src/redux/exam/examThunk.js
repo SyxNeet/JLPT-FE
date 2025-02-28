@@ -17,7 +17,6 @@ export const getQuizList = createAsyncThunk(
   async ({ id, options }, thunkAPI) => {
     try {
       const response = await quizService.getQuizzesListById2(id, options);
-      console.log("response", response);
       if (response) {
   
   
