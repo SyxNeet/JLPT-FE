@@ -27,11 +27,17 @@ function Timer(
   const [timeLeft, setTimeLeft] = useState(duration);
   const [timerStarted, setTimerStarted] = useState(false);
   const [timerInterval, setTimerInterval] = useState(null);
+  const [startTime, setStartTime] = useState(Date.now());
 
   const { t: tQuestion } = useLocale(localeItems.quizQuestion);
 
   useImperativeHandle(ref, () => ({
     getTotalTime: () => duration - timeLeft,
+    resetTimer: () => {
+      setTimeLeft(duration);
+      setTimerStarted(false);
+      setStartTime(Date.now());
+    }
   }));
 
   const stopTimer = useCallback(() => {
