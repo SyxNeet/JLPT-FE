@@ -121,7 +121,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
     if (examMode) {
       console.log("attendCourseQuiz")
       dispatch(attendCourseQuiz({
-        id: quizInfo.id
+        id: quizInfo.course_id
       }))
     }
   }, [examMode]);
@@ -159,24 +159,24 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
   };
 
   const handlePreSubmit = () => {
-    const skippedQuestion =
-      quizList.length - quizList.filter((item) => item.isAnswered).length;
-
-    let message = tExam("do_you_want_to_submit");
-
-    if (skippedQuestion) {
-      message = tExam(
-        skippedQuestion > 1 ? "skip_and_submit_plural" : "skip_and_submit",
-        { count: skippedQuestion }
-      );
-    }
-
+    const isLastSection = activeSection === quizSection.length - 1;
+    
+    // Create appropriate message based on whether it's the last section
+    let title = isLastSection ? "Xác nhận nộp bài" : "Xác nhận chuyển phần";
+    
+    let currentSectionTitle = quizSection[activeSection]?.title || `Phần ${activeSection + 1}`;
+    let nextSectionTitle = !isLastSection ? quizSection[activeSection + 1]?.title || `Phần ${activeSection + 2}` : '';
+    
+    let content = isLastSection 
+      ? "Bạn có chắc chắn muốn nộp bài thi không?" 
+      : `Bạn có chắc chắn muốn chuyển sang phần tiếp theo: ${nextSectionTitle} không?`;
+    console.log("content", content)
     setModalData({
-      title: skippedQuestion > 0 ? tExam("notice") : "",
-      content: message,
+      title,
+      content,
     });
 
-    toggleShowModal();
+    toggleShowModal(true);
   };
 
   const handleSubmit = () => {
@@ -333,7 +333,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
                     <Button
                       appearance="primary"
                       color="yellow"
-                      onClick={handleSubmit}
+                      onClick={handlePreSubmit}
                       endIcon={<MdFileUpload />}
                     >
                       {tExam("submit")}
@@ -361,6 +361,16 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
             )}
           </NoSSR>
         </Row>
+
+        {/* Add the CustomModal component for confirmation */}
+        <CustomModal 
+          isShow={showModal}
+          {...modalData}
+          backdrop="static"
+          handleOk={handleSubmit}
+          handleCancel={toggleShowModal}
+        >
+        </CustomModal>
       </div>
     );
   };

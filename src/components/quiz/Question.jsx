@@ -134,7 +134,7 @@ function Question({ quiz, index, showResult }) {
 
       {renderAnswerSection()}
 
-      {isShowResult && (
+      {isShowResult &&  general_feedback != "" && (
         <Message
           className="my-2"
           type="info"
