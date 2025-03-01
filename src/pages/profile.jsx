@@ -1,13 +1,13 @@
 import PageContainer from "@/components/common/PageContainer";
 import React, { useState, useRef, useEffect } from "react";
-import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid, SelectPicker   } from "rsuite";
+import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid, SelectPicker, List, Loader, Message, Input } from "rsuite";
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
 import ImageIcon from '@rsuite/icons/Image';
-import { MdVpnKey, MdPerson, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory } from "react-icons/md";
+import { MdVpnKey, MdPerson, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack } from "react-icons/md";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getAvatarCharacter } from "@/utils/stringUtils";
-import { authService } from "@/services";
+import { authService, noteService } from "@/services";
 import useMessage from "@/hooks/useMessage";
 import useToggle from "@/hooks/useToggle";
 import { useScreenSize } from "@/contexts/ScreenSizeContext";
@@ -55,9 +55,11 @@ const userInfoFormModel = Schema.Model({
   address: StringType().maxLength(200, "The maximum is only 200 characters."),
 });
 
+// Update the TABS object to include NOTES
 const TABS = {
   USER_INFO: "USER_INFO",
   EXAM_HISTORY: "EXAM_HISTORY",
+  NOTES: "NOTES",
   CHANGE_PWD: "CHANGE_PWD",
   ACTIVE_CODE: "ACTIVE_CODE",
 };
@@ -668,11 +670,360 @@ function ProfilePage({ user, order_user}) {
     </div>
   );
 
+  // Add state for notes management
+  const [notes, setNotes] = useState([]);
+  const [isNotesLoading, setIsNotesLoading] = useState(false);
+  const [notesError, setNotesError] = useState(null);
+  const [notesPagination, setNotesPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: 5,
+    pages: 0
+  });
+  const [notesActivePage, setNotesActivePage] = useState(1);
+  const [activeNotePanel, setActiveNotePanel] = useState('list'); // 'list', 'view', 'edit', 'create'
+  const [currentNote, setCurrentNote] = useState(null);
+  const [noteFormValue, setNoteFormValue] = useState({
+    title: '',
+    content: ''
+  });
+  
+  // Load notes when tab is selected
+  useEffect(() => {
+    if (activeTab === TABS.NOTES) {
+      fetchNotes(notesActivePage);
+    }
+  }, [activeTab, notesActivePage]);
+  
+  // Function to fetch notes
+  const fetchNotes = async (page = 1) => {
+    setIsNotesLoading(true);
+    setNotesError(null);
+    try {
+      // Assuming noteService has pagination support
+      const response = await noteService.getNotes(page, 5); // 5 notes per page
+      if (response && response.success) {
+        setNotes(response.data || []);
+        setNotesPagination(response.pagination || {
+          total: 0,
+          page: page,
+          limit: 5,
+          pages: 0
+        });
+      }
+    } catch (err) {
+      setNotesError('Failed to load notes. Please try again later.');
+      console.error(err);
+    } finally {
+      setIsNotesLoading(false);
+    }
+  };
+
+  const handleNotePageChange = (newPage) => {
+    setNotesActivePage(newPage);
+  };
+  
+  const handleAddNote = () => {
+    setNoteFormValue({ title: '', content: '' });
+    setCurrentNote(null);
+    setActiveNotePanel('create');
+  };
+  
+  const handleEditNote = (note) => {
+    setNoteFormValue({
+      title: note.title || '',
+      content: note.content || ''
+    });
+    setCurrentNote(note);
+    setActiveNotePanel('edit');
+  };
+  
+  const handleViewNote = (note) => {
+    setNoteFormValue({
+      title: note.title || '',
+      content: note.content || ''
+    });
+    setCurrentNote(note);
+    setActiveNotePanel('view');
+  };
+  
+  const handleBackToNotesList = () => {
+    setActiveNotePanel('list');
+  };
+  
+  const handleDeleteNote = async (noteId) => {
+    if (!noteId) {
+      setNotesError('Cannot delete note: Invalid note ID');
+      return;
+    }
+    
+    try {
+      const success = await noteService.deleteNote(noteId);
+      if (success) {
+        // Refresh notes list after deletion
+        fetchNotes(notesActivePage);
+        // If we're viewing/editing this note, go back to list
+        if (currentNote && currentNote.id === noteId) {
+          setActiveNotePanel('list');
+        }
+      }
+    } catch (err) {
+      setNotesError('Failed to delete note. Please try again later.');
+      console.error(err);
+    }
+  };
+  
+  const handleCreateNote = async () => {
+    if (!noteFormValue.title || !noteFormValue.content) {
+      setNotesError('Title and content are required');
+      return;
+    }
+    
+    try {
+      const newNote = await noteService.createNote(noteFormValue);
+      if (newNote) {
+        // Refresh notes list after creation
+        fetchNotes(notesActivePage);
+        setActiveNotePanel('list');
+      }
+    } catch (err) {
+      setNotesError('Failed to create note. Please try again later.');
+      console.error(err);
+    }
+  };
+  
+  const handleUpdateNote = async () => {
+    if (!currentNote || !currentNote.id || !noteFormValue.title || !noteFormValue.content) {
+      setNotesError('Cannot update note: Missing required information');
+      return;
+    }
+    
+    try {
+      const updatedNote = await noteService.updateNote(currentNote.id, noteFormValue);
+      if (updatedNote) {
+        // Refresh notes list after update
+        fetchNotes(notesActivePage);
+        setActiveNotePanel('list');
+      }
+    } catch (err) {
+      setNotesError('Failed to update note. Please try again later.');
+      console.error(err);
+    }
+  };
+  
+  // Function to render notes tab content
+  const renderNotesTab = () => {
+    const formatDate = (dateString) => {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    };
+
+    if (activeNotePanel === 'list') {
+      return (
+        <div
+          className="bg-white" 
+          style={{boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', borderRadius: 5, padding: 30}}
+        >
+          <FlexboxGrid justify="space-between" align="middle" className="mb-4">
+            <FlexboxGrid.Item>
+              <h4>Ghi chú của bạn</h4>
+              <p>Quản lý ghi chú cá nhân</p>
+            </FlexboxGrid.Item>
+            <FlexboxGrid.Item>
+              <Button 
+                appearance="primary" 
+                color="green" 
+                onClick={handleAddNote}
+                startIcon={<MdAdd />}
+              >
+                Tạo ghi chú
+              </Button>
+            </FlexboxGrid.Item>
+          </FlexboxGrid>
+          
+          <hr />
+          
+          {isNotesLoading ? (
+            <div className="text-center py-5">
+              <Loader content="Đang tải ghi chú..." />
+            </div>
+          ) : notesError ? (
+            <Message type="error" className="my-4">
+              {notesError}
+            </Message>
+          ) : notes.length > 0 ? (
+            <>
+              <List hover>
+                {notes.map((note) => (
+                  <List.Item key={note.id} className="p-3">
+                    <FlexboxGrid align="middle">
+                      <FlexboxGrid.Item colspan={18}>
+                        <h6 
+                          style={{
+                            fontWeight: 'bold',
+                            marginBottom: '5px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
+                          {note.title}
+                        </h6>
+                        <div style={{fontSize: '12px', color: '#666'}}>
+                          {formatDate(note.created_at || note.createdAt)}
+                        </div>
+                      </FlexboxGrid.Item>
+                      <FlexboxGrid.Item colspan={6} style={{textAlign: 'right'}}>
+                        <Button 
+                          appearance="ghost" 
+                          size="sm" 
+                          onClick={() => handleViewNote(note)}
+                          title="Xem ghi chú"
+                        >
+                          <MdVisibility />
+                        </Button>
+                        <Button 
+                          appearance="ghost" 
+                          size="sm"
+                          onClick={() => handleEditNote(note)}
+                          title="Sửa ghi chú"
+                        >
+                          <MdEdit />
+                        </Button>
+                        <Button 
+                          appearance="ghost" 
+                          color="red" 
+                          size="sm"
+                          onClick={() => handleDeleteNote(note.id)}
+                          title="Xóa ghi chú"
+                        >
+                          <MdDelete />
+                        </Button>
+                      </FlexboxGrid.Item>
+                    </FlexboxGrid>
+                  </List.Item>
+                ))}
+              </List>
+              
+              <div className="text-center mt-4">
+                <Pagination
+                  prev
+                  next
+                  first
+                  last
+                  ellipsis
+                  boundaryLinks
+                  maxButtons={5}
+                  size="xs"
+                  layout={['total', '-', 'pager', '-', 'limit', '-', 'skip']}
+                  total={notesPagination.total}
+                  limitOptions={[5, 10, 20]}
+                  limit={notesPagination.limit}
+                  activePage={notesActivePage}
+                  onChangePage={handleNotePageChange}
+                />
+              </div>
+            </>
+          ) : (
+            <div className="text-center p-5">
+              <p>Bạn chưa có ghi chú nào. Hãy tạo ghi chú đầu tiên!</p>
+              <Button 
+                appearance="primary" 
+                color="green" 
+                onClick={handleAddNote}
+                className="mt-3"
+              >
+                Tạo ghi chú mới
+              </Button>
+            </div>
+          )}
+        </div>
+      );
+    } else {
+      // View or edit note
+      const isReadOnly = activeNotePanel === 'view';
+      return (
+        <div
+          className="bg-white" 
+          style={{boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', borderRadius: 5, padding: 30}}
+        >
+          <FlexboxGrid justify="space-between" align="middle" className="mb-4">
+            <FlexboxGrid.Item>
+              <Button
+                appearance="subtle"
+                startIcon={<MdArrowBack />}
+                onClick={handleBackToNotesList}
+              >
+                Quay lại
+              </Button>
+              <span className="ml-3">
+                {isReadOnly ? 'Xem ghi chú' : activeNotePanel === 'create' ? 'Tạo ghi chú mới' : 'Chỉnh sửa ghi chú'}
+              </span>
+            </FlexboxGrid.Item>
+            {!isReadOnly && (
+              <FlexboxGrid.Item>
+                <Button
+                  appearance="primary"
+                  color="green"
+                  onClick={activeNotePanel === 'create' ? handleCreateNote : handleUpdateNote}
+                >
+                  {activeNotePanel === 'create' ? 'Lưu' : 'Cập nhật'}
+                </Button>
+              </FlexboxGrid.Item>
+            )}
+          </FlexboxGrid>
+          
+          <hr />
+          
+          {notesError && (
+            <Message type="error" className="mb-4">
+              {notesError}
+            </Message>
+          )}
+          
+          <Form
+            fluid
+            formValue={noteFormValue}
+            onChange={!isReadOnly ? setNoteFormValue : undefined}
+            readOnly={isReadOnly}
+          >
+            {isReadOnly && currentNote && (
+              <div style={{marginBottom: '15px', fontSize: '12px', color: '#666'}}>
+                Ngày tạo: {formatDate(currentNote.created_at || currentNote.createdAt)}
+              </div>
+            )}
+            <Form.Group>
+              <Form.ControlLabel>Tiêu đề</Form.ControlLabel>
+              <Form.Control name="title" />
+            </Form.Group>
+            <Form.Group>
+              <Form.ControlLabel>Nội dung</Form.ControlLabel>
+              <Form.Control
+                name="content"
+                rows={12}
+                accepter={Input}
+                componentClass="textarea"
+              />
+            </Form.Group>
+          </Form>
+        </div>
+      );
+    }
+  };
+
+  // Update renderTab to include the new Notes tab
   const renderTab = () => {
     const tabsMap = {
       [TABS.USER_INFO]: renderUserInforForm,
       [TABS.CHANGE_PWD]: renderPasswordForm,
       [TABS.EXAM_HISTORY]: renderExamHistoryForm,
+      [TABS.NOTES]: renderNotesTab,
       [TABS.ACTIVE_CODE]: renderActivateCode,
     };
 
@@ -706,14 +1057,14 @@ function ProfilePage({ user, order_user}) {
               >
                 <span className="nav-text">{tProfile("account_information")}</span>
               </Nav.Item>
-              <Nav.Item
-                eventKey={TABS.CHANGE_PWD}
-                className={clsx({ "bg-light": activeTab === TABS.CHANGE_PWD })}
-                icon={<MdVpnKey />}
+              {/* <Nav.Item
+                eventKey={TABS.NOTES}
+                className={clsx({ "bg-light": activeTab === TABS.NOTES })}
+                icon={<MdNotes />}
                 style={{ flex: '1 1 0%' }}
               >
-                <span className="nav-text">{tProfile("change_password")}</span>
-              </Nav.Item>
+                <span className="nav-text">Ghi chú</span>
+              </Nav.Item> */}
               <Nav.Item
                 eventKey={TABS.EXAM_HISTORY}
                 className={clsx({ "bg-light": activeTab === TABS.EXAM_HISTORY })}
@@ -721,6 +1072,14 @@ function ProfilePage({ user, order_user}) {
                 style={{ flex: '1 1 0%' }}
               >
                 <span className="nav-text">Lịch sử thi</span>
+              </Nav.Item>
+              <Nav.Item
+                eventKey={TABS.CHANGE_PWD}
+                className={clsx({ "bg-light": activeTab === TABS.CHANGE_PWD })}
+                icon={<MdVpnKey />}
+                style={{ flex: '1 1 0%' }}
+              >
+                <span className="nav-text">{tProfile("change_password")}</span>
               </Nav.Item>
               <Nav.Item
                 eventKey={TABS.ACTIVE_CODE}
