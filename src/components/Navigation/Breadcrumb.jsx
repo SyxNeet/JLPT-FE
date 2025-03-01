@@ -8,6 +8,8 @@ export const breadcrumbItems = {
   home: "home",
   courses: "courses",
   posts: "posts",
+  payment: "payment",
+  payment_detail: "payment_detail"
 };
 
 function Breadcrumb({ items = [], itemClassName = "", as = NavLink }) {
