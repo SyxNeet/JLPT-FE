@@ -52,7 +52,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
       );
 
       const quizData = store.getState()?.exam?.quizData;
-
+    
       // return 404 page if quizData
       if (!quizData) {
         return {
@@ -85,17 +85,15 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
 
 
 
-  const ExamResultCard = ({ name, date, scores }) => {
-
-    // Mock data
-    name = "Nguyễn Văn A";
-    date = "20/10/2021";
-    scores = {
-      language: 45,
-      reading: 30,
-      listening: 40,
-      total: 115,
-    };
+  const ExamResultCard = ({ fullQuiz}) => {
+    // Use actual data from fullQuiz instead of mock data
+    let date = fullQuiz?.createdAt ? new Date(fullQuiz.createdAt).toLocaleDateString('vi-VN') : "20/10/2021";
+    
+    // Calculate total score
+    const totalScore = fullQuiz?.detail_quizzes?.reduce((sum, quiz) => sum + (quiz.score || 0), 0) || 0;
+    const totalPossibleScore = fullQuiz?.detail_quizzes?.reduce((sum, quiz) => {
+      return sum + (quiz.quiz_info?.question_count || 0);
+    }, 0) || 180;
 
     return (
       <div className="d-flex justify-content-center mt-4">
@@ -108,41 +106,54 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
                 height={120}
                 alt="payment method"
               />
-            <h2 className="text-xl mt-2 text-green-700"  style={{color: "green", fontWeight: 600}}>Trình Độ N3</h2>
+            <h2 className="text-xl mt-2 text-green-700" style={{color: "green", fontWeight: 600}}>
+              Trình độ {fullQuiz?.course_info?.level} 
+            </h2>
           </div>
 
           {/* Candidate Info */}
           <div className="mx-4 text-gray-700 d-flex justify-content-between align-start px-6">
-            <p><span className="font-semibold">Họ và tên:</span> <b>{name}</b></p>
+            <p><span className="font-semibold">Họ và tên:</span> <b>{fullQuiz.user_info.lastname} {fullQuiz.user_info.firstname}</b></p>
             <p><span className="font-semibold">Ngày tham gia:</span> <b>{date}</b></p>
           </div>
 
           {/* Congratulations Message */}
           <div className="my-4 italic text-center fw-600" style={{color: "green"}}>
-            “Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được những điều cao hơn.”
+            "Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được những điều cao hơn."
           </div>
 
-          {/* Score Table */}
+          {/* Dynamic Score Table based on fullQuiz.detail_quizzes */}
           <div className="mt-6 d-flex justify-content-center">
             <table className="w-full border-collapse border border-gray-400">
-              
               <thead>
                 <tr>
-                  <th colSpan="4" className="text-center bg-green-200 border border-gray-400 p-2">Điểm thành phần</th>
+                  <th colSpan={fullQuiz?.detail_quizzes?.length + 1 || 1} className="text-center bg-green-200 border border-gray-400 p-2">
+                    Điểm thành phần
+                  </th>
                 </tr>
                 <tr className="bg-green-100">
-                  <th className="border border-gray-400 p-2">Kiến thức ngôn ngữ</th>
-                  <th className="border border-gray-400 p-2">Đọc hiểu</th>
-                  <th className="border border-gray-400 p-2">Nghe hiểu</th>
+                  {fullQuiz?.detail_quizzes?.map((quizSection, index) => (
+                    <th key={index} className="border border-gray-400 p-2">
+                      {quizSection.quiz_info.name || `Phần ${index + 1}`}
+                    </th>
+                  ))}
                   <th className="border border-gray-400 p-2">Tổng điểm</th>
                 </tr>
               </thead>
               <tbody>
                 <tr className="text-center">
-                  <td className="border border-gray-400 p-2">{scores.language || "?"}/60</td>
-                  <td className="border border-gray-400 p-2">{scores.reading || "?"}/60</td>
-                  <td className="border border-gray-400 p-2">{scores.listening || "?"}/60</td>
-                  <td className="border border-gray-400 p-2">{scores.total || "?"}/180</td>
+                  {fullQuiz?.detail_quizzes?.map((quizSection, index) => {
+                    const sectionScore = quizSection.score || 0;
+                    const maxScore = quizSection.quiz_info?.question_count || 0;
+                    return (
+                      <td key={index} className="border border-gray-400 p-2">
+                        {sectionScore}/{maxScore}
+                      </td>
+                    );
+                  })}
+                  <td className="border border-gray-400 p-2 font-bold">
+                    {totalScore}/{totalPossibleScore}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -150,7 +161,7 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
 
           {/* Motivation Message */}
           <div className="mt-4 text-gray-600 text-center italic">
-            “Điểm số chỉ là một phần nhỏ trong hành trình học tập; chính sự cố gắng và sự tiến bộ của bạn mới là điều đáng trân trọng nhất.”
+            "Điểm số chỉ là một phần nhỏ trong hành trình học tập; chính sự cố gắng và sự tiến bộ của bạn mới là điều đáng trân trọng nhất."
           </div>
 
           {/* Footer */}
@@ -174,7 +185,7 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
       </div>
 
       {/* thông báo chúc mừng */}
-      <ExamResultCard />
+      <ExamResultCard  fullQuiz={fullQuiz}/>
 
       {/* lịch sử thi */}
       {/* lịch sử thi */}
@@ -199,7 +210,7 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
               <Tab 
                 eventKey={index} 
                 key={index} 
-                title={`Tab ${index + 1}`} 
+                title={list.quiz_info.name} 
                 tabClassName="text-center"
                 style={{flexBasis: `calc(100% / var(--tab-count))`}}
               >
