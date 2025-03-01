@@ -26,6 +26,12 @@ const FloatingNoteWidget = dynamic(
   { ssr: false }
 );
 
+// Add the new Sketch Canvas Widget with SSR disabled
+const SketchCanvasWidget = dynamic(
+  () => import('@/components/draw/SketchCanvasWidget'),
+  { ssr: false }
+);
+
 const emptyInitialI18NextConfig = {
   i18n: {
     locales: nextI18NextConfig.i18n.locales,
@@ -81,10 +87,23 @@ function App({ Component, ...rest }) {
             </PrivateRoute>
           </IconContext.Provider>
         </CustomProvider>
-        <FloatingNoteWidget />
+        
+        <div style={{
+          position: 'fixed',
+          bottom: '20px',
+          left: '20px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '15px',
+          zIndex: 998
+        }}>
+          <SketchCanvasWidget />
+          <FloatingNoteWidget />
+        </div>
       </ScreenSizeProvider>
     </Provider>
   );
 }
 
 export default appWithTranslation(App, emptyInitialI18NextConfig); // Makes sure the initial i18n instance is not undefined
+

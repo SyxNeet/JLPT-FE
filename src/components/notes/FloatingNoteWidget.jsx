@@ -15,7 +15,7 @@ import {
 } from 'rsuite';
 import { MdAdd, MdNotes, MdEdit, MdDelete, MdClose, MdVisibility, MdArrowBack } from 'react-icons/md';
 import noteService from '@/services/noteService';
-
+import ClientOnly from '@/components/ClientOnly';
 const { StringType } = Schema.Types;
 
 const noteModel = Schema.Model({
@@ -341,28 +341,23 @@ const FloatingNoteWidget = () => {
   );
   
   return (
-    <div 
-      style={{
-        position: 'fixed',
-        bottom: '20px',
-        left: '20px',
-        zIndex: 1000
-      }}
-    >
-      <IconButton 
-        appearance="primary" 
-        color="green" 
-        circle 
-        icon={<MdNotes />} 
-        size="lg"
-        onClick={handleTogglePanel}
-      />
-      
-      {isOpen && renderNoteList()}
-      
-      {isOpen && activePanel === 'view' && renderNoteForm(true)}
-      {isOpen && (activePanel === 'edit' || activePanel === 'create') && renderNoteForm(false)}
-    </div>
+    <ClientOnly>
+      <div className="floating-widget">
+        <IconButton 
+          appearance="primary" 
+          color="green" 
+          circle 
+          icon={<MdNotes />} 
+          size="lg"
+          onClick={handleTogglePanel}
+        />
+        
+        {isOpen && renderNoteList()}
+        
+        {isOpen && activePanel === 'view' && renderNoteForm(true)}
+        {isOpen && (activePanel === 'edit' || activePanel === 'create') && renderNoteForm(false)}
+      </div>
+    </ClientOnly>
   );
 };
 
