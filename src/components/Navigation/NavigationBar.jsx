@@ -48,6 +48,11 @@ function NavigationBar() {
       // icon: <SearchIcon />,
       prominent: true,
     },
+    {
+      label: tHeader("Mua đề thi"),
+      path: "/payment",
+      prominent: true,
+    },
   ];
 
   const [pageLoaded, setPageLoaded] = useState(false);
