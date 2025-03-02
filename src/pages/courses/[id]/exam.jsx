@@ -29,7 +29,7 @@ import {
 import { getQuizList, submitExam, attendCourseQuiz } from "@/redux/exam/examThunk";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { connect, useDispatch, useSelector } from "react-redux";
-import { Button, Col, Divider, Drawer, Row, Tag } from "rsuite";
+import { Button, Col, Divider, Drawer, Row, Tag, Content, Placeholder, Loader, Message, Input } from "rsuite";
 
 import ArrowLeftLineIcon from "@rsuite/icons/ArrowLeftLine";
 import ArrowRightLineIcon from "@rsuite/icons/ArrowRightLine";
@@ -39,6 +39,12 @@ import { Trans } from "next-i18next";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import useLocale from "@/hooks/useLocale";
+
+import useSWR from "swr";
+import { courseService } from "@/services";
+import CourseComment from "@/components/courses/CourseComment";
+import { FaPaperPlane } from "react-icons/fa";
+
 
 const breadcrumbs = [
   {
@@ -78,15 +84,96 @@ export const getServerSideProps = wrapper.getServerSideProps(
         combineListLocales(localeItems.quizExam, localeItems.quizQuestion)
       );
 
+      const commentList = await courseService.getCommentList(params.id, {
+        headers: req.headers,
+      });
+
       return {
         props: {
           ...translation,
+          commentList
         },
       };
     }
 );
 
-function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }) {
+function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, commentList }) {
+
+  const [newComment, setNewComment] = useState(""); // State để lưu nội dung comment mới
+  const [comments, setComments] = useState(commentList); // State để quản lý danh sách comment
+
+  // Hàm xử lý khi người dùng nhấn nút gửi
+  const handleSendComment = () => {
+    if (newComment.trim() === "") {
+      alert("Vui lòng nhập nội dung comment!");
+      return;
+    }
+
+    // Tạo một comment mới
+    const newCommentData = {
+      _id: Date.now().toString(), // Tạm thời sử dụng timestamp làm ID
+      content: newComment,
+      user: {
+        _id: "user-id", // Thay bằng ID người dùng thực tế
+        name: "Người dùng hiện tại", // Thay bằng tên người dùng thực tế
+        profilePic: "https://api.dicebear.com/9.x/personas/svg?seed=123", // Thay bằng avatar thực tế
+      },
+      createdAt: new Date().toISOString(),
+    };
+
+    // Thêm comment mới vào danh sách
+    setComments([...comments, newCommentData]);
+
+    // Xóa nội dung input sau khi gửi
+    setNewComment("");
+  };
+  
+  // Hiển thị phần Comments
+  const renderCommentsList = () => {
+    if (!commentList?.length) {
+      return (
+        <Message showIcon type="info" header="No Results Found">
+          Sorry, no results match your selected search/filter criteria. Please
+          try again with different criteria.
+        </Message>
+      );
+    }
+
+    const limitedCommentList = commentList;
+
+    return (
+      <div>
+        <div
+          className="d-flex flex-column comment-container p-3 shadow-sm mb-3 bg-light"
+          style={{ gap: "10px", maxHeight: "450px", overflow: "auto" }}
+        >
+          {limitedCommentList.map((item) => (
+            <CourseComment key={item._id} {...item} /> // Sử dụng item._id làm key
+          ))}
+        </div>
+
+        {/* Input và nút gửi comment */}
+        <div className="d-flex align-items-center gap-2 mt-3">
+          <Input
+            as="textarea"
+            rows={2}
+            placeholder="Nhập comment của bạn..."
+            value={newComment}
+            onChange={(value) => setNewComment(value)}
+            style={{ flex: 1, borderRadius: "20px", padding: "10px" }}
+          />
+          <Button
+            appearance="primary"
+            onClick={handleSendComment}
+            style={{ borderRadius: "50%", width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center" }}
+          >
+            <FaPaperPlane />
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
   const [showModal, toggleShowModal] = useToggle(false);
   const [showQuizNavigation, toggleShowQuizNavigation] = useToggle(false);
   const [modalData, setModalData] = useState({
@@ -309,7 +396,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
 
                   {/* Timer and Audio */}
                   {!isPracticeMode && (
-                    <div className="my-4 text-center my-4">
+                    <div className="my-4 text-center">
                       <Tag>
                         <Timer 
                           ref={timerRef} 
@@ -381,6 +468,14 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
       metaData={{ title: quizInfo.name }}
     >
       {examMode ? renderExamContent() : <ExamModeOptions />}
+
+      <Content className="container mt-3 mb-5">
+        <Row className="d-flex justify-content-center" >
+          <Col xs={24} md={24} lg={18}>
+            <div className="ps-lg-3">{renderCommentsList()}</div>
+          </Col>
+        </Row>
+      </Content>
     </PageContainer>
   );
 }

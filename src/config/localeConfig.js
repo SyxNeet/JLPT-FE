@@ -5,6 +5,7 @@ export const localeItems = {
   button: "button",
   formRule: "formRule",
   courseCard: "courseCard",
+  courseComment: "courseComment",
   home: "home",
   searchCourse: "searchCourse",
   courseDetail: "courseDetail",

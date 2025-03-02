@@ -93,7 +93,7 @@ const postService = {
       const response = await api.get(`/api/post/slugs/${slug}`);
 
       if (response.success) {
-        console.log("Data received from API:", response.data); // Kiểm tra dữ liệu trả về
+        // console.log("Data received from API:", response.data); // Kiểm tra dữ liệu trả về
 
         return response.data;
       }
