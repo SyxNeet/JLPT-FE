@@ -77,14 +77,18 @@ function App({ Component, ...rest }) {
       <ScreenSizeProvider>
         <CustomProvider>
           <IconContext.Provider value={{ className: "rs-icon" }}>
-            <PrivateRoute condition={showNav}>
-              <NavigationBar />
-            </PrivateRoute>
-            <Component {...props.pageProps} />
-            <PrivateRoute condition={showNav}>
-              <Footer />
-              {/* <FacebookChatPlugin /> */}
-            </PrivateRoute>
+            <div className="app-container">
+              <PrivateRoute condition={showNav}>
+                <NavigationBar />
+              </PrivateRoute>
+              <main className="content-container">
+                <Component {...props.pageProps} />
+              </main>
+              <PrivateRoute condition={showNav}>
+                <Footer />
+                {/* <FacebookChatPlugin /> */}
+              </PrivateRoute>
+            </div>
           </IconContext.Provider>
         </CustomProvider>
         
@@ -101,6 +105,33 @@ function App({ Component, ...rest }) {
           <FloatingNoteWidget />
         </div>
       </ScreenSizeProvider>
+      
+      <style jsx global>{`
+        html, body {
+          height: 100%;
+          margin: 0;
+        }
+        
+        #__next {
+          display: flex;
+          flex-direction: column;
+          min-height: 100vh;
+        }
+        
+        .app-container {
+          display: flex;
+          flex-direction: column;
+          min-height: 100vh;
+        }
+        
+        .content-container {
+          flex: 1 0 auto;
+        }
+        
+        .footer-container {
+          flex-shrink: 0;
+        }
+      `}</style>
     </Provider>
   );
 }
