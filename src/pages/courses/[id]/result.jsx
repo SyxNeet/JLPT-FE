@@ -92,8 +92,8 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
     // Calculate total score
     const totalScore = fullQuiz?.detail_quizzes?.reduce((sum, quiz) => sum + (quiz.score || 0), 0) || 0;
     const totalPossibleScore = fullQuiz?.detail_quizzes?.reduce((sum, quiz) => {
-      return sum + (quiz.quiz_info?.question_count || 0);
-    }, 0) || 180;
+      return sum + (quiz.quiz_info?.total_score || 0);
+    }, 0)
 
     return (
       <div className="d-flex justify-content-center mt-4">
@@ -143,8 +143,10 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
               <tbody>
                 <tr className="text-center">
                   {fullQuiz?.detail_quizzes?.map((quizSection, index) => {
+                    console.log("adslfh")
+                    console.log("quizSection", quizSection);
                     const sectionScore = quizSection.score || 0;
-                    const maxScore = quizSection.quiz_info?.question_count || 0;
+                    const maxScore = quizSection?.quiz_info?.total_score || 0;
                     return (
                       <td key={index} className="border border-gray-400 p-2">
                         {sectionScore}/{maxScore}

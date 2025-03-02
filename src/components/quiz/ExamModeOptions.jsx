@@ -25,7 +25,7 @@ function ExamModeOptions() {
       <Row>
         <Col xs={24} lg={16}>
           <RadioTileGroup value={examMode} onChange={setExamMode}>
-            <RadioTile
+            {/* <RadioTile
               icon={<MdOutlineFactCheck color="green" />}
               label={tExam("practice_mode")}
               value={EXAM_MODE.PRACTICE}
@@ -35,7 +35,7 @@ function ExamModeOptions() {
                 <li>{tExam("can_check_answers")}</li>
                 <li>{tExam("no_need_to_submit")}</li>
               </ul>
-            </RadioTile>
+            </RadioTile> */}
             <RadioTile
               icon={<MdOutlineLockClock color="orange" />}
               label={tExam("strict_mode")}
