@@ -173,6 +173,41 @@ const courseService = {
     };
   },
 
+  getStudentProgressReport: async () => {
+    try {
+      const response = await api.get('/api/course/report');
+      
+      if (response && response.data) {
+        // Process the data to ensure we have consistent structure for table and chart
+        const processedData = response.data.map(course => {
+          const vocabKanji = course.detail_quizzes[0] || { score: 0, title: 'Từ vựng - Kanji' };
+          const grammarReading = course.detail_quizzes[1] || { score: 0, title: 'Ngữ pháp - Đọc hiểu' };
+          const listening = course.detail_quizzes[2] || { score: 0, title: 'Nghe hiểu' };
+          
+          // Calculate total from individual scores
+          const totalScore = (vocabKanji.score || 0) + 
+                           (grammarReading.score || 0) + 
+                           (listening.score || 0);
+          
+          return {
+            courseId: course.course_id,
+            courseTitle: course.course_info?.title || 'Unknown',
+            vocabKanjiScore: vocabKanji.score || 0,
+            grammarReadingScore: grammarReading.score || 0,
+            listeningScore: listening.score || 0,
+            totalScore: totalScore,
+            createdAt: new Date(course.created_at).toLocaleDateString('vi-VN')
+          };
+        });
+        
+        return processedData;
+      }
+      return [];
+    } catch (error) {
+      console.log("Cannot get student progress report", error.message);
+      return [];
+    }
+  }
 };
 
 export default courseService;

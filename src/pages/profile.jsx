@@ -4,7 +4,7 @@ import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pag
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
 import ImageIcon from '@rsuite/icons/Image';
-import { MdVpnKey, MdPerson, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack } from "react-icons/md";
+import { MdVpnKey, MdPerson, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack, MdInsertChart } from "react-icons/md";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getAvatarCharacter } from "@/utils/stringUtils";
 import { authService, noteService } from "@/services";
@@ -17,6 +17,7 @@ import { combineListLocales, localeItems } from "@/config/localeConfig";
 import useLocale from "@/hooks/useLocale";
 import { useRouter } from 'next/router';
 import useSelectData from "@/hooks/useSelectData";
+import StudentProgressReport from "@/components/profile/StudentProgressReport";
 
 const { StringType } = Schema.Types;
 
@@ -62,6 +63,7 @@ const TABS = {
   NOTES: "NOTES",
   CHANGE_PWD: "CHANGE_PWD",
   ACTIVE_CODE: "ACTIVE_CODE",
+  PROGRESS_REPORT: "PROGRESS_REPORT", // Add this new tab constant
 };
 
 const defaultPasswordFormValues = {
@@ -1018,7 +1020,7 @@ function ProfilePage({ user, order_user}) {
     }
   };
 
-  // Update renderTab to include the new Notes tab
+  // Update renderTab to include the new Progress Report tab
   const renderTab = () => {
     const tabsMap = {
       [TABS.USER_INFO]: renderUserInforForm,
@@ -1026,6 +1028,7 @@ function ProfilePage({ user, order_user}) {
       [TABS.EXAM_HISTORY]: renderExamHistoryForm,
       [TABS.NOTES]: renderNotesTab,
       [TABS.ACTIVE_CODE]: renderActivateCode,
+      [TABS.PROGRESS_REPORT]: () => <StudentProgressReport />, // Add this line to render the progress report
     };
 
     return tabsMap[activeTab]();
@@ -1058,14 +1061,15 @@ function ProfilePage({ user, order_user}) {
               >
                 <span className="nav-text">{tProfile("account_information")}</span>
               </Nav.Item>
-              {/* <Nav.Item
-                eventKey={TABS.NOTES}
-                className={clsx({ "bg-light": activeTab === TABS.NOTES })}
-                icon={<MdNotes />}
+              {/* Add the Progress Report tab */}
+              <Nav.Item
+                eventKey={TABS.PROGRESS_REPORT}
+                className={clsx({ "bg-light": activeTab === TABS.PROGRESS_REPORT })}
+                icon={<MdInsertChart />}
                 style={{ flex: '1 1 0%' }}
               >
-                <span className="nav-text">Ghi chú</span>
-              </Nav.Item> */}
+                <span className="nav-text">Báo cáo tiến độ</span>
+              </Nav.Item>
               <Nav.Item
                 eventKey={TABS.EXAM_HISTORY}
                 className={clsx({ "bg-light": activeTab === TABS.EXAM_HISTORY })}
@@ -1074,6 +1078,15 @@ function ProfilePage({ user, order_user}) {
               >
                 <span className="nav-text">Lịch sử thi</span>
               </Nav.Item>
+              {/* Uncomment this if you want to include Notes tab */}
+              {/* <Nav.Item
+                eventKey={TABS.NOTES}
+                className={clsx({ "bg-light": activeTab === TABS.NOTES })}
+                icon={<MdNotes />}
+                style={{ flex: '1 1 0%' }}
+              >
+                <span className="nav-text">Ghi chú</span>
+              </Nav.Item> */}
               <Nav.Item
                 eventKey={TABS.CHANGE_PWD}
                 className={clsx({ "bg-light": activeTab === TABS.CHANGE_PWD })}
