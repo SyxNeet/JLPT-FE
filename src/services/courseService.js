@@ -216,7 +216,28 @@ const courseService = {
       console.log("Cannot get student progress report", error.message);
       return [];
     }
+  },
+  getCommentList: async (id) => {
+    if (!id) {
+      return null;
+    }
+
+    try {
+      const response = await api.get(`/api/course/${id}/comments`);
+
+      if (response.success) {
+        const commentsData = response.data;
+        console.log("commentsData", commentsData)
+        
+        return commentsData;
+      }
+    } catch (error) {
+      console.log("Can not get list comment ", error.message);
+    }
+
+    return null;
   }
+
 };
 
 export default courseService;
