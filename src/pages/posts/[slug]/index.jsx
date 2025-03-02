@@ -118,7 +118,8 @@ function PostDetail({ post, relatedPost, locale }) {
         <Row className="mt-5">
           <Col sm={24}>
             <div
-              className=" text-justify"
+              className=" text-justify "
+              style={{ wordWrap: "break-word", overflowWrap: "break-word", whiteSpace: "normal" }}
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
           </Col>

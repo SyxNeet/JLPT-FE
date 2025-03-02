@@ -141,34 +141,44 @@ function ProfilePage({ user, order_user}) {
     if (!formRef.current.check()) {
       return;
     }
+
     setIsLoading(true);
-    const status = await authService.updateUserInfo(userInfoFormValue);
+    const response = await authService.updateUserInfo(userInfoFormValue);
     setIsLoading(false);
 
-    if (status) {
+    console.log("API Response:", response);
+
+    if (response.success) {
       showToast("Your information is updated");
-      router.push("/");
+      // router.push("/");
     } else {
-      showToast("Some errors occured!", { type: "error" });
+      // Lấy message lỗi từ API, nếu không có thì hiển thị lỗi mặc định
+      const errorMessage = response || "Some errors occurred!";
+      showToast(errorMessage, { type: "error" });
     }
-  };
+};
+
 
   const handleUpdatePassword = async () => {
     if (!formRef.current.check()) {
       return;
     }
     setIsLoading(true);
-    const status = await authService.changePassword(passowrdFormValue);
+    const response = await authService.changePassword(passowrdFormValue);
     setIsLoading(false);
 
-    if (status) {
+    if (response.success) {
       showToast("Your password is updated");
-      // reset state
       setPasswordFormValue(defaultPasswordFormValues);
+
+      // router.push("/");
     } else {
-      showToast("Some errors occured!", { type: "error" });
+      // Lấy message lỗi từ API, nếu không có thì hiển thị lỗi mặc định
+      const errorMessage = response || "Some errors occurred!";
+      showToast(errorMessage, { type: "error" });
     }
   };
+  
   const handleActivateCode = async () => {
     if (!activateFormRef.current.check()) {
       return;
