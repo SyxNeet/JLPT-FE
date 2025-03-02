@@ -119,7 +119,7 @@ function Question({ quiz, index, showResult }) {
             )
           ) : null}
           <span className={clsx("fw-bold h6 mb-0", { "ms-2": isShowResult })}>
-            {group} {tQuestion("question")} {order}:
+            {group}
           </span>
         </div>
         <div>
@@ -130,7 +130,7 @@ function Question({ quiz, index, showResult }) {
           )}
         </div>
       </div>
-      <RichText content={question_text} />
+      <RichText content={order +". " + question_text} />
 
       {renderAnswerSection()}
 

@@ -93,6 +93,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
     title: "",
     content: "",
   });
+  const [isSubmittingAll, setIsSubmittingAll] = useState(false);
   const timerRef = useRef(null);
 
   let { examMode, isSubmitted, quizResultId, attendCourseId, activeSection } = useSelector(
@@ -159,6 +160,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
   };
 
   const handlePreSubmit = () => {
+    setIsSubmittingAll(false);
     const isLastSection = activeSection === quizSection.length - 1;
     
     // Create appropriate message based on whether it's the last section
@@ -179,16 +181,38 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
     toggleShowModal(true);
   };
 
-  const handleSubmit = () => {
-    // submit bài thi tiếp theo
+  const handlePreSubmitAll = () => {
+    setIsSubmittingAll(true);
+    setModalData({
+      title: "Xác nhận nộp toàn bộ bài thi",
+      content: "Bạn có chắc chắn muốn nộp toàn bộ bài thi không? Hành động này sẽ kết thúc bài thi và chuyển bạn đến trang kết quả.",
+    });
+    toggleShowModal(true);
+  };
 
+  const handleSubmit = () => {
     const totalTime = timerRef.current?.getTotalTime() || 0;
     const quizData = {
       ...quizInfo,
       total_time: totalTime,
       exam: quizList,
     };
-    console.log("attendCourseId", attendCourseId)
+
+    if (isSubmittingAll) {
+      // Submit all sections and redirect to results
+      dispatch(submitExam({
+        payload: {
+          ...quizData,
+          attend_course_id: attendCourseId,
+          submit_all: true // Add flag to indicate submitting all sections
+        }
+      }));
+      dispatch(updateSubmitStatus(attendCourseId));
+      toggleShowModal();
+      return;
+    }
+
+    // Original behavior for submitting next section
     dispatch(submitExam({
       payload: {
         ...quizData,
@@ -196,7 +220,6 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
       }
     }));
 
-    // 
     activeSection += 1;
     if (activeSection == quizSection.length) {
       dispatch(updateSubmitStatus(attendCourseId));
@@ -328,16 +351,27 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
                     <QuizNavigation onSelect={() => toggleShowQuizNavigation(false)} />
                   </div>
 
-                  {/* Submit Button */}
+                  {/* Submit Buttons */}
                   <div className="text-center">
-                    <Button
-                      appearance="primary"
-                      color="yellow"
-                      onClick={handlePreSubmit}
-                      endIcon={<MdFileUpload />}
-                    >
-                      {tExam("submit")}
-                    </Button>
+                    <div className="d-flex justify-content-between">
+                      <Button
+                        appearance="primary"
+                        color="yellow"
+                        onClick={handlePreSubmit}
+                        endIcon={<MdFileUpload />}
+                        className="me-2"
+                      >
+                        Phần tiếp theo
+                      </Button>
+                      <Button
+                        appearance="primary"
+                        color="red"
+                        onClick={handlePreSubmitAll}
+                        endIcon={<MdFileUpload />}
+                      >
+                        Nộp bài
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </Col>
