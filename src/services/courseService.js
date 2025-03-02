@@ -180,9 +180,9 @@ const courseService = {
       if (response && response.data) {
         // Process the data to ensure we have consistent structure for table and chart
         const processedData = response.data.map(course => {
-          const vocabKanji = course.detail_quizzes[0] || { score: 0, title: 'Từ vựng - Kanji' };
-          const grammarReading = course.detail_quizzes[1] || { score: 0, title: 'Ngữ pháp - Đọc hiểu' };
-          const listening = course.detail_quizzes[2] || { score: 0, title: 'Nghe hiểu' };
+          const vocabKanji = course.detail_quizzes[0] || { score: 0, title: 'Từ vựng - Kanji', correct_rate: 0, total_time: 0 };
+          const grammarReading = course.detail_quizzes[1] || { score: 0, title: 'Ngữ pháp - Đọc hiểu', correct_rate: 0, total_time: 0 };
+          const listening = course.detail_quizzes[2] || { score: 0, title: 'Nghe hiểu', correct_rate: 0, total_time: 0 };
           
           // Calculate total from individual scores
           const totalScore = (vocabKanji.score || 0) + 
@@ -192,10 +192,19 @@ const courseService = {
           return {
             courseId: course.course_id,
             courseTitle: course.course_info?.title || 'Unknown',
+            examDate: new Date(course.created_at).toLocaleDateString('vi-VN'),
             vocabKanjiScore: vocabKanji.score || 0,
             grammarReadingScore: grammarReading.score || 0,
             listeningScore: listening.score || 0,
             totalScore: totalScore,
+            // Add correct rate data
+            vocabKanjiRate: vocabKanji.correct_rate || 0,
+            grammarReadingRate: grammarReading.correct_rate || 0,
+            listeningRate: listening.correct_rate || 0,
+            // Add time spent data (in minutes)
+            vocabKanjiTime: Math.round((vocabKanji.total_time || 0) / 60),
+            grammarReadingTime: Math.round((grammarReading.total_time || 0) / 60),
+            listeningTime: Math.round((listening.total_time || 0) / 60),
             createdAt: new Date(course.created_at).toLocaleDateString('vi-VN')
           };
         });
