@@ -485,17 +485,18 @@ function ProfilePage({ user, order_user}) {
             wordWrap
             style={{ width: '100%' }}
           >
-            <Column align="center" width={120} fixed>
-              <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Ngày thi</HeaderCell>
-              <Cell>
-                {rowData => formatDate(rowData.createdAt || rowData.created_at)}
-              </Cell>
-            </Column>
+          
 
-            <Column align="left" flexGrow={1}>
+            <Column align="left" width={200}>
               <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Tên Đề thi</HeaderCell>
               <Cell>
                 {rowData => rowData.course_info?.title || rowData.quiz_name || rowData.items?.[0]?.product_name || "N/A"}
+              </Cell>
+            </Column>
+            <Column align="center" flexGrow={1}>
+              <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Ngày thi</HeaderCell>
+              <Cell>
+                {rowData => formatDate(rowData.createdAt || rowData.created_at)}
               </Cell>
             </Column>
 

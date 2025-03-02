@@ -1,9 +1,9 @@
 export const defaultMetaData = {
   title: "JLPT Academy",
   description:
-    "Access over 250 IT certification practice tests. Study and practice at your preferred pace using our exclusive content. Enhance your skills today to pave the way for a more promising future.",
+    "Truy cập các bài kiểm tra thực hành với chứng chỉ Nhật Bản. Học tập và thực hành theo tốc độ ưa thích của bạn bằng cách sử dụng nội dung độc quyền của chúng tôi. Hãy nâng cao kỹ năng của bạn ngay hôm nay để mở đường cho một tương lai hứa hẹn hơn.",
   favicon: "/favicon.ico",
-  image: "/images/default-og-image.jpg",
+  // image: "/images/default-og-image.jpg",
 };
 
 export const getCombineMetaData = (metaData) => {

@@ -46,9 +46,9 @@ function QuizCard({
         </div>
         {/* <TextTruncated lines={3}>{description}</TextTruncated> */}
         <div class="d-flex justify-content-between mt-2 flex-column gap-2" style={{ color: 'gray'}}>
-          <div class="d-flex">
+          {/* <div class="d-flex">
             <span class="mx-2" style={{ fontWeight: 'bold'}}>+ {enrollments} lượt làm bài</span>
-          </div>
+          </div> */}
           <div class="d-flex">
             <span class="mx-2">Năm {year}</span>
           </div>
