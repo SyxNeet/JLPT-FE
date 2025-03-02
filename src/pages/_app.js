@@ -5,6 +5,7 @@ import { CustomProvider } from "rsuite";
 import { IconContext } from "react-icons";
 import { Provider } from "react-redux";
 import { appWithTranslation } from "next-i18next";
+import dynamic from 'next/dynamic';
 
 import NavigationBar from "@/components/Navigation/NavigationBar";
 import PrivateRoute from "@/components/PrivateRoute";
@@ -14,9 +15,22 @@ import { useEffect } from "react";
 import { getToken, getUser } from "@/utils/storageUtils";
 import { ScreenSizeProvider } from "@/contexts/ScreenSizeContext";
 import Footer from "@/components/shared/Footer";
+// import FacebookChatPlugin from "@/components/social-media/FacebookChatPlugin';
 // import FacebookChatPlugin from "@/components/social-media/FacebookChatPlugin";
 
 import nextI18NextConfig from "../../next-i18next.config";
+
+// FloatingNoteWidget might also be using Coloris indirectly
+const FloatingNoteWidget = dynamic(
+  () => import('@/components/notes/FloatingNoteWidget'),
+  { ssr: false }
+);
+
+// Add the new Sketch Canvas Widget with SSR disabled
+const SketchCanvasWidget = dynamic(
+  () => import('@/components/draw/SketchCanvasWidget'),
+  { ssr: false }
+);
 
 const emptyInitialI18NextConfig = {
   i18n: {
@@ -73,9 +87,23 @@ function App({ Component, ...rest }) {
             </PrivateRoute>
           </IconContext.Provider>
         </CustomProvider>
+        
+        <div style={{
+          position: 'fixed',
+          bottom: '20px',
+          left: '20px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '15px',
+          zIndex: 998
+        }}>
+          <SketchCanvasWidget />
+          <FloatingNoteWidget />
+        </div>
       </ScreenSizeProvider>
     </Provider>
   );
 }
 
 export default appWithTranslation(App, emptyInitialI18NextConfig); // Makes sure the initial i18n instance is not undefined
+
