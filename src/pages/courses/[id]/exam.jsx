@@ -40,10 +40,11 @@ import { combineListLocales, localeItems } from "@/config/localeConfig";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import useLocale from "@/hooks/useLocale";
 
-import useSWR from "swr";
-import { courseService } from "@/services";
-import CourseComment from "@/components/courses/CourseComment";
-import { FaPaperPlane } from "react-icons/fa";
+// import useSWR from "swr";
+// import { courseService, authService } from "@/services";
+// import CourseComment from "@/components/courses/CourseComment";
+// import { FaPaperPlane } from "react-icons/fa";
+// import api from "@/services/api";
 
 
 const breadcrumbs = [
@@ -84,95 +85,133 @@ export const getServerSideProps = wrapper.getServerSideProps(
         combineListLocales(localeItems.quizExam, localeItems.quizQuestion)
       );
 
-      const commentList = await courseService.getCommentList(params.id, {
-        headers: req.headers,
-      });
+      // const commentList = await courseService.getCommentList(params.id, {
+      //   headers: req.headers,
+      // });
+
+      // const user = await authService.getUserInfo({
+      //   headers: req.headers,
+      // });
 
       return {
         props: {
           ...translation,
-          commentList
+          // commentList,
+          // user
         },
       };
     }
 );
 
-function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, commentList }) {
+function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, commentList, user }) {
 
-  const [newComment, setNewComment] = useState(""); // State để lưu nội dung comment mới
-  const [comments, setComments] = useState(commentList); // State để quản lý danh sách comment
+  // const [newComment, setNewComment] = useState(""); // State để lưu nội dung comment mới
+  // const [comments, setComments] = useState(commentList); // State để quản lý danh sách comment
+  // const [visibleComments, setVisibleComments] = useState(10); // State to manage the number of visible comments
 
-  // Hàm xử lý khi người dùng nhấn nút gửi
-  const handleSendComment = () => {
-    if (newComment.trim() === "") {
-      alert("Vui lòng nhập nội dung comment!");
-      return;
-    }
-
-    // Tạo một comment mới
-    const newCommentData = {
-      _id: Date.now().toString(), // Tạm thời sử dụng timestamp làm ID
-      content: newComment,
-      user: {
-        _id: "user-id", // Thay bằng ID người dùng thực tế
-        name: "Người dùng hiện tại", // Thay bằng tên người dùng thực tế
-        profilePic: "https://api.dicebear.com/9.x/personas/svg?seed=123", // Thay bằng avatar thực tế
-      },
-      createdAt: new Date().toISOString(),
-    };
-
-    // Thêm comment mới vào danh sách
-    setComments([...comments, newCommentData]);
-
-    // Xóa nội dung input sau khi gửi
-    setNewComment("");
-  };
+  // // Hàm xử lý khi người dùng nhấn nút gửi
+  // const handleSendComment = async () => {
+  //   if (newComment.trim() === "") {
+  //     alert("Vui lòng nhập nội dung comment!");
+  //     return;
+  //   }
   
-  // Hiển thị phần Comments
-  const renderCommentsList = () => {
-    if (!commentList?.length) {
-      return (
-        <Message showIcon type="info" header="No Results Found">
-          Sorry, no results match your selected search/filter criteria. Please
-          try again with different criteria.
-        </Message>
-      );
-    }
+  //   try {
+  //     // Call the API to add the comment
+  //     const response = await api.post(`/api/course/${quizInfo.course_id}/comments`, {
+  //       content: newComment,
+  //       user_id: user._id, // Replace with actual user ID
+  //     });
+  
+  //     console.log("API response:", response.data);
+  
+  //     if (response.success) {
+  //       // Add the new comment to the list
+  //       const newCommentData = {
+  //         _id: response.data._id,
+  //         content: response.data.content,
+  //         user: {
+  //           _id: user._id,
+  //           name: user.name, // Replace with actual user name
+  //           profilePic: user.profilePic, // Replace with actual user avatar
+  //         },
+  //         createdAt: response.data.createdAt,
+  //       };
+  
+  //       // Prepend the new comment to the list
+  //       setComments([newCommentData, ...comments]);
+  //       // Clear the input field
+  //       setNewComment("");
+  //     } else {
+  //       alert("Failed to add comment");
+  //     }
+  //   } catch (error) {
+  //     console.error("Error adding comment:", error);
+  //     if (error.response && error.response.status === 400) {
+  //       showToast(error.response.data.message, { type: "error" });
+  //     } else {
+  //       showToast("An error occurred while adding the comment", { type: "error" });
+  //     }
+  //   }
+  // };
 
-    const limitedCommentList = commentList;
+  // // Hàm xử lý khi người dùng nhấn nút "see more"
+  // const handleSeeMore = () => {
+  //   setVisibleComments((prev) => prev + 10);
+  // };
 
-    return (
-      <div>
-        <div
-          className="d-flex flex-column comment-container p-3 shadow-sm mb-3 bg-light"
-          style={{ gap: "10px", maxHeight: "450px", overflow: "auto" }}
-        >
-          {limitedCommentList.map((item) => (
-            <CourseComment key={item._id} {...item} /> // Sử dụng item._id làm key
-          ))}
-        </div>
+  // // Hiển thị phần Comments
+  // const renderCommentsList = () => {
+  //   if (!comments?.length) {
+  //     return (
+  //       <Message showIcon type="info" header="No Results Found">
+  //         Sorry, no results match your selected search/filter criteria. Please
+  //         try again with different criteria.
+  //       </Message>
+  //     );
+  //   }
 
-        {/* Input và nút gửi comment */}
-        <div className="d-flex align-items-center gap-2 mt-3">
-          <Input
-            as="textarea"
-            rows={2}
-            placeholder="Nhập comment của bạn..."
-            value={newComment}
-            onChange={(value) => setNewComment(value)}
-            style={{ flex: 1, borderRadius: "20px", padding: "10px" }}
-          />
-          <Button
-            appearance="primary"
-            onClick={handleSendComment}
-            style={{ borderRadius: "50%", width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center" }}
-          >
-            <FaPaperPlane />
-          </Button>
-        </div>
-      </div>
-    );
-  };
+  //   const limitedCommentList = comments.slice(0, visibleComments); // Limit to the first visibleComments comments
+
+  //   return (
+  //     <div>
+  //       <div
+  //         className="d-flex flex-column comment-container p-3 shadow-sm mb-3 bg-light"
+  //         style={{ gap: "10px", maxHeight: "450px", overflow: "auto" }}
+  //       >
+  //         {limitedCommentList.map((item) => (
+  //           <CourseComment key={item._id} {...item} /> // Sử dụng item._id làm key
+  //         ))}
+  //       </div>
+
+  //       {/* Input và nút gửi comment */}
+  //       <div className="d-flex align-items-center gap-2 mt-3">
+  //         <Input
+  //           as="textarea"
+  //           rows={2}
+  //           placeholder="Nhập comment của bạn..."
+  //           value={newComment}
+  //           onChange={(value) => setNewComment(value)}
+  //           style={{ flex: 1, borderRadius: "20px", padding: "10px" }}
+  //         />
+  //         <Button
+  //           appearance="primary"
+  //           onClick={handleSendComment}
+  //           style={{ borderRadius: "50%", width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center" }}
+  //         >
+  //           <FaPaperPlane />
+  //         </Button>
+  //       </div>
+
+  //       {/* Nút "see more" */}
+  //       {visibleComments < comments.length && (
+  //         <div className="d-flex justify-content-center mt-3">
+  //           <Button onClick={handleSeeMore}>See More</Button>
+  //         </div>
+  //       )}
+  //     </div>
+  //   );
+  // };
 
   const [showModal, toggleShowModal] = useToggle(false);
   const [showQuizNavigation, toggleShowQuizNavigation] = useToggle(false);
@@ -469,13 +508,13 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
     >
       {examMode ? renderExamContent() : <ExamModeOptions />}
 
-      <Content className="container mt-3 mb-5">
+      {/* <Content className="container mt-3 mb-5">
         <Row className="d-flex justify-content-center" >
           <Col xs={24} md={24} lg={18}>
             <div className="ps-lg-3">{renderCommentsList()}</div>
           </Col>
         </Row>
-      </Content>
+      </Content> */}
     </PageContainer>
   );
 }

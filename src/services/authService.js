@@ -67,41 +67,64 @@ const authService = {
     }
   },
 
-  updateUserInfo: async ({ name, phone, birthday, gender, country, level}, options) => {
-    const payload = cleanObject({ name, phone, birthday, gender, country, level});
+  updateUserInfo: async ({ name, phone, birthday, gender, country, level }) => {
+    const payload = cleanObject({ name, phone, birthday, gender, country, level });
 
     try {
-      const response = await api.patch("/api/user/updateme", payload, options);
+        const response = await api.patch("/api/user/updateme", payload);
 
-      if (response.success) {
-        return response.data;
-      } else {
-        throw new Error(response?.error?.detail || "Some error occured!");
-      }
+        if (response.success) {
+            return response;
+        } else {
+            throw new Error(response.data.message || "Failed to update user info.");
+        }
+
     } catch (error) {
-      console.log("Can not update user info:", error?.message);
-      return false;
+        console.error("Can not update user info:", error?.response?.data?.message || error.message);
+        return error?.response?.data?.message || "An error occurred while updating user info.";
     }
   },
 
-  changePassword: async ({ currentPassword, newPassword }, options) => {
-    try {
-      const response = await api.post(
-        "/api/auth/change-password",
-        { current_password: currentPassword, new_password: newPassword },
-        options
-      );
 
-      if (response.success) {
-        return response.success;
-      } else {
-        throw new Error(response?.error?.detail || "Some error occured!");
-      }
+  changePassword: async ({ currentPassword, newPassword }) => {
+    let errorMessage = "";
+    try {
+        // Kiểm tra mật khẩu không được để trống
+        if (!currentPassword || !newPassword) {
+            errorMessage = "Password cannot be blank.";
+            return errorMessage;
+        }
+
+        // Kiểm tra mật khẩu mới không được trùng với mật khẩu hiện tại
+        if (currentPassword === newPassword) {
+            errorMessage = "The new password cannot be the same as the current password.";
+            return errorMessage;
+        }
+
+        // Kiểm tra độ dài mật khẩu mới (ít nhất 8 ký tự)
+        if (newPassword.length < 8) {
+            errorMessage = "New password must be at least 8 characters.";
+            return errorMessage;
+        }
+
+        // Nếu kiểm tra hợp lệ, gửi yêu cầu API
+        const response = await api.put(
+            "/api/user/update-password",
+            { current_password: currentPassword, new_password: newPassword }
+        );
+
+        console.log("Update Response:", response);
+        if (response.success) {
+            return response;
+        }
+
     } catch (error) {
-      console.log("Can not change password:", error?.message);
-      return false;
+        errorMessage = error?.response?.data?.message || "An error occurred while updating user info.";
+        console.error("Can not update user info:", error?.response?.data?.message || error.message);
+        return errorMessage
     }
-  },
+},
+
 
   activateCode: async ({ code }, options) => {
     try {
