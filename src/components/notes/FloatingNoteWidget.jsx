@@ -276,7 +276,7 @@ const FloatingNoteWidget = () => {
         left: 0,
         width: '380px',
         height: '400px',
-        backgroundColor: 'white',
+        backgroundColor: '#ccefdc',
         boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
         zIndex: 1000,
         display: 'flex',
@@ -287,12 +287,15 @@ const FloatingNoteWidget = () => {
           
           <FlexboxGrid.Item colspan={16}>
             {/* search note here*/}
-            <InputGroup inside style={{ width: '100%' }}>
+            <InputGroup inside style={{ width: '100%', color: "#02B150"}}>
               <InputGroup.Addon>
                 <MdSearch />
               </InputGroup.Addon>
               <Input 
                 placeholder="Tìm kiếm ghi chú"
+                color= "#02B150"
+                background-color= "#02B150"
+                style={{ color: "#02B150"}}
                 value={searchTerm}
                 onChange={handleSearchChange}
                 size="sm"
@@ -335,7 +338,7 @@ const FloatingNoteWidget = () => {
             {filteredNotes.map((note) => (
               <List.Item
                 key={note.id}
-                style={{ padding: '10px', cursor: 'pointer' }}
+                style={{ padding: '10px', cursor: 'pointer' , backgroundColor: "#ccefdc", borderRadius: "10px", border: "2px solid #02B150"}}
                 onClick={() => handleNoteClick(note)}
               >
                 <FlexboxGrid align="middle">
@@ -344,13 +347,14 @@ const FloatingNoteWidget = () => {
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
-                      fontWeight: 'bold'
+                      fontWeight: 'bold',
+                      color: "#02B150"
                     }}>
                       {note.title}
                     </div>
                     <div style={{
                       fontSize: '11px',
-                      color: '#666'
+                      color: '#02B150',
                     }}>
                       {formatDate(note.created_at || note.createdAt)}
                     </div>
@@ -371,11 +375,11 @@ const FloatingNoteWidget = () => {
           </List>
         ) : notes.length > 0 ? (
           <div style={{ textAlign: 'center', padding: '20px' }}>
-            No matching notes found.
+            Không tìm thấy ghi chú
           </div>
         ) : (
           <div style={{ textAlign: 'center', padding: '20px' }}>
-            No notes yet. Click the + button to add your first note!
+            Chưa có ghi chú. Hãy tạo ghi chú mới!
           </div>
         )}
       </div>
@@ -391,7 +395,7 @@ const FloatingNoteWidget = () => {
         left: 0,
         width: '380px',
         height: '400px',
-        backgroundColor: 'white',
+        backgroundColor: '#ccefdc',
         boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
         zIndex: 1000,
         display: 'flex',
@@ -406,7 +410,7 @@ const FloatingNoteWidget = () => {
               size="xs"
               onClick={handleBackToList}
             />
-            {currentNote ? (isEditing ? 'Edit Note' : currentNote.title) : 'Create Note'}
+            <span style={{color: "#02B150"}}>{currentNote ? (isEditing ? 'Sửa ghi chú' : currentNote.title) : 'Tạo ghi chú'}</span>
           </FlexboxGrid.Item>
           <FlexboxGrid.Item>
             {!isEditing && currentNote && (
@@ -427,7 +431,7 @@ const FloatingNoteWidget = () => {
                 color="green"
                 onClick={currentNote ? handleUpdateNote : handleCreateNote}
               >
-                {currentNote ? 'Update' : 'Save'}
+                {currentNote ? 'Lưu' : 'Lưu'}
               </Button>
             )}
           </FlexboxGrid.Item>
@@ -453,11 +457,11 @@ const FloatingNoteWidget = () => {
             readOnly={!isEditing}
           >
             <Form.Group>
-              <Form.ControlLabel>Title</Form.ControlLabel>
+              <Form.ControlLabel style={{color: "#02B150"}}>Tiêu đề</Form.ControlLabel>
               <Form.Control name="title" value={formValue.title} />
             </Form.Group>
             <Form.Group>
-              <Form.ControlLabel>Content</Form.ControlLabel>
+              <Form.ControlLabel style={{color: "#02B150"}}>Nội dung</Form.ControlLabel>
               <Form.Control rows={8} name="content" accepter={Textarea} value={formValue.content} />
             </Form.Group>
           </Form>
