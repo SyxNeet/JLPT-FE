@@ -1,24 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Button, 
-  Panel, 
-  IconButton, 
-  FlexboxGrid, 
-  List, 
-  Form, 
-  Schema, 
+import {
+  Button,
+  Panel,
+  IconButton,
+  FlexboxGrid,
+  List,
+  Form,
+  Schema,
   Input,
   Loader,
   Whisper,
   Tooltip,
-  Textarea,
   Divider
 } from 'rsuite';
 import { MdAdd, MdNotes, MdEdit, MdDelete, MdClose, MdVisibility, MdArrowBack } from 'react-icons/md';
 import noteService from '@/services/noteService';
 import ClientOnly from '@/components/ClientOnly';
 const { StringType } = Schema.Types;
-
+const Textarea = React.forwardRef((props, ref) => <Input {...props} as="textarea" ref={ref} />);
 const noteModel = Schema.Model({
   title: StringType().isRequired('Title is required'),
   content: StringType().isRequired('Content is required')
@@ -39,9 +38,9 @@ const FloatingNoteWidget = () => {
   const [position, setPosition] = useState({ x: 20, y: window.innerHeight - 100 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  
+
   const widgetRef = useRef(null);
-  
+
   // Load position from localStorage on mount
   useEffect(() => {
     const savedPosition = localStorage.getItem('noteWidgetPosition');
@@ -53,7 +52,7 @@ const FloatingNoteWidget = () => {
       }
     }
   }, []);
-  
+
   // Add click outside handler
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -63,20 +62,20 @@ const FloatingNoteWidget = () => {
         setIsEditing(false);
       }
     };
-    
+
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isOpen]);
-  
+
   // Load notes from API on component mount
   useEffect(() => {
     if (isOpen) {
       fetchNotes();
     }
   }, [isOpen]);
-  
+
   const fetchNotes = async () => {
     setIsLoading(true);
     setError(null);
@@ -92,42 +91,42 @@ const FloatingNoteWidget = () => {
       setIsLoading(false);
     }
   };
-  
+
   const handleTogglePanel = () => {
     setIsOpen(!isOpen);
   };
-  
+
   const handleAddNote = () => {
     setFormValue({ title: '', content: '' });
     setCurrentNote(null);
     setActivePanel('detail');
     setIsEditing(true);
   };
-  
+
   const handleNoteClick = (note) => {
     setFormValue({ title: note.title || '', content: note.content || '' });
     setCurrentNote(note);
     setActivePanel('detail');
     setIsEditing(false);
   };
-  
+
   const handleEditNote = () => {
     setIsEditing(true);
   };
-  
+
   const handleBackToList = () => {
     setActivePanel('list');
     setIsEditing(false);
   };
-  
+
   const handleDeleteNote = async (noteToDelete, e) => {
     e.stopPropagation(); // Prevent note click event
-    
+
     if (!noteToDelete || !noteToDelete.id) {
       setError('Cannot delete note: Invalid note ID');
       return;
     }
-    
+
     try {
       const success = await noteService.deleteNote(noteToDelete.id);
       if (success) {
@@ -142,7 +141,7 @@ const FloatingNoteWidget = () => {
       console.error(err);
     }
   };
-  
+
   const handleCreateNote = async () => {
     try {
       if (formValue.title && formValue.content) {
@@ -150,7 +149,7 @@ const FloatingNoteWidget = () => {
           title: formValue.title,
           content: formValue.content
         });
-        
+
         if (newNote) {
           // Refresh the notes list
           fetchNotes();
@@ -165,7 +164,7 @@ const FloatingNoteWidget = () => {
       console.error(err);
     }
   };
-  
+
   const handleUpdateNote = async () => {
     try {
       if (currentNote && currentNote.id && formValue.title && formValue.content) {
@@ -173,12 +172,12 @@ const FloatingNoteWidget = () => {
           title: formValue.title,
           content: formValue.content
         });
-        
+
         if (updatedNote) {
           // Refresh the notes list
           fetchNotes();
           // Update current note and keep in view mode
-          setCurrentNote({...currentNote, ...formValue});
+          setCurrentNote({ ...currentNote, ...formValue });
           setIsEditing(false);
         }
       }
@@ -187,18 +186,18 @@ const FloatingNoteWidget = () => {
       console.error(err);
     }
   };
-  
+
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'short', 
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
     });
   };
-  
+
   // Drag handlers
   const handleMouseDown = (e) => {
     if (e.target.closest('.drag-handle')) {
@@ -211,22 +210,22 @@ const FloatingNoteWidget = () => {
       });
     }
   };
-  
+
   const handleMouseMove = (e) => {
     if (isDragging) {
       const newPosition = {
         x: e.clientX - dragOffset.x,
         y: e.clientY - dragOffset.y
       };
-      
+
       // Keep widget within viewport bounds
       newPosition.x = Math.max(0, Math.min(window.innerWidth - 80, newPosition.x));
       newPosition.y = Math.max(0, Math.min(window.innerHeight - 80, newPosition.y));
-      
+
       setPosition(newPosition);
     }
   };
-  
+
   const handleMouseUp = () => {
     if (isDragging) {
       setIsDragging(false);
@@ -243,7 +242,7 @@ const FloatingNoteWidget = () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
     }
-    
+
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
@@ -251,9 +250,10 @@ const FloatingNoteWidget = () => {
   }, [isDragging]);
 
   const renderNoteList = () => (
-    <Panel 
-      bordered 
+    <Panel
+      bordered
       style={{
+        
         position: 'absolute',
         bottom: '60px',
         left: 0,
@@ -267,13 +267,16 @@ const FloatingNoteWidget = () => {
       }}
       header={
         <FlexboxGrid justify="space-between" align="middle" className="drag-handle">
-          <FlexboxGrid.Item>My Notes</FlexboxGrid.Item>
+          
           <FlexboxGrid.Item>
-            <IconButton 
-              appearance="primary" 
-              color="green" 
-              circle 
-              icon={<MdAdd />} 
+            {/* component search note */}
+          </FlexboxGrid.Item>
+          <FlexboxGrid.Item>
+            <IconButton
+              appearance="primary"
+              color="green"
+              circle
+              icon={<MdAdd />}
               size="xs"
               onClick={handleAddNote}
             />
@@ -281,8 +284,8 @@ const FloatingNoteWidget = () => {
         </FlexboxGrid>
       }
     >
-      <div style={{ 
-        overflowY: 'auto', 
+      <div style={{
+        overflowY: 'auto',
         flex: 1,
         padding: '0 0 10px 0'
       }}>
@@ -297,9 +300,9 @@ const FloatingNoteWidget = () => {
         ) : notes.length > 0 ? (
           <List hover>
             {notes.map((note) => (
-              <List.Item 
-                key={note.id} 
-                style={{padding: '10px', cursor: 'pointer'}}
+              <List.Item
+                key={note.id}
+                style={{ padding: '10px', cursor: 'pointer' }}
                 onClick={() => handleNoteClick(note)}
               >
                 <FlexboxGrid align="middle">
@@ -319,12 +322,12 @@ const FloatingNoteWidget = () => {
                       {formatDate(note.created_at || note.createdAt)}
                     </div>
                   </FlexboxGrid.Item>
-                  <FlexboxGrid.Item colspan={4} style={{textAlign: 'right'}}>
+                  <FlexboxGrid.Item colspan={4} style={{ textAlign: 'right' }}>
                     <Whisper placement="top" trigger="hover" speaker={<Tooltip>Delete</Tooltip>}>
-                      <IconButton 
-                        icon={<MdDelete />} 
-                        size="xs" 
-                        color="red" 
+                      <IconButton
+                        icon={<MdDelete />}
+                        size="xs"
+                        color="red"
                         onClick={(e) => handleDeleteNote(note, e)}
                       />
                     </Whisper>
@@ -341,10 +344,10 @@ const FloatingNoteWidget = () => {
       </div>
     </Panel>
   );
-  
+
   const renderNoteDetail = () => (
-    <Panel 
-      bordered 
+    <Panel
+      bordered
       style={{
         position: 'absolute',
         bottom: '60px',
@@ -360,30 +363,30 @@ const FloatingNoteWidget = () => {
       header={
         <FlexboxGrid justify="space-between" align="middle" className="drag-handle">
           <FlexboxGrid.Item>
-            <IconButton 
-              appearance="subtle" 
-              icon={<MdArrowBack />} 
+            <IconButton
+              appearance="subtle"
+              icon={<MdArrowBack />}
               size="xs"
               onClick={handleBackToList}
             />
-            {currentNote ? (isEditing ? 'Edit Note' : 'View Note') : 'Create Note'}
+            {currentNote ? (isEditing ? 'Edit Note' : currentNote.title) : 'Create Note'}
           </FlexboxGrid.Item>
           <FlexboxGrid.Item>
             {!isEditing && currentNote && (
-              <Button 
-                appearance="primary" 
+              <Button
+                appearance="primary"
                 size="xs"
                 onClick={handleEditNote}
-                style={{marginRight: '8px'}}
+                style={{ marginRight: '8px' }}
               >
                 Edit
               </Button>
             )}
             {isEditing && (
-              <Button 
-                appearance="primary" 
+              <Button
+                appearance="primary"
                 size="xs"
-                color="green" 
+                color="green"
                 onClick={currentNote ? handleUpdateNote : handleCreateNote}
               >
                 {currentNote ? 'Update' : 'Save'}
@@ -394,41 +397,41 @@ const FloatingNoteWidget = () => {
       }
     >
       <div style={{ overflowY: 'auto', flex: 1 }}>
-        <Form 
-          fluid
-          model={isEditing ? noteModel : null}
-          formValue={formValue}
-          onChange={isEditing ? setFormValue : undefined}
-          readOnly={!isEditing}
-        >
-          {!isEditing && currentNote && (
-            <div style={{marginBottom: '10px', fontSize: '12px', color: '#666'}}>
-              Created: {formatDate(currentNote.created_at || currentNote.createdAt)}
-            </div>
-          )}
-          <Form.Group>
-            <Form.ControlLabel>Title</Form.ControlLabel>
-            <Form.Control name="title" value={formValue.title} />
-          </Form.Group>
-          <Form.Group>
-            <Form.ControlLabel>Content</Form.ControlLabel>
-            <Textarea
-              name="content" 
-              rows={10} 
-              accepter={Input} 
-              componentClass="textarea"
-              value={formValue.content}
-            />
-          </Form.Group>
-        </Form>
+        {/*  VIEW */}
+        {!isEditing && currentNote && (
+          <div style={{ marginBottom: '10px', fontSize: '12px', color: '#666' }}>
+              {currentNote.content}
+          </div>
+        )}
+
+
+        {/* EDITING */}
+        {isEditing && (
+          <Form
+            fluid
+            model={isEditing ? noteModel : null}
+            formValue={formValue}
+            onChange={isEditing ? setFormValue : undefined}
+            readOnly={!isEditing}
+          >
+            <Form.Group>
+              <Form.ControlLabel>Title</Form.ControlLabel>
+              <Form.Control name="title" value={formValue.title} />
+            </Form.Group>
+            <Form.Group>
+              <Form.ControlLabel>Content</Form.ControlLabel>
+              <Form.Control rows={10} name="content" accepter={Textarea} value={formValue.content} />
+            </Form.Group>
+          </Form>
+        )}
       </div>
     </Panel>
   );
-  
+
   return (
     <ClientOnly>
-      <div 
-        className="floating-widget" 
+      <div
+        className="floating-widget"
         ref={widgetRef}
         onMouseDown={handleMouseDown}
         style={{
@@ -439,16 +442,16 @@ const FloatingNoteWidget = () => {
           cursor: isDragging ? 'grabbing' : 'grab'
         }}
       >
-        <IconButton 
-          appearance="primary" 
-          color="green" 
-          circle 
-          icon={<MdNotes />} 
+        <IconButton
+          appearance="primary"
+          color="green"
+          circle
+          icon={<MdNotes />}
           size="lg"
           onClick={handleTogglePanel}
           className="drag-handle"
         />
-        
+
         {isOpen && activePanel === 'list' && renderNoteList()}
         {isOpen && activePanel === 'detail' && renderNoteDetail()}
       </div>

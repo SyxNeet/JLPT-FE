@@ -260,7 +260,6 @@ const SketchCanvasWidget = () => {
                 <ButtonGroup vertical>
                   <IconButton icon={<MdDelete />} onClick={handleClear} />
                   <IconButton icon={<MdDownload />} onClick={handleDownload} />
-                  <IconButton icon={<MdPrint />} onClick={handlePrint} />
                 </ButtonGroup>
                 
                 <div style={{ margin: '10px 0' }}>
