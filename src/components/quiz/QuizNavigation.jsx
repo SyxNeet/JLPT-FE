@@ -30,7 +30,7 @@ function QuizNavigation({
     const isActive = index === activeQuizIndex;
     const { isAnswered, isCheckedResult, isCorrect } = quiz;
 
-    let color = "blue";
+    let color = "green";
 
     // show the answer status in practice mode
     if (isPracticeMode) {

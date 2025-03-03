@@ -394,21 +394,9 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
             <div className="shadow-sm rounded-4 p-4">
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
-                  <Question index={index} key={quiz.id} quiz={quiz} />
+                  <Question index={index} key={quiz.id} quiz={quiz} isPracticeMode />
                 ))}
 
-              {isPracticeMode && !activeQuiz.isCheckedResult && (
-                <Button
-                  className="m-3"
-                  appearance="primary"
-                  onClick={handleCheckCurrentAnswer}
-                  disabled={activeQuiz.isCheckedResult}
-                  color="green"
-                  startIcon={<MdCheckCircleOutline />}
-                >
-                  {tExam("show_answer")}
-                </Button>
-              )}
             </div>
           </Col>
           <NoSSR>

@@ -1,11 +1,12 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import RichText from "../common/RichText";
-import { IconButton, Message } from "rsuite";
+import { IconButton, Message, Button } from "rsuite";
 import {
   MdOutlinedFlag,
   MdFlag,
   MdOutlineCancel,
   MdCheckCircleOutline,
+  MdCheck,
 } from "react-icons/md";
 import {
   selectQuizList,
@@ -31,8 +32,10 @@ const questionMap = {
 };
 
 // TODO: implement the logic to show detail answer status (which is correct/incorrect answers)
-function Question({ quiz, index, showResult }) {
-  console.log("quiz", quiz);
+function Question({ quiz, index, showResult, isPracticeMode }) {
+  const [localCheckedResult, setLocalCheckedResult] = useState(false);
+  const [localIsCorrect, setLocalIsCorrect] = useState(false);
+  
   const { t: tQuestion } = useLocale(localeItems.quizQuestion);
   const dispatch = useDispatch();
   const {
@@ -41,13 +44,16 @@ function Question({ quiz, index, showResult }) {
     group,
     general_feedback,
     isFlagged,
-    isCorrect,
-    isCheckedResult,
+    question_type,
+    list_answer,
+    user_answer,
   } = quiz;
+  
   // question order
   const order = index + 1;
-
-  const isShowResult = showResult || isCheckedResult;
+  
+  const isShowResult = showResult || localCheckedResult;
+  const isCorrect = quiz.isCorrect !== undefined ? quiz.isCorrect : localIsCorrect;
 
   const flagIcon = (
     <span className="text-18">
@@ -99,6 +105,73 @@ function Question({ quiz, index, showResult }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order, quiz]);
 
+  const checkAnswer = () => {
+    let isCorrect = false;
+    
+    if (question_type === 1 || question_type === 3) {
+      // Single choice questions
+      const correctAnswerIndex = list_answer.findIndex(answer => answer.correct);
+      isCorrect = user_answer && user_answer[0] === correctAnswerIndex;
+    } 
+    else if (question_type === 2) {
+      // Multiple choice questions
+      const correctIndices = list_answer
+        .map((answer, index) => answer.correct ? index : -1)
+        .filter(index => index !== -1);
+        
+      isCorrect = 
+        Array.isArray(user_answer) && 
+        user_answer.length === correctIndices.length &&
+        user_answer.every(index => correctIndices.includes(index));
+    } 
+    else if (question_type === 4) {
+      // Matching questions
+      const matches = user_answer || {};
+      // Extract the correct matches from list_answer
+      // Note: Exact implementation depends on how matching answers are represented
+      // This is a placeholder and may need adjustment
+      const correctMatches = {};
+      list_answer.forEach((item, index) => {
+        if (item.matching_to !== undefined) {
+          correctMatches[index] = item.matching_to;
+        }
+      });
+      
+      isCorrect = 
+        Object.keys(correctMatches).length === Object.keys(matches).length && 
+        Object.entries(correctMatches).every(([key, value]) => 
+          matches[key] === value);
+    }
+    else if (question_type === 5 || question_type === 6) {
+      // Drag or Order questions
+      // Extract the correct order from list_answer
+      // This is a placeholder and may need adjustment
+      const correctOrder = list_answer
+        .map((item, index) => ({ index, position: item.position || index }))
+        .sort((a, b) => a.position - b.position)
+        .map(item => item.index);
+        
+      isCorrect = 
+        Array.isArray(user_answer) && 
+        user_answer.length === correctOrder.length &&
+        user_answer.every((index, i) => index === correctOrder[i]);
+    }
+    
+    // Update local state for the checked result
+    setLocalCheckedResult(true);
+    setLocalIsCorrect(isCorrect);
+    
+    // Optionally, update Redux store if needed
+    dispatch(
+      updateQuizAnswer({
+        index,
+        user_answer: user_answer,
+        isCheckedResult: true,
+        isCorrect: isCorrect
+      })
+    );
+  };
+
   return (
     <div className="container py-3">
       <div
@@ -133,6 +206,18 @@ function Question({ quiz, index, showResult }) {
       <RichText content={order +". " + question_text} style={{fontSize: "16px"}}/>
 
       {renderAnswerSection()}
+
+      {!isShowResult && (
+        <div className="d-flex justify-content-end mt-3">
+          <IconButton 
+            appearance="primary" 
+            icon={<MdCheck />}
+            onClick={checkAnswer}
+            disabled={!user_answer || (Array.isArray(user_answer) && user_answer.length === 0)}
+          >
+          </IconButton>
+        </div>
+      )}
 
       {isShowResult &&  general_feedback && (
         <Message
