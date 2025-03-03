@@ -40,12 +40,13 @@ import { combineListLocales, localeItems } from "@/config/localeConfig";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import useLocale from "@/hooks/useLocale";
 
+//-------------------------------
 // import useSWR from "swr";
 // import { courseService, authService } from "@/services";
 // import CourseComment from "@/components/courses/CourseComment";
 // import { FaPaperPlane } from "react-icons/fa";
 // import api from "@/services/api";
-
+//-------------------------------
 
 const breadcrumbs = [
   {
@@ -85,6 +86,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
         combineListLocales(localeItems.quizExam, localeItems.quizQuestion)
       );
 
+      //---------------------------------------------------------------
       // const commentList = await courseService.getCommentList(params.id, {
       //   headers: req.headers,
       // });
@@ -92,12 +94,15 @@ export const getServerSideProps = wrapper.getServerSideProps(
       // const user = await authService.getUserInfo({
       //   headers: req.headers,
       // });
+      //---------------------------------------------------------------
 
       return {
         props: {
           ...translation,
+          //-------------
           // commentList,
           // user
+          //-------------
         },
       };
     }
@@ -105,6 +110,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
 
 function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, commentList, user }) {
 
+  //----------------------------------------------------------------------------------------
   // const [newComment, setNewComment] = useState(""); // State để lưu nội dung comment mới
   // const [comments, setComments] = useState(commentList); // State để quản lý danh sách comment
   // const [visibleComments, setVisibleComments] = useState(10); // State to manage the number of visible comments
@@ -212,6 +218,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   //     </div>
   //   );
   // };
+  //------------------------------------------------------------------------------
 
   const [showModal, toggleShowModal] = useToggle(false);
   const [showQuizNavigation, toggleShowQuizNavigation] = useToggle(false);

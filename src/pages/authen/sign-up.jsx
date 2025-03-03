@@ -114,10 +114,10 @@ const SignUp = () => {
         register({
           name: formValue.name,
           email: formValue.email,
-          phone: formValue.phone,
-          birthday: formValue.birthday,
-          gender: formValue.gender,
-          country: formValue.country,
+          // phone: formValue.phone,
+          // birthday: formValue.birthday,
+          // gender: formValue.gender,
+          // country: formValue.country,
           level: formValue.level,
           password: formValue.password,
         })
@@ -199,7 +199,7 @@ const SignUp = () => {
                 <Form.ControlLabel>{tSignUp("email")}</Form.ControlLabel>
                 <Form.Control name="email" />
               </Form.Group>
-              <Form.Group>
+              {/* <Form.Group>
                 <Form.ControlLabel>Số điện thoại</Form.ControlLabel>
                 <Form.Control name="phone" />
               </Form.Group>
@@ -237,7 +237,7 @@ const SignUp = () => {
                     setFormValue((prev) => ({ ...prev, country: value }));
                   }}  
                 />
-              </Form.Group>
+              </Form.Group> */}
               <Form.Group>
                 <Form.ControlLabel>Cấp độ</Form.ControlLabel>
                 <SelectPicker 
