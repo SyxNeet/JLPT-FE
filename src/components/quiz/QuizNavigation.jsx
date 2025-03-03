@@ -22,6 +22,16 @@ function QuizNavigation({
   const updateActiveQuizIndex = (value) => {
     dispatch(setActiveQuizIndex(value));
     onSelect();
+    
+    // Auto-scroll to the selected question with a slight delay to ensure state updates
+    setTimeout(() => {
+      const questionElement = document.getElementById(`quiz-question-${value}`);
+      if (questionElement) {
+        questionElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        console.warn(`Element with ID quiz-question-${value} not found`);
+      }
+    }, 100); // A slightly longer delay to ensure the component has been rendered
   };
 
   const getButtonProps = (index) => {

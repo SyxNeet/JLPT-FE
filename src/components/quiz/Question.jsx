@@ -173,7 +173,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
   };
 
   return (
-    <div className="container py-3">
+    <div id={`quiz-question-${index}`} className="container py-3">
       <div
         className={clsx(
           "d-flex justify-content-between align-items-center",
