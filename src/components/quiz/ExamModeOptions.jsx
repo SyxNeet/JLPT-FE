@@ -20,7 +20,7 @@ function ExamModeOptions() {
   };
 
   return (
-    <div>
+    <div className="p-4">
       <p className="h5 my-3 text-muted">{tExam("choose_the_mode")}</p>
       <Row>
         <Col xs={24} lg={16}>

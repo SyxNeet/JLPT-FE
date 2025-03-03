@@ -480,8 +480,8 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                 )}
 
                 {/* Quiz Navigation */}
-                <div className="p-2 my-4" style={{ marginBottom: "40px" }}>
-                  <h6 className-="">Các câu hỏi đã làm</h6>
+                <div className="p-2 my-4 text-center" style={{ marginBottom: "40px" }}>
+                  <h6 className="my-4">Các câu hỏi đã làm</h6>
                   <QuizNavigation onSelect={() => toggleShowQuizNavigation(false)} />
                 </div>
 
