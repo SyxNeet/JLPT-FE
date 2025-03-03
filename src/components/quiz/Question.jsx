@@ -1,18 +1,18 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useRef } from "react";
 import RichText from "../common/RichText";
-import { IconButton, Message, Button } from "rsuite";
+import { IconButton, Message, Button, Whisper, Popover } from "rsuite";
 import {
   MdOutlinedFlag,
   MdFlag,
   MdOutlineCancel,
   MdCheckCircleOutline,
   MdCheck,
+  MdInfo,
+  MdTaskAlt,
+  MdAdd,
+  MdMoreVert,
 } from "react-icons/md";
-import {
-  selectQuizList,
-  updateQuizAnswer,
-  updateQuizFlag,
-} from "@/redux/exam/examSlice";
+import { selectQuizList, updateQuizAnswer, updateQuizFlag } from "@/redux/exam/examSlice";
 import { connect, useDispatch } from "react-redux";
 import MultipleChoice from "./MultipleChoice";
 import clsx from "clsx";
@@ -31,11 +31,39 @@ const questionMap = {
   6: OrderAnswers,
 };
 
-// TODO: implement the logic to show detail answer status (which is correct/incorrect answers)
+// Define the custom Overlay component
+const QuestionOverlay = React.forwardRef(({ style, onClose, children, ...rest }, ref) => {
+  const styles = {
+    ...style,
+    color: '#000',
+    background: '#ccefdc',
+    padding: 10,
+    borderRadius: 4,
+    position: 'absolute',
+    border: '1px solid #ddd',
+    boxShadow: '0 3px 6px -2px rgba(0, 0, 0, 0.6)',
+    zIndex: 1000,
+    display: 'flex',
+    flexDirection: 'row',
+    gap: '10px',
+    alignItems: 'center',
+    textAlign: 'center',
+  };
+
+  return (
+    <div {...rest} style={styles} ref={ref}>
+      {children}
+    </div>
+  );
+});
+
 function Question({ quiz, index, showResult, isPracticeMode }) {
   const [localCheckedResult, setLocalCheckedResult] = useState(false);
   const [localIsCorrect, setLocalIsCorrect] = useState(false);
+  const [showExplanation, setShowExplanation] = useState(false);
   
+  const whisperRef = useRef();
+
   const { t: tQuestion } = useLocale(localeItems.quizQuestion);
   const dispatch = useDispatch();
   const {
@@ -49,9 +77,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
     user_answer,
   } = quiz;
   
-  // question order
   const order = index + 1;
-  
   const isShowResult = showResult || localCheckedResult;
   const isCorrect = quiz.isCorrect !== undefined ? quiz.isCorrect : localIsCorrect;
 
@@ -102,75 +128,69 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
         {tQuestion("unknown_format")}
       </Message>
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order, quiz]);
 
   const checkAnswer = () => {
     let isCorrect = false;
-    
+
     if (question_type === 1 || question_type === 3) {
-      // Single choice questions
       const correctAnswerIndex = list_answer.findIndex(answer => answer.correct);
       isCorrect = user_answer && user_answer[0] === correctAnswerIndex;
-    } 
-    else if (question_type === 2) {
-      // Multiple choice questions
+    } else if (question_type === 2) {
       const correctIndices = list_answer
         .map((answer, index) => answer.correct ? index : -1)
         .filter(index => index !== -1);
-        
-      isCorrect = 
-        Array.isArray(user_answer) && 
+      isCorrect =
+        Array.isArray(user_answer) &&
         user_answer.length === correctIndices.length &&
         user_answer.every(index => correctIndices.includes(index));
-    } 
-    else if (question_type === 4) {
-      // Matching questions
+    } else if (question_type === 4) {
       const matches = user_answer || {};
-      // Extract the correct matches from list_answer
-      // Note: Exact implementation depends on how matching answers are represented
-      // This is a placeholder and may need adjustment
       const correctMatches = {};
       list_answer.forEach((item, index) => {
         if (item.matching_to !== undefined) {
           correctMatches[index] = item.matching_to;
         }
       });
-      
-      isCorrect = 
-        Object.keys(correctMatches).length === Object.keys(matches).length && 
-        Object.entries(correctMatches).every(([key, value]) => 
-          matches[key] === value);
-    }
-    else if (question_type === 5 || question_type === 6) {
-      // Drag or Order questions
-      // Extract the correct order from list_answer
-      // This is a placeholder and may need adjustment
+      isCorrect =
+        Object.keys(correctMatches).length === Object.keys(matches).length &&
+        Object.entries(correctMatches).every(([key, value]) => matches[key] === value);
+    } else if (question_type === 5 || question_type === 6) {
       const correctOrder = list_answer
         .map((item, index) => ({ index, position: item.position || index }))
         .sort((a, b) => a.position - b.position)
         .map(item => item.index);
-        
-      isCorrect = 
-        Array.isArray(user_answer) && 
+
+      isCorrect =
+        Array.isArray(user_answer) &&
         user_answer.length === correctOrder.length &&
         user_answer.every((index, i) => index === correctOrder[i]);
     }
-    
-    // Update local state for the checked result
+
     setLocalCheckedResult(true);
     setLocalIsCorrect(isCorrect);
-    
-    // Optionally, update Redux store if needed
+    setShowExplanation(false);
+
     dispatch(
       updateQuizAnswer({
         index,
         user_answer: user_answer,
         isCheckedResult: true,
-        isCorrect: isCorrect
+        isCorrect: isCorrect,
       })
     );
   };
+
+  const toggleExplanation = () => {
+    setShowExplanation(!showExplanation);
+  };
+
+  const renderPopover = ({ onClose, ...rest }) => (
+    <Popover title="Title" visible>
+      <p>This is a default Popover </p>
+      <p>Content</p>
+    </Popover>
+  );
 
   return (
     <div id={`quiz-question-${index}`} className="container py-3">
@@ -191,7 +211,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
               <MdOutlineCancel />
             )
           ) : null}
-          <span className={clsx("fw-bold mb-0", { "ms-2": isShowResult })} style={{fontSize: "18px"}}>
+          <span className={clsx("fw-bold mb-0", { "ms-2": isShowResult })} style={{ fontSize: "18px" }}>
             {group}
           </span>
         </div>
@@ -203,29 +223,76 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
           )}
         </div>
       </div>
-      <RichText content={order +". " + question_text} style={{fontSize: "16px"}}/>
+      <RichText content={order + ". " + question_text} style={{ fontSize: "16px" }} />
 
       {renderAnswerSection()}
 
-      {!isShowResult && (
-        <div className="d-flex justify-content-end mt-3">
-          <IconButton 
-            appearance="primary" 
-            icon={<MdCheck />}
-            onClick={checkAnswer}
-            disabled={!user_answer || (Array.isArray(user_answer) && user_answer.length === 0)}
-          >
-          </IconButton>
-        </div>
-      )}
-
-      {isShowResult &&  general_feedback && (
-        <Message
-          className="my-2"
-          type="info"
-          showIcon
-          header={<span className="h6">{tQuestion("explaination")}:</span>}
+          {/* button check answer and show explanation */}
+      <div className="d-flex justify-content-start mt-3">
+        {/* Action button with custom Overlay */}
+        <Whisper
+          trigger="click"
+          speaker={(props, ref) => {
+            const { className, left, top, onClose } = props;
+            return (
+              <QuestionOverlay style={{ left, top }} onClose={onClose} className={className} ref={ref}>
+                
+                {!isShowResult && (
+                  <span>
+                  <IconButton 
+                    appearance="primary"
+                    color="green"
+                    circle
+                    icon={<MdTaskAlt />}
+                    size="xs"
+                    onClick={() => {
+                      checkAnswer();
+                      onClose();
+                    }}
+                    disabled={!user_answer || (Array.isArray(user_answer) && user_answer.length === 0)} 
+                  >
+                    </IconButton>
+                    <span  style={{fontSize: "10px"}}><br/>Check</span>
+                    </span>
+        
+                )}
+                
+                { general_feedback && (
+                  <span>
+                  <IconButton 
+                    appearance="primary"
+                    color="green"
+                    circle
+                    icon={<MdInfo />}
+                    size="sm"
+                    onClick={() => {
+                      toggleExplanation();
+                      onClose();
+                    }}
+                  >
+                   
+    
+                  </IconButton>
+                  <span style={{fontSize: "10px"}}><br/>Giải thích</span>
+                  </span>
+                )}
+                
+              </QuestionOverlay>
+            );
+          }}
         >
+          <IconButton 
+            appearance="primary"
+            color="green"
+            circle
+            icon={<MdAdd  />}
+            size="sm"
+          />
+        </Whisper>
+      </div>
+
+      { showExplanation && general_feedback && (
+        <Message className="my-2" type="info" showIcon header={<span className="h6">{tQuestion("explaination")}:</span>}>
           <RichText content={general_feedback} />
         </Message>
       )}
