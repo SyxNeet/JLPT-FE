@@ -118,7 +118,7 @@ function Question({ quiz, index, showResult }) {
               <MdOutlineCancel />
             )
           ) : null}
-          <span className={clsx("fw-bold h6 mb-0", { "ms-2": isShowResult })}>
+          <span className={clsx("fw-bold mb-0", { "ms-2": isShowResult })} style={{fontSize: "18px"}}>
             {group}
           </span>
         </div>
@@ -130,7 +130,7 @@ function Question({ quiz, index, showResult }) {
           )}
         </div>
       </div>
-      <RichText content={order +". " + question_text} />
+      <RichText content={order +". " + question_text} style={{fontSize: "16px"}}/>
 
       {renderAnswerSection()}
 

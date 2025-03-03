@@ -1,5 +1,5 @@
 import React from "react";
-import { Checkbox, CheckboxGroup, Form, Radio, RadioGroup } from "rsuite";
+import { Checkbox, CheckboxGroup, Form, Radio, RadioGroup, Row, Col } from "rsuite";
 import RichText from "../common/RichText";
 import { getAnswerLetter } from "@/utils/stringUtils";
 
@@ -39,6 +39,18 @@ function MultipleChoice({
   }
   console.log("order",order)
   console.log("value", value)
+
+  // Create chunks of answer options for 2x2 grid
+  const createRows = (items) => {
+    const rows = [];
+    for (let i = 0; i < items.length; i += 2) {
+      rows.push(items.slice(i, i + 2));
+    }
+    return rows;
+  };
+
+  const answerRows = createRows(list_answer);
+
   return (
     <Form.Group controlId={`question-${order}`}>
       <GroupElement
@@ -47,11 +59,20 @@ function MultipleChoice({
         onChange={handleOnChange}
         value={value}
       >
-        {list_answer.map((item, index) => (
-          <OptionElement key={index} value={index}>
-            <span className="fw-500 pe-1">{getAnswerLetter(index)}.</span>
-            <RichText as="span" content={item.choice} textOnly />
-          </OptionElement>
+        {answerRows.map((row, rowIndex) => (
+          <Row key={`row-${rowIndex}`}>
+            {row.map((item, colIndex) => {
+              const index = rowIndex * 2 + colIndex;
+              return (
+                <Col xs={12} key={`col-${index}`}>
+                  <OptionElement value={index}>
+                    <span className="fw-500 pe-1">{getAnswerLetter(index)}.</span>
+                    <RichText as="span" content={item.choice} style={{fontSize: "14px"}}/>
+                  </OptionElement>
+                </Col>
+              );
+            })}
+          </Row>
         ))}
       </GroupElement>
     </Form.Group>

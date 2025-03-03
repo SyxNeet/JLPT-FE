@@ -2,7 +2,7 @@ import { getRawText } from "@/utils/stringUtils";
 import clsx from "clsx";
 import React from "react";
 
-function RichText({ className, content, textOnly, as }) {
+function RichText({ className, content, textOnly, as, style }) {
   const Element = as || "div";
 
   const classNames = clsx("richtext-container", className);
@@ -18,6 +18,7 @@ function RichText({ className, content, textOnly, as }) {
   return (
     <Element
       className={classNames}
+      style={style}
       dangerouslySetInnerHTML={innerHtml}
     ></Element>
   );
