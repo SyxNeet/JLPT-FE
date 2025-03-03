@@ -11,9 +11,10 @@ import {
   Loader,
   Whisper,
   Tooltip,
-  Divider
+  Divider,
+  InputGroup
 } from 'rsuite';
-import { MdAdd, MdNotes, MdEdit, MdDelete, MdClose, MdVisibility, MdArrowBack } from 'react-icons/md';
+import { MdAdd, MdNotes, MdEdit, MdDelete, MdClose, MdVisibility, MdArrowBack, MdSearch } from 'react-icons/md';
 import noteService from '@/services/noteService';
 import ClientOnly from '@/components/ClientOnly';
 const { StringType } = Schema.Types;
@@ -38,6 +39,7 @@ const FloatingNoteWidget = () => {
   const [position, setPosition] = useState({ x: 20, y: window.innerHeight - 100 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [searchTerm, setSearchTerm] = useState('');
 
   const widgetRef = useRef(null);
 
@@ -249,6 +251,21 @@ const FloatingNoteWidget = () => {
     };
   }, [isDragging]);
 
+  const handleSearchChange = (value) => {
+    setSearchTerm(value);
+  };
+
+  const handleClearSearch = () => {
+    setSearchTerm('');
+  };
+
+  // Filter notes based on search term
+  const filteredNotes = searchTerm.trim() === '' 
+    ? notes 
+    : notes.filter(note => 
+        note.title.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+
   const renderNoteList = () => (
     <Panel
       bordered
@@ -268,10 +285,26 @@ const FloatingNoteWidget = () => {
       header={
         <FlexboxGrid justify="space-between" align="middle" className="drag-handle">
           
-          <FlexboxGrid.Item>
-            {/* component search note */}
+          <FlexboxGrid.Item colspan={16}>
+            {/* search note here*/}
+            <InputGroup inside style={{ width: '100%' }}>
+              <InputGroup.Addon>
+                <MdSearch />
+              </InputGroup.Addon>
+              <Input 
+                placeholder="Tìm kiếm ghi chú"
+                value={searchTerm}
+                onChange={handleSearchChange}
+                size="sm"
+              />
+              {searchTerm && (
+                <InputGroup.Button onClick={handleClearSearch}>
+                  <MdClose />
+                </InputGroup.Button>
+              )}
+            </InputGroup>
           </FlexboxGrid.Item>
-          <FlexboxGrid.Item>
+          <FlexboxGrid.Item colspan={8} style={{ textAlign: 'right' }}>
             <IconButton
               appearance="primary"
               color="green"
@@ -297,9 +330,9 @@ const FloatingNoteWidget = () => {
           <div style={{ textAlign: 'center', padding: '20px', color: 'red' }}>
             {error}
           </div>
-        ) : notes.length > 0 ? (
+        ) : filteredNotes.length > 0 ? (
           <List hover>
-            {notes.map((note) => (
+            {filteredNotes.map((note) => (
               <List.Item
                 key={note.id}
                 style={{ padding: '10px', cursor: 'pointer' }}
@@ -336,6 +369,10 @@ const FloatingNoteWidget = () => {
               </List.Item>
             ))}
           </List>
+        ) : notes.length > 0 ? (
+          <div style={{ textAlign: 'center', padding: '20px' }}>
+            No matching notes found.
+          </div>
         ) : (
           <div style={{ textAlign: 'center', padding: '20px' }}>
             No notes yet. Click the + button to add your first note!
@@ -373,14 +410,15 @@ const FloatingNoteWidget = () => {
           </FlexboxGrid.Item>
           <FlexboxGrid.Item>
             {!isEditing && currentNote && (
-              <Button
-                appearance="primary"
-                size="xs"
-                onClick={handleEditNote}
-                style={{ marginRight: '8px' }}
-              >
-                Edit
-              </Button>
+
+              <IconButton
+              appearance="primary"
+              color="green"
+              circle
+              icon={<MdEdit />}
+              size="xs"
+              onClick={handleEditNote}
+              />
             )}
             {isEditing && (
               <Button
@@ -420,7 +458,7 @@ const FloatingNoteWidget = () => {
             </Form.Group>
             <Form.Group>
               <Form.ControlLabel>Content</Form.ControlLabel>
-              <Form.Control rows={10} name="content" accepter={Textarea} value={formValue.content} />
+              <Form.Control rows={8} name="content" accepter={Textarea} value={formValue.content} />
             </Form.Group>
           </Form>
         )}
