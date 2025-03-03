@@ -115,16 +115,16 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   //     alert("Vui lòng nhập nội dung comment!");
   //     return;
   //   }
-  
+
   //   try {
   //     // Call the API to add the comment
   //     const response = await api.post(`/api/course/${quizInfo.course_id}/comments`, {
   //       content: newComment,
   //       user_id: user._id, // Replace with actual user ID
   //     });
-  
+
   //     console.log("API response:", response.data);
-  
+
   //     if (response.success) {
   //       // Add the new comment to the list
   //       const newCommentData = {
@@ -137,7 +137,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   //         },
   //         createdAt: response.data.createdAt,
   //       };
-  
+
   //       // Prepend the new comment to the list
   //       setComments([newCommentData, ...comments]);
   //       // Clear the input field
@@ -288,15 +288,15 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   const handlePreSubmit = () => {
     setIsSubmittingAll(false);
     const isLastSection = activeSection === quizSection.length - 1;
-    
+
     // Create appropriate message based on whether it's the last section
     let title = isLastSection ? "Xác nhận nộp bài" : "Xác nhận chuyển phần";
-    
+
     let currentSectionTitle = quizSection[activeSection]?.title || `Phần ${activeSection + 1}`;
     let nextSectionTitle = !isLastSection ? quizSection[activeSection + 1]?.title || `Phần ${activeSection + 2}` : '';
-    
-    let content = isLastSection 
-      ? "Bạn có chắc chắn muốn nộp bài thi không?" 
+
+    let content = isLastSection
+      ? "Bạn có chắc chắn muốn nộp bài thi không?"
       : `Bạn có chắc chắn muốn chuyển sang phần tiếp theo: ${nextSectionTitle} không?`;
     console.log("content", content)
     setModalData({
@@ -366,7 +366,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
         console.warn('Timer resetTimer method is not available');
       }
     }, 100);
-    
+
     toggleShowModal();
   };
 
@@ -391,7 +391,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
         </div>
         <Row>
           <Col xs={24} xl={18}>
-            <div className="shadow-sm rounded-4">
+            <div className="shadow-sm rounded-4 p-4">
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
                   <Question index={index} key={quiz.id} quiz={quiz} />
@@ -413,96 +413,117 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
           </Col>
           <NoSSR>
             {isDesktop ? (
-              <Col xl={6}>
-                <div className="shadow-sm rounded-4 p-3" style={{ position: "sticky", top: "20px", zIndex: 1000 }}>
-                  {/* Tiêu đề */}
-                  <h5 className="text-center mb-3">Danh sách phần thi</h5>
-
-                  {/* Danh sách quiz */}
-                  <div className="d-flex flex-column my-4">
+              <Col
+                xl={6}
+                style={{
+                  position: "fixed", // This makes it fixed at the right
+                  top: "60px", // Start from top with some spacing
+                  right: 0, // Align to the right edge of the screen
+                  bottom: 0, // Ensure space for submit button at the bottom
+                  zIndex: 1000, // Ensure it's above other content
+                  backgroundColor: "#ccefdc",
+                  borderRadius: "10px", // Optional, for rounded corners
+                }}
+              >
+                {/* Danh sách quiz */}
+                <div className="d-flex flex-column">
                   <div className="d-flex justify-content-between">
                     {quizSection.map((section, idx) => (
                       <div
                         key={section.id}
-                        className={`shadow-sm pt-3 text-center ${
-                          activeSection === section.id ? "active-section" : ""
-                        }`}
-                        style={{ width: "100%", cursor: "pointer" }}
-                        // onClick={() => setActiveSection(section.id)} // Kích hoạt sự kiện onClick
+                        className={`shadow-sm pt-3 text-center ${activeSection === section.id ? "active-section" : ""
+                          }`}
+                        style={{
+                          width: "100%",
+                          cursor: "pointer",
+                          backgroundColor: activeSection === idx ? "#ccefdc" : "#FFF",
+                          borderBottom: activeSection === idx ? "5px solid #00B14F" : "",
+                        }}
+                      // onClick={() => setActiveSection(section.id)} // Kích hoạt sự kiện onClick
                       >
                         <h5>{section.title}</h5>
                         <p
-                          className="mb-0"
-                          style={{ color: activeSection === idx ? "#00B14F" : "#FF0000" }}
+                          className="my-2"
+                          style={{
+                            color: activeSection === idx ? "#00B14F" : "#FF0000",
+                          }}
                         >
-                          {activeSection === idx ? "Đang làm" : "Chưa làm"}
+                          <b>{activeSection === idx ? "Đang làm" : "Chưa làm"}</b>
                         </p>
                       </div>
                     ))}
                   </div>
+                </div>
+
+                {/* Audio player if quizInfo has audio field */}
+                {quizInfo?.audio && (
+                  <div className="my-2">
+                    <audio controls className="w-100" key={`audio-${activeSection}-${quizInfo.id}`}>
+                      <source src={quizInfo.audio} type="audio/mpeg" />
+                      Your browser does not support the audio element.
+                    </audio>
                   </div>
+                )}
 
-                    {/* Audio player if quizInfo has audio field */}
-                    {quizInfo?.audio && (
-                      <div className="my-2">
-                        <audio 
-                          controls 
-                          className="w-100" 
-                          key={`audio-${activeSection}-${quizInfo.id}`}
-                        >
-                          <source src={quizInfo.audio} type="audio/mpeg" />
-                          Your browser does not support the audio element.
-                        </audio>
-                      </div>
-                    )}
-
-                  {/* Timer and Audio */}
-                  {!isPracticeMode && (
-                    <div className="my-4 text-center">
-                      <Tag>
-                        <Timer 
-                          ref={timerRef} 
-                          key={`timer-section-${activeSection}`} 
-                          duration={quizInfo.time_minute * 60} 
-                          onFinish={handleTimeUp} 
-                        />
-                      </Tag>
-                      
-                  
-                    </div>
-                  )}
-
-                  {/* Quiz Navigation */}
-                  <div className="mb-3">
-                    <QuizNavigation onSelect={() => toggleShowQuizNavigation(false)} />
+                {/* Timer and Audio */}
+                {!isPracticeMode && (
+                  <div className="my-4 text-center">
+                    <Tag>
+                      <Timer
+                        ref={timerRef}
+                        key={`timer-section-${activeSection}`}
+                        duration={quizInfo.time_minute * 60}
+                        onFinish={handleTimeUp}
+                      />
+                    </Tag>
                   </div>
+                )}
 
-                  {/* Submit Buttons */}
-                  <div className="text-center">
-                    <div className="d-flex justify-content-between">
-                      <Button
-                        appearance="primary"
-                        color="yellow"
-                        onClick={handlePreSubmit}
-                        endIcon={<MdFileUpload />}
-                        className="me-2"
-                      >
-                        Phần tiếp theo
-                      </Button>
-                      <Button
-                        appearance="primary"
-                        color="red"
-                        onClick={handlePreSubmitAll}
-                        endIcon={<MdFileUpload />}
-                      >
-                        Nộp bài
-                      </Button>
-                    </div>
+                {/* Quiz Navigation */}
+                <div className="p-2 my-4" style={{ marginBottom: "40px" }}>
+                  <h6 className-="">Các câu hỏi đã làm</h6>
+                  <QuizNavigation onSelect={() => toggleShowQuizNavigation(false)} />
+                </div>
+
+                {/* Submit Buttons */}
+                <div
+                  className="text-center p-4"
+                  style={{
+                    position: "absolute",
+                    bottom: "20px", // Space from the bottom of the screen
+                    left: 0,
+                    right: 0,
+                    zIndex: 999,
+                  }}
+                >
+                  <div className="d-flex justify-content-between">
+                    <Button
+                      onClick={handlePreSubmit}
+                    
+                      className="me-2"
+                      style={{
+                        backgroundColor: '#ccefdc',
+                        color: 'green',
+                        border: '1px solid green',
+                        borderRadius: '20px'
+                      }}
+                    >
+                      Phần tiếp theo
+                    </Button>
+                    <Button
+                      appearance="primary"
+                      color="red"
+                      onClick={handlePreSubmitAll}
+                       className="me-2"
+                      style={{
+                        borderRadius: '20px'
+                      }}
+                    >
+                      NỘP BÀI
+                    </Button>
                   </div>
                 </div>
               </Col>
-
-
             ) : (
               <Drawer
                 open={showQuizNavigation}
@@ -520,10 +541,11 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
               </Drawer>
             )}
           </NoSSR>
+
         </Row>
 
         {/* Add the CustomModal component for confirmation */}
-        <CustomModal 
+        <CustomModal
           isShow={showModal}
           {...modalData}
           backdrop="static"
@@ -536,10 +558,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   };
 
   return (
-    <PageContainer
-      className="full-height container py-3"
-      metaData={{ title: quizInfo.name }}
-    >
+    <div>
       {examMode ? renderExamContent() : <ExamModeOptions />}
 
       {/* <Content className="container mt-3 mb-5">
@@ -549,7 +568,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
           </Col>
         </Row>
       </Content> */}
-    </PageContainer>
+    </div>
   );
 }
 

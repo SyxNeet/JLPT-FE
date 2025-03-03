@@ -42,7 +42,7 @@ function QuizNavigation({
     }
 
     return {
-      appearance: isActive || isAnswered ? "primary" : "default",
+      appearance: isAnswered ? "primary" : "default",
       color,
       disabled: false,
     };
