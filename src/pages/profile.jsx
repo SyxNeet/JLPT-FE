@@ -18,6 +18,7 @@ import useLocale from "@/hooks/useLocale";
 import { useRouter } from 'next/router';
 import useSelectData from "@/hooks/useSelectData";
 import StudentProgressReport from "@/components/profile/StudentProgressReport";
+import { event } from "react-ga";
 
 const { StringType } = Schema.Types;
 
@@ -134,10 +135,36 @@ function ProfilePage({ user, order_user}) {
     gender: user.gender,
     country: user.country,
     level: user.level,
+    profilePic: user.profilePic,
+    coverPhoto: user.coverPhoto
   });
+
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [avatarUrl, setAvatarUrl] = useState(user.profilePic || "");
+  const [photoUrl, setPhotoUrl] = useState(user.coverPhoto || "");
 
   const { showToast } = useMessage();
   const screenSize = useScreenSize();
+
+  const handleFileChangeAvatar = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setSelectedFile(file);
+      const tempUrl = URL.createObjectURL(file);
+      setAvatarUrl(tempUrl);
+      setUserInfoFormValue((prev) => ({ ...prev, profilePic: file }));
+    }
+  };
+  
+  const handleFileChangePhoto = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setSelectedFile(file);
+      const tempUrl = URL.createObjectURL(file);
+      setPhotoUrl(tempUrl);
+      setUserInfoFormValue((prev) => ({ ...prev, coverPhoto: file }));
+    }
+  };
 
   const handleUpdateProfile = async () => {
     if (!formRef.current.check()) {
@@ -145,7 +172,26 @@ function ProfilePage({ user, order_user}) {
     }
 
     setIsLoading(true);
-    const response = await authService.updateUserInfo(userInfoFormValue);
+    const formData = new FormData();
+    formData.append("name", userInfoFormValue.name);
+    formData.append("phone", userInfoFormValue.phone);
+    formData.append("birthday", userInfoFormValue.birthday);
+    formData.append("gender", userInfoFormValue.gender);
+    formData.append("country", userInfoFormValue.country);
+    formData.append("level", userInfoFormValue.level);
+
+    if (userInfoFormValue.profilePic instanceof File) {
+      formData.append("profilePic", userInfoFormValue.profilePic);
+    }
+    if (userInfoFormValue.coverPhoto instanceof File) {
+      formData.append("coverPhoto", userInfoFormValue.coverPhoto);
+    }
+
+    for (let [key, value] of formData.entries()) {
+      console.log(`${key}: ${value}`);
+    }
+
+    const response = await authService.updateUserInfo(formData);
     setIsLoading(false);
 
     console.log("API Response:", response);
@@ -246,62 +292,90 @@ function ProfilePage({ user, order_user}) {
     className="bg-white" 
     style={{boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', borderRadius: 10, padding: 30}}
     >
+      {/* Hình ảnh */}
       <div style={{ position: "relative" }}>
-        {/* Hình ảnh */}
-        <img
-          src="https://graphicsfamily.com/wp-content/uploads/edd/2021/01/Web-banner-template-with-sports-concept-scaled.jpg"
-          alt="profile"
-          style={{ width: "100%", height: "200px", borderRadius: "50px", objectFit: "cover" }}
-        />
-
-        {/* Avatar */}
+        {photoUrl ? (
+          <img
+            src={photoUrl}
+            alt="coverPhoto"
+            style={{ width: "100%", height: "200px", borderRadius: "50px", objectFit: "cover" }}
+          />
+        ):(null)}      
         <div
           style={{
             position: "absolute",
-            left: "20px", // Điều chỉnh khoảng cách từ lề trái
-            bottom: "-40px", // Điều chỉnh khoảng cách từ lề dưới
+            right: "-10px",
+            bottom: "5px",
+            backgroundColor: "rgba(0, 0, 0, 0.6)",
+            borderRadius: "10px",
+            padding: "4px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "24px",
+            height: "24px",
+            cursor: "pointer",
+          }}
+          onClick={() => document.getElementById("coverPhotoInput").click()}
+        >
+          <ImageIcon style={{ color: "#fff" }} />
+        </div>
+        <input
+          type="file"
+          id="coverPhotoInput"
+          style={{ display: "none" }}
+          accept="image/*"
+          onChange={handleFileChangePhoto}
+        />
+        <div
+          style={{
+            position: "absolute",
+            left: "20px",
+            bottom: "-40px",
           }}
         >
           <Avatar
             circle
-            style={{ background: "#111", width: "8em", height: "8em" , border: "7px solid #fff", borderRadius: "50%"}}
+            style={{ background: "#111", width: "8em", height: "8em", border: "7px solid #fff", borderRadius: "50%" }}
           >
-            {user.profilePic ? (
+            {avatarUrl ? (
               <img
-                src={user.profilePic}
+                src={avatarUrl}
                 alt="avatar"
-                style={{ width: "100%", height: "100%", borderRadius: "50%" }}
+                style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
               />
             ) : (
               getAvatarCharacter(user.profilePic)
             )}
           </Avatar>
-
-          {/* Icon camera */}
           <div
             style={{
               position: "absolute",
-              right: "0", // Đặt icon ở góc phải
-              bottom: "0", // Đặt icon ở góc dưới
-              backgroundColor: "rgba(0, 0, 0, 0.6)", // Màu nền cho icon
-              borderRadius: "10px", // Bo tròn icon
-              padding: "4px", // Khoảng cách giữa icon và viền
+              right: "0",
+              bottom: "0",
+              backgroundColor: "rgba(0, 0, 0, 0.6)",
+              borderRadius: "10px",
+              padding: "4px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              width: "24px", // Kích thước icon
-              height: "24px", // Kích thước icon
+              width: "24px",
+              height: "24px",
+              cursor: "pointer",
             }}
+            onClick={() => document.getElementById("avatarInput").click()}
           >
             <ImageIcon style={{ color: "#fff" }} />
           </div>
+          <input
+            type="file"
+            id="avatarInput"
+            style={{ display: "none" }}
+            accept="image/*"
+            onChange={handleFileChangeAvatar}
+          />
         </div>
-
       </div>
-
-      
-      {/* <h4 className="pt-5">{tProfile("my_information")}</h4>
-      <p style={{paddingBottom: 10}}>{tProfile("update_information.")}</p> */}
 
       <Form
         className="mt-2 pt-5"
@@ -359,6 +433,7 @@ function ProfilePage({ user, order_user}) {
                 placeholder="Chọn ngày sinh"
                 style={{ width: "100%" }}
                 value={new Date(userInfoFormValue.birthday)}
+                shouldDisableDate={(date) => date > new Date()} // Chặn ngày trong tương lai
                 onChange={(value) =>
                   setUserInfoFormValue((prev) => ({ ...prev, birthday: value }))
                 }

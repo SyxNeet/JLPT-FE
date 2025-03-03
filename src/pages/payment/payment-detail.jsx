@@ -56,9 +56,9 @@ export async function getServerSideProps({ req, locale, query }) {
 
 function PaymentPage({user}) {
   const router = useRouter();
-  const { package: selectedPackage, price } = router.query;
+  const { package: selectedPackage, paymentMethod } = router.query;
 
-  const [paymentMethod, setPaymentMethod] = useState("Chuyển khoản NH Việt Nam");
+  // const [paymentMethod, setPaymentMethod] = useState("Chuyển khoản NH Việt Nam");
   const exchangeRate = 170;
   const packagePrices = {
     "Gói T7": 835,
@@ -66,7 +66,16 @@ function PaymentPage({user}) {
     "Gói Trọn Đời": 1835,
   };
 
-  const finalPrice = packagePrices[selectedPackage] * exchangeRate * 0.95;
+  const calculateFinalPrice = () => {
+    const basePrice = packagePrices[selectedPackage];
+    if (paymentMethod === "Chuyển khoản NH Việt Nam" || paymentMethod === "Thanh toán qua Momo") {
+      return Math.round(basePrice * exchangeRate * 0.95);
+    }
+    return basePrice;
+  };
+
+  const finalPrice = calculateFinalPrice();
+  const currencyUnit = paymentMethod === "Chuyển khoản Yucho" ? "¥" : "VNĐ";
 
   const { t: tContact } = useLocale(localeItems.contact);
 
@@ -121,7 +130,7 @@ function PaymentPage({user}) {
               <div className="container-payment p-4">
                 <div className="order-details">
                   <p className="d-flex justify-content-between"><strong>Gói đăng ký</strong> {selectedPackage}</p>
-                  <p className="d-flex justify-content-between"><strong>Thành tiền</strong> <b>{finalPrice.toLocaleString("vi-VN")} VNĐ</b> </p>
+                  <p className="d-flex justify-content-between"><strong>Thành tiền</strong> <b>{finalPrice.toLocaleString("vi-VN")} {currencyUnit}</b> </p>
                   <p className="d-flex justify-content-between"><strong>Nội dung chuyển khoản</strong> {user.name}</p>
                 </div>
 
@@ -135,21 +144,18 @@ function PaymentPage({user}) {
 
             <div className="d-flex justify-content-center align-items-center gap-4">
               <img
-                className="banner-image"
                 style={{ width: "70px" }}
                 loading="lazy"
                 src="/images/messenger.png"
                 alt="Payment"
               />
               <img
-                className="banner-image"
                 style={{ width: "50px", height: "50px" }}
                 loading="lazy"
                 src="/images/zalo.png"
                 alt="Payment"
               />
               <img
-                className="banner-image"
                 style={{ width: "70px" }}
                 loading="lazy"
                 src="/images/mail.png"
@@ -159,11 +165,30 @@ function PaymentPage({user}) {
 
 
             <div className="d-flex justify-content-center gap-4">
-              <Button appearance="primary" style={{ marginTop: "20px" }} onClick={() => router.back()}>
-                Quay lại
+              <Button appearance="primary" style={{ background: "rgba(255, 255, 255, 1)", marginTop: "20px", width: "180px", height: "50px", borderRadius: "15px", border: "2px solid rgba(0, 177, 79, 1)" }} onClick={() => router.back()}>
+              <span style={{
+                    fontWeight: "500",
+                    fontSize: "24px",
+                    lineHeight: "29.05px",
+                    letterSpacing: "0%",
+                    textAlign: "center",
+                    color: "rgba(0, 177, 79, 1)"
+                    }}>
+                Qua lại
+
+                </span>
               </Button>
-              <Button appearance="primary" style={{ marginTop: "20px" }} onClick={() => router.push("/")}>
-                Hoàn tất
+              <Button appearance="primary" style={{ background: "rgba(0, 177, 79, 1)", marginTop: "20px", width: "180px", height: "50px", borderRadius: "15px" }} onClick={() => router.push("/")}>
+                <span style={{
+                    fontWeight: "500",
+                    fontSize: "24px",
+                    lineHeight: "29.05px",
+                    letterSpacing: "0%",
+                    textAlign: "center"
+                    }}>
+                    Hoàn thành
+
+                </span>
               </Button>
             </div>
 

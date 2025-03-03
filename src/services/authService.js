@@ -16,15 +16,11 @@ const authService = {
     }
   },
 
-  register: async ({name, email, phone, birthday, gender, country, level, password }) => {
+  register: async ({name, email, level, password }) => {
     try {
       return await api.post("/api/user/register", {
         name,
         email,
-        phone,
-        birthday,
-        gender,
-        country,
         level,
         password,
       });
@@ -67,11 +63,9 @@ const authService = {
     }
   },
 
-  updateUserInfo: async ({ name, phone, birthday, gender, country, level }) => {
-    const payload = cleanObject({ name, phone, birthday, gender, country, level });
-
+  updateUserInfo: async (formData) => {
     try {
-        const response = await api.patch("/api/user/updateme", payload);
+      const response = await api.patch("/api/user/updateme", formData);
 
         if (response.success) {
             return response;

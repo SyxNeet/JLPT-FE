@@ -1,6 +1,6 @@
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import PageContainer from "@/components/common/PageContainer";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import useLocale from "@/hooks/useLocale";
 import { Button } from "rsuite";
 import { localeItems, combineListLocales } from "@/config/localeConfig"; 
@@ -42,7 +42,7 @@ function PaymentPage() {
       pathname: "/payment/payment-detail",
       query: {
         package: selectedPackage,
-        price: finalPrice.toLocaleString("vi-VN"),
+        paymentMethod: paymentMethod,
       },
     });
   };
@@ -55,14 +55,38 @@ function PaymentPage() {
     "Gói Trọn Đời": 1835,
   };
 
-  const finalPrice = packagePrices[selectedPackage] * exchangeRate * 0.95;
+  const calculateFinalPrice = () => {
+    const basePrice = packagePrices[selectedPackage];
+    if (paymentMethod === "Chuyển khoản NH Việt Nam" || paymentMethod === "Thanh toán qua Momo") {
+      return Math.round(basePrice * exchangeRate * 0.95);
+    }
+    return basePrice;
+  };
+
+  const finalPrice = calculateFinalPrice();
+  const currencyUnit = paymentMethod === "Chuyển khoản Yucho" ? "¥" : "VNĐ";
 
   const { t: tContact } = useLocale(localeItems.contact);
+  const [bgImage, setBgImage] = useState("/images/banner-payment.png");
+
+  useEffect(() => {
+    const updateImage = () => {
+      const newImage = window.innerWidth <= 768 
+        ? "/images/banner-payment-2.png" 
+        : "/images/banner-payment.png";
+      setBgImage(newImage);
+    };
+
+    updateImage(); // Chạy ngay khi load trang
+    window.addEventListener("resize", updateImage);
+
+    return () => window.removeEventListener("resize", updateImage);
+  }, []);
 
   return (
     <PageContainer
       metaData={{
-        title: "Contact us",
+        title: "Payment",
         isFollow: true,
       }}
     >
@@ -73,59 +97,78 @@ function PaymentPage() {
             <div className="container-banner">
               <div className="d-flex flex-column">
                 {/* Image Section */}
-                <img
-                  className="banner-image"
-                  style={{ borderRadius: "20px 20px 0 0" }}
+                <img 
+                  className="banner-image" 
+                  src={bgImage} 
+                  alt="Payment" 
                   loading="lazy"
-                  src="./images/banner-payment.png"
-                  alt="Payment"
-                />
+                  
+                  />
+
 
                 {/* Content Section */}
-                <div className="source-list-grid gap-5 p-5 px-9">
+                <div className="payment-list-grid p-4 ">
                   {/* Gói T7 */}
                   <div
-                    className={`d-flex flex-column card-payment-1 p-4 ${selectedPackage === "Gói T7" ? "selected" : ""}`}
+                    className={` card-payment-1 p-2 ${selectedPackage === "Gói T7" ? "selected" : ""}`}
                     onClick={() => setSelectedPackage("Gói T7")}
                     style={{ cursor: "pointer" }}
                   >
-                    <div className="order-details">
-                      <p><strong>Gói T7</strong></p>
-                      <h3 style={{ color: "rgba(62, 103, 214, 1)"}}><strong>JP¥835</strong></h3>
-                      <p>Sử dụng đến 15/07</p>
+                    <div className="order-details-card">
+                      <p className="text-name">Gói T7</p>
+                      <div>
+                        <spam className="text-price-1">JP¥835</spam>
+                        <p className="text-date">Sử dụng đến 15/07</p>
+                      </div>
                     </div>
                   </div>
 
                   {/* Gói T7+12 */}
                   <div
-                    className={`d-flex flex-column card-payment-2 p-4 ${selectedPackage === "Gói T7+12" ? "selected" : ""}`}
+                    className={` card-payment-2 p-2 ${selectedPackage === "Gói T7+12" ? "selected" : ""}`}
                     onClick={() => setSelectedPackage("Gói T7+12")}
                     style={{ cursor: "pointer" }}
                   >
-                    <div className="order-details">
-                      <p><strong>Gói T7+12</strong></p>
-                      <h3 style={{ color: "rgba(0, 177, 79, 1)"}}><strong>JP¥1335</strong></h3>
-                      <p>Sử dụng đến 15/07</p>
+                    <div className="order-details-card">
+                      <p className="text-name">Gói T7+12</p>
+                      <div>
+                        <spam className="text-price-2">JP¥1335</spam>
+                        <p className="text-date">Sử dụng đến 15/07</p>
+                      </div>
                     </div>
                   </div>
 
                   {/* Gói Trọn Đời */}
                   <div
-                    className={`d-flex flex-column card-payment-3 p-4 ${selectedPackage === "Gói Trọn Đời" ? "selected" : ""}`}
+                    className={` card-payment-3 p-2 ${selectedPackage === "Gói Trọn Đời" ? "selected" : ""}`}
                     onClick={() => setSelectedPackage("Gói Trọn Đời")}
                     style={{ cursor: "pointer" }}
                   >
-                    <div className="order-details">
-                      <p><strong>Gói Trọn Đời</strong></p>
-                      <h3 style={{ color: "rgba(255, 190, 0, 1)"}}><strong>JP¥1835</strong></h3>
-                      <p>Sử dụng vĩnh viễn</p>
+                    <div className="order-details-card">
+                      <p className="text-name">Gói Trọn Đời</p>
+                      <div>
+                        <spam className="text-price-3">JP¥1835</spam>
+                        <p className="text-date">Sử dụng vĩnh viễn</p>
+                      </div>
                     </div>
                   </div>
+                </div>
+
+                <div className="text-center text-run" style={{ background: "rgba(0, 177, 79, 1)", borderRadius: "0 0 30px 30px"}}>
+                  <spam className="text-white" style={{
+                    fontWeight: "700",
+                    fontSize: "30px",
+                    lineHeight: "35.16px",
+                    letterSpacing: "0%",
+                    textAlign: "center"
+                  }}>
+                  Giảm thêm 5% khi chuyển khoản qua ngân hàng Việt Nam 
+                  </spam> 
                 </div>
               </div>
             </div>
 
-            <h2 style={{color: "#00B14F", textAlign: "center"}}>Thanh toán khóa học</h2>
+            <spam className="text-pay" >Thanh toán khóa học</spam>
 
             <div className="d-flex justify-content-center">
               <div className="container-payment p-4">
@@ -140,21 +183,29 @@ function PaymentPage() {
                       onChange={(e) => setPaymentMethod(e.target.value)}
                       style={{ marginLeft: "10px", padding: "5px" }}
                     >
+                      <option value="Chuyển khoản Yucho">Chuyển khoản Yucho</option>
                       <option value="Chuyển khoản NH Việt Nam">Chuyển khoản NH Việt Nam</option>
-                      <option value="Thanh toán bằng thẻ Visa/MasterCard">Thanh toán bằng thẻ Visa/MasterCard</option>
                       <option value="Thanh toán qua Momo">Thanh toán qua Momo</option>
-                      <option value="Thanh toán qua PayPal">Thanh toán qua PayPal</option>
                     </select>
                   </p>
 
-                  <p><strong>Thành tiền:</strong> {packagePrices[selectedPackage]} x {exchangeRate} - 5 = <b>{finalPrice.toLocaleString("vi-VN")} VNĐ</b> </p>
+                  <p><strong>Thành tiền:</strong> {packagePrices[selectedPackage]} x {exchangeRate} - 5 = <b>{finalPrice} {currencyUnit}</b> </p>
                 </div>
 
               </div>
             </div>
             <div className="d-flex justify-content-center">
-              <Button appearance="primary" style={{ marginTop: "20px" }} onClick={handlePayment}>
-                Thanh toán ngay
+              <Button appearance="primary" style={{ background: "rgba(0, 177, 79, 1)", marginTop: "20px", width: "180px", height: "50px", borderRadius: "15px" }} onClick={handlePayment}>
+                <span style={{
+                    fontWeight: "500",
+                    fontSize: "24px",
+                    lineHeight: "29.05px",
+                    letterSpacing: "0%",
+                    textAlign: "center"
+                    }}>
+                Đặt mua
+
+                </span>
               </Button>
 
             </div>

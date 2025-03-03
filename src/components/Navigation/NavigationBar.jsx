@@ -49,7 +49,7 @@ function NavigationBar() {
       prominent: true,
     },
     {
-      label: tHeader("Mua đề thi"),
+      label: tHeader("Nâng cấp"),
       path: "/payment",
       prominent: true,
     },
