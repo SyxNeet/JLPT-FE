@@ -97,82 +97,106 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
 
     return (
       <div className="d-flex justify-content-center mt-4">
-        <Card width={800} bordered className="w-2/5 p-4 bg-white shadow-lg rounded-lg p-6 border-2 border-green-300">
-          {/* Header */}
-          <div className="text-center">
+        <div style={{ position: 'relative', width: '800px' }}>
+          {/* Absolutely positioned image */}
+          <div style={{
+            position: 'absolute',
+            top: '0px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 10
+          }}>
             <Image
-                src="/images/result/congratulation.png"
-                width={300}
-                height={120}
-                alt="payment method"
-              />
-            <h2 className="text-xl mt-2 text-green-700" style={{color: "green", fontWeight: 600}}>
-              Trình độ {fullQuiz?.course_info?.level} 
-            </h2>
+              src="/images/result/congratulation.png"
+              width={300}
+              height={120}
+              alt="congratulation"
+            />
           </div>
+          
+          <Card 
+            width={800} 
+            style={{
+              border: "14px solid #ccefdc", 
+              borderRadius: "30px",
+              marginTop: "60px" // Add space for the image
+            }} 
+            className="w-2/5 p-4 bg-white p-6"
+          >
+            {/* Header - removed the image from here */}
+            <div className="text-center" style={{ marginTop: "30px" }}> {/* Added marginTop for spacing */}
+              <h2 className="text-xl mt-2 text-green-700" style={{color: "green", fontWeight: 600}}>
+                Trình độ {fullQuiz?.course_info?.level} 
+              </h2>
+            </div>
 
-          {/* Candidate Info */}
-          <div className="mx-4 text-gray-700 d-flex justify-content-between align-start px-6">
-            <p><span className="font-semibold">Họ và tên:</span> <b>{fullQuiz.user_info.lastname} {fullQuiz.user_info.firstname}</b></p>
-            <p><span className="font-semibold">Ngày tham gia:</span> <b>{date}</b></p>
-          </div>
+            {/* Candidate Info - updated to ensure single row with flex */}
+            <div className="d-flex justify-content-between mx-4 px-6 mt-3">
+              <div className="text-gray-700">
+                <span className="font-semibold">Họ và tên:</span> <b>{fullQuiz.user_info.lastname} {fullQuiz.user_info.firstname}</b>
+              </div>
+              <div className="text-gray-700">
+                <span className="font-semibold">Ngày tham gia:</span> <b>{date}</b>
+              </div>
+            </div>
 
-          {/* Congratulations Message */}
-          <div className="my-4 italic text-center fw-600" style={{color: "green"}}>
-            "Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được những điều cao hơn."
-          </div>
+            {/* Congratulations Message */}
+            <div className="my-4 italic text-center fw-600" style={{color: "green"}}>
+              "Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được những điều cao hơn."
+            </div>
 
-          {/* Dynamic Score Table based on fullQuiz.detail_quizzes */}
-          <div className="mt-6 d-flex justify-content-center">
-            <table className="w-full border-collapse border border-gray-400">
-              <thead>
-                <tr>
-                  <th colSpan={fullQuiz?.detail_quizzes?.length + 1 || 1} className="text-center bg-green-200 border border-gray-400 p-2">
-                    Điểm thành phần
-                  </th>
-                </tr>
-                <tr className="bg-green-100">
-                  {fullQuiz?.detail_quizzes?.map((quizSection, index) => (
-                    <th key={index} className="border border-gray-400 p-2">
-                      {quizSection.quiz_info.name || `Phần ${index + 1}`}
+            {/* Dynamic Score Table based on fullQuiz.detail_quizzes */}
+            <div className="mt-6 d-flex justify-content-center">
+              <table className="w-full border-collapse border border-gray-400">
+                <thead>
+                  <tr>
+                    <th colSpan={fullQuiz?.detail_quizzes?.length + 1 || 1} className="text-center bg-green-200 border border-gray-400 p-2">
+                      Điểm thành phần
                     </th>
-                  ))}
-                  <th className="border border-gray-400 p-2">Tổng điểm</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="text-center">
-                  {fullQuiz?.detail_quizzes?.map((quizSection, index) => {
-                    console.log("adslfh")
-                    console.log("quizSection", quizSection);
-                    const sectionScore = quizSection.score || 0;
-                    const maxScore = quizSection?.quiz_info?.total_score || 0;
-                    return (
-                      <td key={index} className="border border-gray-400 p-2">
-                        {sectionScore}/{maxScore}
-                      </td>
-                    );
-                  })}
-                  <td className="border border-gray-400 p-2 font-bold">
-                    {totalScore}/{totalPossibleScore}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </tr>
+                  <tr className="bg-green-100">
+                    {fullQuiz?.detail_quizzes?.map((quizSection, index) => (
+                      <th key={index} className="border border-gray-400 p-2">
+                        {quizSection.quiz_info.name || `Phần ${index + 1}`}
+                      </th>
+                    ))}
+                    <th className="border border-gray-400 p-2">Tổng điểm</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="text-center">
+                    {fullQuiz?.detail_quizzes?.map((quizSection, index) => {
+                      console.log("adslfh")
+                      console.log("quizSection", quizSection);
+                      const sectionScore = quizSection.score || 0;
+                      const maxScore = quizSection?.quiz_info?.total_score || 0;
+                      return (
+                        <td key={index} className="border border-gray-400 p-2">
+                          {sectionScore}/{maxScore}
+                        </td>
+                      );
+                    })}
+                    <td className="border border-gray-400 p-2 font-bold">
+                      {totalScore}/{totalPossibleScore}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
-          {/* Motivation Message */}
-          <div className="mt-4 text-gray-600 text-center italic">
-            "Điểm số chỉ là một phần nhỏ trong hành trình học tập; chính sự cố gắng và sự tiến bộ của bạn mới là điều đáng trân trọng nhất."
-          </div>
+            {/* Motivation Message */}
+            <div className="mt-4 text-gray-600 text-center italic">
+              "Điểm số chỉ là một phần nhỏ trong hành trình học tập; chính sự cố gắng và sự tiến bộ của bạn mới là điều đáng trân trọng nhất."
+            </div>
 
-          {/* Footer */}
-          <div className="mt-4 text-center text-gray-700 font-semibold">
-            <a href="https://khodethiJLPT.com" className="text-blue-500 hover:underline">
-              khodethiJLPT.com
-            </a>
-          </div>
-        </Card>
+            {/* Footer */}
+            <div className="mt-4 d-flex justify-content-end text-gray-700 font-semibold">
+              <a href="https://khodethiJLPT.com" className="text-black hover:underline">
+                <b>khodethiJLPT.com</b>
+              </a>
+            </div>
+          </Card>
+        </div>
       </div>
     );
   };
@@ -181,7 +205,7 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
 
 
   return (
-    <PageContainer className="container full-height" metaData={{ title: quizInfo.name }}>
+    <PageContainer className="container full-height result-page-container" metaData={{ title: quizInfo.name }}>
       <div className="pt-3">
         <Breadcrumb items={breadcrumbItems} />
       </div>
@@ -213,8 +237,8 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
                 eventKey={index} 
                 key={index} 
                 title={list.quiz_info.name} 
-                tabClassName="text-center"
-                style={{flexBasis: `calc(100% / var(--tab-count))`}}
+                tabClassName="text-center custom-tab"
+                style={{flexBasis: `calc(100% / var(--tab-count))`, fontWeight: 600}}
               >
                 <div className="shadow-sm rounded-4 p-4 bg-white">
                   {list.exam.map((q, idx) => (
@@ -226,23 +250,6 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
           </Tabs>
         )}
 
-        <style jsx global>{`
-          .rs-nav-tabs {
-            display: flex;
-            width: 100%;
-          }
-          .rs-nav-item {
-            flex: 1 1 0 !important;
-            min-width: 0 !important;
-            width: calc(100% / var(--tab-count)) !important;
-          }
-          .rs-nav-item .rs-nav-item-content {
-            width: 100%;
-            text-align: center;
-            padding-left: 0;
-            padding-right: 0;
-          }
-        `}</style>
 
       </Card>
       </div>

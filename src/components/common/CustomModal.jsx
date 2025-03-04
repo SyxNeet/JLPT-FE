@@ -6,25 +6,56 @@ function CustomModal({
   children,
   title,
   content,
-  okText = "Ok",
-  cancelText = "Cancel",
+  okText = "Chắc chắn",
+  cancelText = "Quay lại",
   backdrop = true,
   handleCancel = () => {},
   handleOk = () => {},
 }) {
   return (
-    <Modal open={isShow} onClose={handleCancel} backdrop={backdrop}>
+    <Modal 
+      className="custom-modal"
+      open={isShow} 
+      onClose={handleCancel} 
+      backdrop={backdrop} 
+      size="xs"
+      style={{ textAlign: 'center' }}
+    >
       {title && (
-        <Modal.Header>
-          <Modal.Title>{title}</Modal.Title>
-        </Modal.Header>
+
+          <Modal.Title><b>{title}</b></Modal.Title>
       )}
-      <Modal.Body>{content || children}</Modal.Body>
-      <Modal.Footer>
-        <Button onClick={handleCancel} appearance="subtle">
+      <Modal.Body style={{ backgroundColor: '#ccefdc' }}>
+        {content || children}
+      </Modal.Body>
+      <Modal.Footer 
+        className="d-flex justify-content-between" 
+        style={{ backgroundColor: '#ccefdc', border: 'none' }}
+      >
+        <Button 
+          onClick={handleCancel} 
+          appearance="subtle"
+          style={{
+            backgroundColor: '#ccefdc',
+            border: '2px solid #02B150',
+            color: '#02B150',
+            fontWeight: 'bold',
+            borderRadius: "20px"
+          }}
+        >
           {cancelText}
         </Button>
-        <Button onClick={handleOk} appearance="primary">
+        <Button 
+          onClick={handleOk} 
+          appearance="primary"
+          color="red"
+          style={{
+            backgroundColor: '#d32f2f',
+            color: 'white',
+            fontWeight: 'bold',
+            borderRadius: "20px"
+          }}
+        >
           {okText}
         </Button>
       </Modal.Footer>

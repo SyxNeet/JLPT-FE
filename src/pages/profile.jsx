@@ -1,10 +1,11 @@
 import PageContainer from "@/components/common/PageContainer";
 import React, { useState, useRef, useEffect } from "react";
+import { useDispatch } from "react-redux";
 import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid, SelectPicker, List, Loader, Message, Input } from "rsuite";
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
 import ImageIcon from '@rsuite/icons/Image';
-import { MdVpnKey, MdPerson, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack, MdInsertChart } from "react-icons/md";
+import { MdVpnKey, MdPerson, MdLogout, MdArrowRight, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack, MdInsertChart } from "react-icons/md";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getAvatarCharacter } from "@/utils/stringUtils";
 import { authService, noteService } from "@/services";
@@ -19,7 +20,7 @@ import { useRouter } from 'next/router';
 import useSelectData from "@/hooks/useSelectData";
 import StudentProgressReport from "@/components/profile/StudentProgressReport";
 import { event } from "react-ga";
-
+import { logout } from "@/redux/auth/authThunk";
 const { StringType } = Schema.Types;
 
 const { Column, HeaderCell, Cell } = Table;
@@ -1115,89 +1116,242 @@ function ProfilePage({ user, order_user}) {
       [TABS.ACTIVE_CODE]: renderActivateCode,
       [TABS.PROGRESS_REPORT]: () => <StudentProgressReport />, // Add this line to render the progress report
     };
-
+    if (!tabsMap[activeTab]) {
+      return <div></div>;
+    }
     return tabsMap[activeTab]();
+  };
+
+  // Add state to control if navigation drawer is open
+  const [isNavOpen, setIsNavOpen] = useState(true);
+  
+  // Function to toggle navigation drawer
+  const toggleNav = () => setIsNavOpen(!isNavOpen);
+  const dispatch = useDispatch();
+  // Properly implement logout function based on NavigationBar.jsx
+  const handleLogout = async () => {
+    try {
+      // await authService.signOut();
+      // Redirect to home page after logout
+      dispatch(logout());
+      window.location.href = "/";
+    } catch (error) {
+      console.error("Logout failed:", error);
+      showToast("Logout failed. Please try again.", { type: "error" });
+    }
   };
 
   return (
     <PageContainer
       className="bg-light"
     >
-      <PageContainer
-        metaData={{ title: tProfile("meta_title") }}
-        className="my-3 my-lg-5 container"
-      >
-        <Row>
-          <Col xs={24} md={24} lg={6} className="mb-3 mt-4">
-            <Nav
-              activeKey={activeTab}
-              onSelect={setActiveTab}
-              appearance="subtle"
-              vertical={screenSize.isGreaterThan.sm}
-              reversed
-              style={{ boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', borderRadius: 10 }}
-              className="bg-white d-flex d-md-block justify-content-around"  // Thay đổi ở đây
-              >
-              <Nav.Item
-                eventKey={TABS.USER_INFO}
-                className={clsx({ "bg-light": activeTab === TABS.USER_INFO })}
-                icon={<MdPerson />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">{tProfile("account_information")}</span>
-              </Nav.Item>
-              {/* Add the Progress Report tab */}
-              <Nav.Item
-                eventKey={TABS.PROGRESS_REPORT}
-                className={clsx({ "bg-light": activeTab === TABS.PROGRESS_REPORT })}
-                icon={<MdInsertChart />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">Báo cáo tiến độ</span>
-              </Nav.Item>
-              <Nav.Item
-                eventKey={TABS.EXAM_HISTORY}
-                className={clsx({ "bg-light": activeTab === TABS.EXAM_HISTORY })}
-                icon={<MdHistory />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">Lịch sử thi</span>
-              </Nav.Item>
-              {/* Uncomment this if you want to include Notes tab */}
-              {/* <Nav.Item
-                eventKey={TABS.NOTES}
-                className={clsx({ "bg-light": activeTab === TABS.NOTES })}
-                icon={<MdNotes />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">Ghi chú</span>
-              </Nav.Item> */}
-              <Nav.Item
-                eventKey={TABS.CHANGE_PWD}
-                className={clsx({ "bg-light": activeTab === TABS.CHANGE_PWD })}
-                icon={<MdVpnKey />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">{tProfile("change_password")}</span>
-              </Nav.Item>
-              <Nav.Item
-                eventKey={TABS.ACTIVE_CODE}
-                className={clsx({ "bg-light": activeTab === TABS.ACTIVE_CODE })}
-                icon={<MdDiscount />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">Voucher kích hoạt</span>
-              </Nav.Item>
-            </Nav>
-          </Col>
+      <div className="profile-page-container" style={{ position: 'relative', minHeight: 'calc(100vh - 64px)' }}>
+        {/* Navigation Panel - Absolute positioned */}
+        <div 
+          className="profile-nav-container" 
+          style={{ 
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: isNavOpen ? '20%' : '0%',
+            height: '100%',
+            backgroundColor: '#f8f9fa',
+            zIndex: 100,
+            padding: 0,
+            margin: 0,
+            boxSizing: 'border-box',
+            transition: 'width 0.3s ease-in-out',
+            overflowY: 'hidden'
+          }}
+        >
+          {/* User Information Section */}
+          <div 
+            style={{
+              padding: '20px 15px',
+              backgroundColor: '#ccefdc',
+              borderBottom: '1px solid #c8e6c9',
+              textAlign: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center'
+            }}
+          >
+            <h4 style={{ margin: '8px 0', color: '#02B150', fontWeight: 'bold' }}>
+              {user.name || "User"}
+            </h4>
+            <p style={{ margin: '0 0 8px', fontSize: '14px', color: 'black', wordBreak: 'break-word' }}>
+              {user.email}
+            </p>
+          </div>
 
-          <Col xs={24} md={24} lg={18}>
-            <div className="px-md-3 mt-4 mb-4">{renderTab()}</div>
-          </Col>
-        </Row>
-      </PageContainer>
+          <Nav
+            activeKey={activeTab}
+            onSelect={setActiveTab}
+            appearance="subtle"
+            vertical={true}
+            reversed
+            style={{ 
+              boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', 
+              borderRadius: 0,
+              backgroundColor: '#ccefdc',
+              margin: 0,
+              padding: 0,
+              width: '100%',
+              height: '100%', // Adjust for user info section
+              overflow: 'hidden'
+            }}
+          >
+            <Nav.Item
+              eventKey={TABS.USER_INFO}
+              className={clsx({ "bg-light": activeTab === TABS.USER_INFO })}
+              icon={<MdPerson color="green" />}
+              style={{ 
+                padding: '15px 20px',
+                borderBottom: '1px solid #f0f0f0',
+                color: activeTab === TABS.USER_INFO ? '#02B150' : 'inherit'
+              }}
+            >
+              <span className="nav-text" style={{ 
+                color: activeTab === TABS.USER_INFO ? '#02B150' : 'inherit',
+                fontWeight: 'bold'
+              }}>
+                {tProfile("account_information")}
+              </span>
+            </Nav.Item>
+            <Nav.Item
+              eventKey={TABS.PROGRESS_REPORT}
+              className={clsx({ "bg-light": activeTab === TABS.PROGRESS_REPORT })}
+              icon={<MdInsertChart color="green" />}
+              style={{ 
+                padding: '15px 20px', 
+                borderBottom: '1px solid #f0f0f0',
+                color: activeTab === TABS.PROGRESS_REPORT ? '#02B150' : 'inherit'
+              }}
+            >
+              <span className="nav-text" style={{ 
+                color: activeTab === TABS.PROGRESS_REPORT ? '#02B150' : 'inherit',
+                fontWeight: 'bold'
+              }}>
+                Thống kê
+              </span>
+            </Nav.Item>
+            <Nav.Item
+              eventKey={TABS.EXAM_HISTORY}
+              className={clsx({ "bg-light": activeTab === TABS.EXAM_HISTORY })}
+              icon={<MdHistory color="green"/>}
+              style={{ 
+                padding: '15px 20px', 
+                borderBottom: '1px solid #f0f0f0',
+                color: activeTab === TABS.EXAM_HISTORY ? '#02B150' : 'inherit'
+              }}
+            >
+              <span className="nav-text" style={{ 
+                color: activeTab === TABS.EXAM_HISTORY ? '#02B150' : 'inherit',
+                fontWeight: 'bold'
+              }}>
+                Lịch sử làm bài
+              </span>
+            </Nav.Item>
+            <Nav.Item
+              eventKey={TABS.CHANGE_PWD}
+              className={clsx({ "bg-light": activeTab === TABS.CHANGE_PWD })}
+              icon={<MdVpnKey  color="green"/>}
+              style={{ 
+                padding: '15px 20px', 
+                borderBottom: '1px solid #f0f0f0',
+                color: activeTab === TABS.CHANGE_PWD ? '#02B150' : 'inherit'
+              }}
+            >
+              <span className="nav-text" style={{ 
+                color: activeTab === TABS.CHANGE_PWD ? '#02B150' : 'inherit',
+                fontWeight: 'bold'
+              }}>
+                {tProfile("change_password")}
+              </span>
+            </Nav.Item>
+            <Nav.Item
+              eventKey={TABS.ACTIVE_CODE}
+              className={clsx({ "bg-light": activeTab === TABS.ACTIVE_CODE })}
+              icon={<MdDiscount color="green" />}
+              style={{ 
+                padding: '15px 20px', 
+                borderBottom: '1px solid #f0f0f0',
+                color: activeTab === TABS.ACTIVE_CODE ? '#02B150' : 'inherit'
+              }}
+            >
+              <span className="nav-text" style={{ 
+                color: activeTab === TABS.ACTIVE_CODE ? '#02B150' : 'inherit',
+                fontWeight: 'bold'
+              }}>
+                Voucher kích hoạt
+              </span>
+            </Nav.Item>
+            <Nav.Item
+              icon={<MdLogout color="green"/>}
+              style={{ 
+                padding: '15px 20px', 
+                borderBottom: '1px solid #f0f0f0',
+                marginTop: 'auto' // Push to bottom
+              }}
+              onClick={handleLogout}
+            >
+              <span className="nav-text" style={{ fontWeight: 'bold' }}>
+                Đăng xuất
+              </span>
+            </Nav.Item>
+          </Nav>
+        </div>
+        
+        {/* Toggle Button for Navigation Drawer */}
+        <div
+          style={{
+            position: 'absolute',
+            left: isNavOpen ? 'calc(20% - 20px)' : '0px',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            height: '60px',
+            backgroundColor: '#02B150',
+            borderRadius: isNavOpen ? '30px 0px 0px 30px' : "0px 30px 30px 0px",
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            zIndex: 101,
+            transition: 'left 0.3s ease-in-out',
+            boxShadow: '2px 0 5px rgba(0,0,0,0.1)'
+          }}
+          onClick={toggleNav}
+        >
+          {isNavOpen ? (
+            <MdArrowBack color="white" size={20} />
+          ) : (
+            <MdArrowRight color="white" size={20} />
+          )}
+        </div>
+        
+        {/* Content Section - Responsive to drawer state */}
+        <div 
+          className="profile-content-container" 
+          style={{ 
+            marginLeft: isNavOpen ? '20%' : '0', 
+            width: isNavOpen ? '80%' : '100%', 
+            minHeight: 'calc(100vh - 64px)',
+            overflowY: 'auto',
+            backgroundColor: '#f5f5f5',
+            padding: '20px',
+            boxSizing: 'border-box',
+            transition: 'margin-left 0.3s ease-in-out, width 0.3s ease-in-out'
+          }}
+        >
+          <div className="profile-content-wrapper">
+            {renderTab()}
+          </div>
+        </div>
+      </div>
     </PageContainer>
   );
 }
 
 export default ProfilePage;
+
