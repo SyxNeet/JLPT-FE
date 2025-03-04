@@ -43,16 +43,17 @@ function NavigationBar() {
       prominent: true,
     },
     {
+      label: tHeader("Nâng cấp"),
+      path: "/payment",
+      prominent: true,
+    },
+    {
       label: tHeader("Liên hệ"),
       path: "/contact",
       // icon: <SearchIcon />,
       prominent: true,
     },
-    {
-      label: tHeader("Nâng cấp"),
-      path: "/payment",
-      prominent: true,
-    },
+    
   ];
 
   const [pageLoaded, setPageLoaded] = useState(false);
@@ -112,7 +113,7 @@ function NavigationBar() {
               icon={(showIcon || item.prominent) && item.icon}
               onClick={toggleShowMobileMenu}
               className="text-white nav-item-custom"
-              style={{fontSize: 'x-large', fontWeight: 'bolder' }}
+              style={{fontSize: 'x-large' }}
             >
               {item.label}
             </Nav.Item>

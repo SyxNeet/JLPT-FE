@@ -57,7 +57,6 @@ const quizService = {
       console.log("Can not get quiz list ", error.message);
     }
 
-
     return {};
   },
   getQuizDetailById: async (id, options) => {
@@ -252,6 +251,22 @@ const quizService = {
     }
 
     return false;
+  },
+
+  getAvailableYears: async (level) => {
+    try {
+      const response = await api.get(`/api/exam/available-years`, {
+        params: { level },
+      });
+
+      if (response.success && response.data?.years) {
+        return response.data.years;
+      }
+    } catch (error) {
+      console.log("Can not get available years ", error.message);
+    }
+
+    return [];
   },
 };
 

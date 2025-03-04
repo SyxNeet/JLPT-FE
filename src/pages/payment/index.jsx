@@ -117,7 +117,7 @@ function PaymentPage() {
                     <div className="order-details-card">
                       <p className="text-name">Gói T7</p>
                       <div>
-                        <spam className="text-price-1">JP¥835</spam>
+                        <span className="text-price-1">JP¥835</span>
                         <p className="text-date">Sử dụng đến 15/07</p>
                       </div>
                     </div>
@@ -132,7 +132,7 @@ function PaymentPage() {
                     <div className="order-details-card">
                       <p className="text-name">Gói T7+12</p>
                       <div>
-                        <spam className="text-price-2">JP¥1335</spam>
+                        <span className="text-price-2">JP¥1335</span>
                         <p className="text-date">Sử dụng đến 15/07</p>
                       </div>
                     </div>
@@ -147,15 +147,15 @@ function PaymentPage() {
                     <div className="order-details-card">
                       <p className="text-name">Gói Trọn Đời</p>
                       <div>
-                        <spam className="text-price-3">JP¥1835</spam>
+                        <span className="text-price-3">JP¥1835</span>
                         <p className="text-date">Sử dụng vĩnh viễn</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="text-center text-run" style={{ background: "rgba(0, 177, 79, 1)", borderRadius: "0 0 30px 30px"}}>
-                  <spam className="text-white" style={{
+                <div className="text-center text-run marquee" style={{ background: "rgba(0, 177, 79, 1)", borderRadius: "0 0 30px 30px"}}>
+                  <span className="text-white" style={{
                     fontWeight: "700",
                     fontSize: "30px",
                     lineHeight: "35.16px",
@@ -163,48 +163,60 @@ function PaymentPage() {
                     textAlign: "center"
                   }}>
                   Giảm thêm 5% khi chuyển khoản qua ngân hàng Việt Nam 
-                  </spam> 
+                  </span> 
                 </div>
               </div>
             </div>
 
-            <spam className="text-pay" >Thanh toán khóa học</spam>
+            <span className="text-pay" >Thanh toán khóa học</span>
+            
 
             <div className="d-flex justify-content-center">
               <div className="container-payment p-4">
                 <div className="order-details">
                   <p><strong>Chi tiết đơn hàng</strong></p>
-                  <p><strong>Gói đăng ký:</strong> {selectedPackage}</p>
+                  <div className="d-flex" style={{justifyContent: "space-around", alignItems: "center"}}>
+                    <div>
+                      <p><strong>Thành tiền:</strong></p>
+                      <p><strong>Gói đăng ký:</strong></p>
+                      <strong>Hình thức thanh toán:</strong>
+                    </div>
 
-                  {/* Select box để chọn phương thức thanh toán */}
-                  <p><strong>Hình thức thanh toán:</strong> 
-                    <select 
-                      value={paymentMethod} 
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      style={{ marginLeft: "10px", padding: "5px" }}
-                    >
-                      <option value="Chuyển khoản Yucho">Chuyển khoản Yucho</option>
-                      <option value="Chuyển khoản NH Việt Nam">Chuyển khoản NH Việt Nam</option>
-                      <option value="Thanh toán qua Momo">Thanh toán qua Momo</option>
-                    </select>
-                  </p>
-
-                  <p><strong>Thành tiền:</strong> {packagePrices[selectedPackage]} x {exchangeRate} - 5 = <b>{finalPrice} {currencyUnit}</b> </p>
+                    <div>
+                      <p>
+                        <select 
+                            value={selectedPackage} 
+                            onChange={(e) => setSelectedPackage(e.target.value)}
+                            style={{ marginLeft: "10px", padding: "5px" }}
+                          >
+                            <option value="Gói T7">Gói T7</option>
+                            <option value="Gói T7+12">Gói T7+12</option>
+                            <option value="Gói Trọn Đời">Gói Trọn Đời</option>
+                          </select>
+                        </p>
+                      {/* Select box để chọn phương thức thanh toán */}
+                      <p> 
+                        <select 
+                          value={paymentMethod} 
+                          onChange={(e) => setPaymentMethod(e.target.value)}
+                          style={{ marginLeft: "10px", padding: "5px" }}
+                        >
+                          <option value="Chuyển khoản Yucho">Chuyển khoản Yucho</option>
+                          <option value="Chuyển khoản NH Việt Nam">Chuyển khoản NH Việt Nam</option>
+                          <option value="Thanh toán qua Momo">Thanh toán qua Momo</option>
+                        </select>
+                      </p>
+                      <p> {packagePrices[selectedPackage]}<b>¥</b> x {exchangeRate} - 5 = <b>{finalPrice} {currencyUnit}</b> </p>
+                    </div>
+                  </div>
                 </div>
 
               </div>
             </div>
             <div className="d-flex justify-content-center">
-              <Button appearance="primary" style={{ background: "rgba(0, 177, 79, 1)", marginTop: "20px", width: "180px", height: "50px", borderRadius: "15px" }} onClick={handlePayment}>
-                <span style={{
-                    fontWeight: "500",
-                    fontSize: "24px",
-                    lineHeight: "29.05px",
-                    letterSpacing: "0%",
-                    textAlign: "center"
-                    }}>
-                Đặt mua
-
+              <Button appearance="primary" className="button-type-2" onClick={handlePayment}>
+                <span >
+                  Đặt mua
                 </span>
               </Button>
 
