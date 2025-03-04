@@ -44,7 +44,7 @@ function NavigationBar() {
     },
     {
       label: tHeader("Liên hệ"),
-      path: "/contact",
+      path: "/about-us",
       // icon: <SearchIcon />,
       prominent: true,
     },
