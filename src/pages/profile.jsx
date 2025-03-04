@@ -5,7 +5,7 @@ import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pag
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
 import ImageIcon from '@rsuite/icons/Image';
-import { MdVpnKey, MdPerson, MdLogout, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack, MdInsertChart } from "react-icons/md";
+import { MdVpnKey, MdPerson, MdLogout, MdArrowRight, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack, MdInsertChart } from "react-icons/md";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getAvatarCharacter } from "@/utils/stringUtils";
 import { authService, noteService } from "@/services";
@@ -1162,7 +1162,7 @@ function ProfilePage({ user, order_user}) {
             margin: 0,
             boxSizing: 'border-box',
             transition: 'width 0.3s ease-in-out',
-            overflowX: 'hidden'
+            overflowY: 'hidden'
           }}
         >
           {/* User Information Section */}
@@ -1198,7 +1198,8 @@ function ProfilePage({ user, order_user}) {
               margin: 0,
               padding: 0,
               width: '100%',
-              height: 'calc(100% - 150px)', // Adjust for user info section
+              height: '100%', // Adjust for user info section
+              overflow: 'hidden'
             }}
           >
             <Nav.Item
@@ -1306,13 +1307,12 @@ function ProfilePage({ user, order_user}) {
         <div
           style={{
             position: 'absolute',
-            left: isNavOpen ? 'calc(20% - 15px)' : '-15px',
+            left: isNavOpen ? 'calc(20% - 20px)' : '0px',
             top: '50%',
             transform: 'translateY(-50%)',
-            width: '30px',
             height: '60px',
             backgroundColor: '#02B150',
-            borderRadius: '0 30px 30px 0',
+            borderRadius: isNavOpen ? '30px 0px 0px 30px' : "0px 30px 30px 0px",
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1326,7 +1326,7 @@ function ProfilePage({ user, order_user}) {
           {isNavOpen ? (
             <MdArrowBack color="white" size={20} />
           ) : (
-            <MdPerson color="white" size={20} />
+            <MdArrowRight color="white" size={20} />
           )}
         </div>
         
