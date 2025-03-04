@@ -108,6 +108,7 @@ function SourcesPage({ query }) {
   const [searchKey, setSearchKey] = useState(query.keyword || "");
   const [selectedLevel, setSelectedLevel] = useState(query.level || null);
   const [selectedYear, setSelectedYear] = useState(query.year || null);
+  const [yearOptions, setYearOptions] = useState([]);
 
   const {
     data: { data: courceList} = {},
@@ -164,9 +165,13 @@ function SourcesPage({ query }) {
     }
   };
 
-  const handleChangeLevel = (value) => {
+  const handleChangeLevel = async (value) => {
     setSelectedLevel(value);
     setCourseListQuery((query) => ({ ...query, level: value, page: 1 }));
+
+    const availableYears = await fetchAvailableYears(value);
+    const yearOptions = availableYears.map((year) => ({ label: year.toString(), value: year.toString() }));
+    setYearOptions(yearOptions);
   };
 
   const handleChangeYear = (value) => {
@@ -331,7 +336,7 @@ function SourcesPage({ query }) {
      }}
     >
       <div className="pt-4 pb-5" style={{background: '#3E67D6'}}>
-        <Content className="container">
+        <Content className="container source-list-grid-fillter ">
           {/* <Breadcrumb items={breadcrumbs} /> */}
           {/* <Stack justifyContent="center">
             <InputGroup inside>
@@ -346,22 +351,20 @@ function SourcesPage({ query }) {
               </InputGroup.Button>
             </InputGroup>
           </Stack> */}
-          <Stack justifyContent="center" className="mt-3">
             <SelectPicker
               data={levelOptions}
               value={selectedLevel}
               onChange={handleChangeLevel}
               placeholder="Select Level"
-              style={{ width: 200 }}
+              style={{ width: 400 }}
             />
             <SelectPicker
               data={yearOptions}
               value={selectedYear}
               onChange={handleChangeYear}
               placeholder="Select Year"
-              style={{ width: 200, marginLeft: 10 }}
+              style={{ width: 400 }}
             />
-          </Stack>
         </Content>
       </div>
       {/* <Content className="container mt-3 mb-5">
@@ -388,5 +391,10 @@ function SourcesPage({ query }) {
     </PageContainer>
   );
 }
+
+const fetchAvailableYears = async (level) => {
+  const response = await quizService.getAvailableYears(level);
+  return response; // Assuming the API returns an array of years
+};
 
 export default SourcesPage;
