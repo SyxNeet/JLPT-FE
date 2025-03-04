@@ -20,17 +20,22 @@ function ExamModeOptions() {
   };
 
   return (
-    <div className="p-4">
-      <p className="h5 my-3 text-muted">{tExam("choose_the_mode")}</p>
-      <Row>
-        <Col xs={24} lg={16}>
-          <RadioTileGroup value={examMode} onChange={setExamMode}>
+    <div className="d-flex flex-column align-items-center" style={{ width: '100%', textAlign: 'center' }}>
+      <p className="h5 my-3 text-muted" style={{ marginBottom: '20px' }}>{tExam("choose_the_mode")}</p>
+      
+      <Row style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
+        <Col xs={24} md={22} style={{ margin: '0 auto' }}>
+          <RadioTileGroup 
+            value={examMode} 
+            onChange={setExamMode}
+            style={{ width: '100%' }}
+          >
             <RadioTile
               icon={<MdOutlineFactCheck color="green" />}
               label={tExam("practice_mode")}
               value={EXAM_MODE.PRACTICE}
             >
-              <ul>
+              <ul style={{ textAlign: 'left', marginLeft: '20px' }}>
                 <li>{tExam("time_is_not_limited")}</li>
                 <li>{tExam("can_check_answers")}</li>
                 <li>{tExam("no_need_to_submit")}</li>
@@ -41,15 +46,20 @@ function ExamModeOptions() {
               label={tExam("strict_mode")}
               value={EXAM_MODE.STRICT}
             >
-              <ul>
+              <ul style={{ textAlign: 'left', marginLeft: '20px' }}>
                 <li>{tExam("limit_time")}</li>
                 <li>{tExam("can_not_check_answers")}</li>
                 <li>{tExam("results_will_be_recorded")}</li>
               </ul>
             </RadioTile>
           </RadioTileGroup>
-          <div className="d-flex mt-4 justify-content-end">
-            <Button appearance="primary" onClick={handleUpdateExamMode}>
+          
+          <div className="d-flex mt-4 justify-content-center" style={{ marginTop: '30px' }}>
+            <Button 
+              appearance="primary" 
+              onClick={handleUpdateExamMode}
+              size="lg"
+            >
               {tButton("continue")}
             </Button>
           </div>

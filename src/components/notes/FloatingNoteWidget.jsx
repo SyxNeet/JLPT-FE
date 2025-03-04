@@ -14,7 +14,7 @@ import {
   Divider,
   InputGroup
 } from 'rsuite';
-import { MdAdd, MdNotes, MdEdit, MdDelete, MdClose, MdVisibility, MdArrowBack, MdSearch } from 'react-icons/md';
+import { MdAdd, MdEditNote, MdEdit, MdDelete, MdClose, MdVisibility, MdArrowBack, MdSearch } from 'react-icons/md';
 import noteService from '@/services/noteService';
 import ClientOnly from '@/components/ClientOnly';
 const { StringType } = Schema.Types;
@@ -486,10 +486,10 @@ const FloatingNoteWidget = () => {
       >
         <IconButton
           appearance="primary"
-          color="green"
+          color="yellow"
           circle
-          icon={<MdNotes />}
-          size="lg"
+          icon={<MdEditNote />}
+          size="xl"
           onClick={handleTogglePanel}
           className="drag-handle"
         />

@@ -167,10 +167,10 @@ const SketchCanvasWidget = () => {
         <Whisper placement="left" trigger="hover" speaker={<Tooltip>Toggle Drawing Mode</Tooltip>}>
           <IconButton 
             appearance="primary" 
-            color={active ? "red" : "green"} 
+            color={active ? "red" : "blue"} 
             circle 
             icon={<MdBrush />} 
-            size="lg"
+            size="xl"
             onClick={toggleDrawMode}
           />
         </Whisper>
