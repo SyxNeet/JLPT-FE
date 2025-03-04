@@ -11,30 +11,45 @@ function IntroductionSection() {
   const { t: tHome } = useTranslation(localeItems.home);
 
   return (
-    <section className=" intro-section" style={{marginTop: '100px'}}>
-      <div className="container d-flex py-5  py-md-4">
+    <section className="intro-section" style={{ marginTop: '100px' }}>
+      <div className="container d-flex py-3 py-md-4">
         <Row>
-          <Col
-            className="d-flex flex-column text-muted h-100 justify-content-center"
-          >
-            <h2 className="text-white">Nền tảng</h2>
-            <h1 className="text-white" style={{fontWeight: 700}}>Giải đề và Ôn tập thi JLPT</h1>
-            <h2 className=" text-white"><b>100+</b> đề thi chuẩn <b>JESS</b> các năm từ <b>N5-N1</b></h2>
-            <div className="mt-3">
-              <Button
-                as={NavLink}
-                href="/courses"
-                size="lg"
-                appearance="primary"
-                className="rounded-pill w-fit-content px-2 py-2 border-3 d-flex justify-between gap-3 font-normal"
-                style={{border: '1px solid white', fontSize: '30px'}}
-              >
-                {tButton("Tìm đề thi ngay!")}
-                <div className="bg-white d-flex align-items-center justify-content-center" style={{ width: '50px', height: '50px', borderRadius: '50%'}}>
-                  <ArrowRightLineIcon style={{ color: 'black', width:'50px', height: '30px' }} />
-                </div>
-              </Button>
+          <Col className="d-flex flex-column text-muted h-100 justify-content-center">
+            <h2 className="text-white" style={{
+              fontWeight: "400",
+              fontSize: "48px",
+              lineHeight: "31.64px",
+              letterSpacing: "0%",
+            }}>Nền tảng</h2>
+            <span className="intro-text-large">Giải đề và Ôn tập thi JLPT</span>
+            <span className="intro-text-medium"><span style={{ fontWeight: "700" }}>100+</span> đề thi chuẩn <span style={{ fontWeight: "700" }}>JESS</span> các năm từ <b>N5-N1</b></span>
+            <span className="intro-text-small">Hãy khám phá và nâng cao kỹ năng tiếng Nhật của bạn ngay hôm nay!</span>
+            
+            {/* Image Section */}
+            <div className="container-slider">
+              <img 
+                className="banner-image-home" 
+                src= "/images/background_home.jpg"
+                alt="Payment" 
+                loading="lazy"
+                
+                />
+              <div className="mt-3">
+                <Button
+                  as={NavLink}
+                  href="/courses"
+                  size="lg"
+                  appearance="primary"
+                  className="rounded-pill w-fit-content px-2 py-2 border-3 d-flex justify-content-between gap-3 font-normal custom-button"
+                >
+                  <span className="button-text-large">Tìm đề thi ngay!</span>
+                  <div className="button-icon">
+                    <ArrowRightLineIcon style={{ width: '50px', height: '30px' }} />
+                  </div>
+                </Button>
+              </div>
             </div>
+
           </Col>
           {/* <Col xs={24} md={12}>
             <Stack className="d-none d-md-flex" justifyContent="flex-end">

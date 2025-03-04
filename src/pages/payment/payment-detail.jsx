@@ -18,7 +18,7 @@ const breadcrumbs = [
   {
     name: breadcrumbItems.payment,
     url: "/payment",
-    isActive: true,
+    isActive: false,
   },
   {
     name: breadcrumbItems.payment_detail,
@@ -81,7 +81,20 @@ function PaymentPage({user}) {
 
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
-    alert(`Đã sao chép: ${text}`);
+    const alertBox = document.createElement('div');
+    alertBox.textContent = `Đã sao chép`;
+    alertBox.style.position = 'fixed';
+    alertBox.style.top = '70px';
+    alertBox.style.right = '30px';
+    alertBox.style.backgroundColor = '#00B14F';
+    alertBox.style.color = '#fff';
+    alertBox.style.padding = '10px';
+    alertBox.style.borderRadius = '5px';
+    document.body.appendChild(alertBox);
+  
+    setTimeout(() => {
+      document.body.removeChild(alertBox);
+    }, 2000); // 2 seconds
   };
 
   return (
@@ -96,30 +109,70 @@ function PaymentPage({user}) {
           <Breadcrumb items={breadcrumbs} />
           <div className="d-flex flex-column gap-3">
 
-            <h2 style={{color: "#00B14F", textAlign: "center"}}>Thông tin chuyển khoản</h2>
+            <span className="text-pay">Thông tin chuyển khoản</span>
 
             <div className="d-flex justify-content-center">
               <div className="container-payment d-flex justify-content-between p-4">
                 <div className="order-details">
-                  <p><strong>Ngân hàng</strong></p>
-                  <p><strong>Chủ ngân hàng</strong></p>
-                  <p><strong>Số tài khoản</strong></p>
-                  <p><strong>Chi nhánh</strong></p>
+                  <p><strong
+                  style={{
+                    fontWeight: "700",
+                    fontSize: "20px",
+                    letterSpacing: "0%"
+                    }}>Ngân hàng</strong></p>
+                  <p><strong
+                  style={{
+                    fontWeight: "700",
+                    fontSize: "20px",
+                    letterSpacing: "0%"
+                    }}>Chủ ngân hàng</strong></p>
+                  <p><strong
+                  style={{
+                    fontWeight: "700",
+                    fontSize: "20px",
+                    letterSpacing: "0%"
+                    }}>Số tài khoản</strong></p>
+                  <p><strong
+                  style={{
+                    fontWeight: "700",
+                    fontSize: "20px",
+                    letterSpacing: "0%"
+                    }}>Chi nhánh</strong></p>
                 </div>
                 <div className="order-details">
-                  <p className="d-flex justify-content-between">
+                  <p className="d-flex justify-content-between" 
+                  style={{
+                    fontWeight: "400",
+                    fontSize: "20px",
+                    letterSpacing: "0%"
+                    }}>
                     Vietinbank
                     <FaRegCopy className="copy-icon" onClick={() => copyToClipboard("Vietinbank")} />
                   </p>
-                  <p className="d-flex justify-content-between">
+                  <p className="d-flex justify-content-between"
+                    style={{
+                      fontWeight: "400",
+                      fontSize: "20px",
+                      letterSpacing: "0%"
+                      }}>
                     Nguyễn Xuân Minh
                     <FaRegCopy className="copy-icon" onClick={() => copyToClipboard("Nguyễn Xuân Minh")} />
                   </p>
-                  <p className="d-flex justify-content-between">
+                  <p className="d-flex justify-content-between"
+                    style={{
+                      fontWeight: "400",
+                      fontSize: "20px",
+                      letterSpacing: "0%"
+                      }}>
                     101002515670
                     <FaRegCopy className="copy-icon" onClick={() => copyToClipboard("101002515670")} />
                   </p>
-                  <p className="d-flex justify-content-between">
+                  <p className="d-flex justify-content-between"
+                    style={{
+                      fontWeight: "400",
+                      fontSize: "20px",
+                      letterSpacing: "0%"
+                      }}>
                     Thủ Đức
                     <FaRegCopy className="copy-icon" onClick={() => copyToClipboard("Thủ Đức")} />
                   </p>
@@ -129,9 +182,39 @@ function PaymentPage({user}) {
             <div className="d-flex justify-content-center">
               <div className="container-payment p-4">
                 <div className="order-details">
-                  <p className="d-flex justify-content-between"><strong>Gói đăng ký</strong> {selectedPackage}</p>
-                  <p className="d-flex justify-content-between"><strong>Thành tiền</strong> <b>{finalPrice.toLocaleString("vi-VN")} {currencyUnit}</b> </p>
-                  <p className="d-flex justify-content-between"><strong>Nội dung chuyển khoản</strong> {user.name}</p>
+                  <p className="d-flex justify-content-between">
+                  <span style={{
+                      fontWeight: "700",
+                      fontSize: "20px",
+                      letterSpacing: "0%"
+                      }}>Gói đăng ký</span> 
+                  <span style={{
+                      fontWeight: "400",
+                      fontSize: "20px",
+                      letterSpacing: "0%"
+                      }}>{selectedPackage}</span></p>
+                  <p className="d-flex justify-content-between">
+                  <span style={{
+                      fontWeight: "700",
+                      fontSize: "20px",
+                      letterSpacing: "0%"
+                      }}>Thành tiền</span>
+                  <span style={{
+                      fontWeight: "700",
+                      fontSize: "20px",
+                      letterSpacing: "0%"
+                      }}>{finalPrice.toLocaleString("vi-VN")} {currencyUnit}</span> </p>
+                  <p className="d-flex justify-content-between">
+                  <span style={{
+                      fontWeight: "700",
+                      fontSize: "20px",
+                      letterSpacing: "0%"
+                      }}>Nội dung chuyển khoản</span>
+                  <span style={{
+                      fontWeight: "400",
+                      fontSize: "20px",
+                      letterSpacing: "0%"
+                      }}>{user.name}</span> </p>
                 </div>
 
               </div>
@@ -165,29 +248,14 @@ function PaymentPage({user}) {
 
 
             <div className="d-flex justify-content-center gap-4">
-              <Button appearance="primary" style={{ background: "rgba(255, 255, 255, 1)", marginTop: "20px", width: "180px", height: "50px", borderRadius: "15px", border: "2px solid rgba(0, 177, 79, 1)" }} onClick={() => router.back()}>
-              <span style={{
-                    fontWeight: "500",
-                    fontSize: "24px",
-                    lineHeight: "29.05px",
-                    letterSpacing: "0%",
-                    textAlign: "center",
-                    color: "rgba(0, 177, 79, 1)"
-                    }}>
+              <Button appearance="primary" className="button-type-1" onClick={() => router.back()}>
+              <span>
                 Qua lại
-
                 </span>
               </Button>
-              <Button appearance="primary" style={{ background: "rgba(0, 177, 79, 1)", marginTop: "20px", width: "180px", height: "50px", borderRadius: "15px" }} onClick={() => router.push("/")}>
-                <span style={{
-                    fontWeight: "500",
-                    fontSize: "24px",
-                    lineHeight: "29.05px",
-                    letterSpacing: "0%",
-                    textAlign: "center"
-                    }}>
+              <Button appearance="primary" className="button-type-2" onClick={() => router.push("/")}>
+                <span>
                     Hoàn thành
-
                 </span>
               </Button>
             </div>

@@ -15,7 +15,12 @@ export const breadcrumbItems = {
 function Breadcrumb({ items = [], itemClassName = "", as = NavLink }) {
   const { t: tHeader } = useLocale(localeItems.header);
   return (
-    <RBreadcrumb>
+    <RBreadcrumb style={{
+      fontWeight: "400",
+      fontSize: "24px",
+      lineHeight: "31.64px",
+      letterSpacing: "0%",
+      }}>
       {items.length > 0 &&
         items.map(({ url, name, isActive }, index) => (
           <RBreadcrumb.Item
