@@ -297,14 +297,14 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
     const isLastSection = activeSection === quizSection.length - 1;
 
     // Create appropriate message based on whether it's the last section
-    let title = isLastSection ? "Xác nhận nộp bài" : "Xác nhận chuyển phần";
+    let title = isLastSection ? "Bạn chắc chắn muốn nộp bài thi" : "Bạn chắc chắn muốn chuyển qua phần " + quizSection[activeSection]?.title
 
     let currentSectionTitle = quizSection[activeSection]?.title || `Phần ${activeSection + 1}`;
     let nextSectionTitle = !isLastSection ? quizSection[activeSection + 1]?.title || `Phần ${activeSection + 2}` : '';
 
     let content = isLastSection
-      ? "Bạn có chắc chắn muốn nộp bài thi không?"
-      : `Bạn có chắc chắn muốn chuyển sang phần tiếp theo: ${nextSectionTitle} không?`;
+      ? `Nhấn "chắc chắn" đồng nghĩa với việc bạn đã hoàn thành bài thi và không thể chỉnh sửa cũng như thay đổi kết quả!"`
+      : `Nhấn "chắc chắn" đồng nghĩa với việc kết quả của phần thi này sẽ được ghi nhận!`;
     console.log("content", content)
     setModalData({
       title,
@@ -317,8 +317,8 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   const handlePreSubmitAll = () => {
     setIsSubmittingAll(true);
     setModalData({
-      title: "Xác nhận nộp toàn bộ bài thi",
-      content: "Bạn có chắc chắn muốn nộp toàn bộ bài thi không? Hành động này sẽ kết thúc bài thi và chuyển bạn đến trang kết quả.",
+      title: "Bạn chắc chắn muốn nộp bài thi",
+      content: `Nhấn "chắc chắn" đồng nghĩa với việc bạn đã hoàn thành bài thi và không thể chỉnh sửa cũng như thay đổi kết quả!`
     });
     toggleShowModal(true);
   };
