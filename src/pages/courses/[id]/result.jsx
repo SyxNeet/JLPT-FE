@@ -205,7 +205,7 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
 
 
   return (
-    <PageContainer className="container full-height" metaData={{ title: quizInfo.name }}>
+    <PageContainer className="container full-height result-page-container" metaData={{ title: quizInfo.name }}>
       <div className="pt-3">
         <Breadcrumb items={breadcrumbItems} />
       </div>

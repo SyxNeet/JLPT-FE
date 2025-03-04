@@ -4,7 +4,7 @@ import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pag
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
 import ImageIcon from '@rsuite/icons/Image';
-import { MdVpnKey, MdPerson, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack, MdInsertChart } from "react-icons/md";
+import { MdVpnKey, MdPerson, MdLogout, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack, MdInsertChart } from "react-icons/md";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getAvatarCharacter } from "@/utils/stringUtils";
 import { authService, noteService } from "@/services";
@@ -1123,79 +1123,111 @@ function ProfilePage({ user, order_user}) {
     <PageContainer
       className="bg-light"
     >
-      <PageContainer
-        metaData={{ title: tProfile("meta_title") }}
-        className="my-3 my-lg-5 container"
-      >
-        <Row>
-          <Col xs={24} md={24} lg={6} className="mb-3 mt-4">
-            <Nav
-              activeKey={activeTab}
-              onSelect={setActiveTab}
-              appearance="subtle"
-              vertical={screenSize.isGreaterThan.sm}
-              reversed
-              style={{ boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', borderRadius: 10 }}
-              className="bg-white d-flex d-md-block justify-content-around"  // Thay đổi ở đây
-              >
-              <Nav.Item
-                eventKey={TABS.USER_INFO}
-                className={clsx({ "bg-light": activeTab === TABS.USER_INFO })}
-                icon={<MdPerson />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">{tProfile("account_information")}</span>
-              </Nav.Item>
-              {/* Add the Progress Report tab */}
-              <Nav.Item
-                eventKey={TABS.PROGRESS_REPORT}
-                className={clsx({ "bg-light": activeTab === TABS.PROGRESS_REPORT })}
-                icon={<MdInsertChart />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">Báo cáo tiến độ</span>
-              </Nav.Item>
-              <Nav.Item
-                eventKey={TABS.EXAM_HISTORY}
-                className={clsx({ "bg-light": activeTab === TABS.EXAM_HISTORY })}
-                icon={<MdHistory />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">Lịch sử thi</span>
-              </Nav.Item>
-              {/* Uncomment this if you want to include Notes tab */}
-              {/* <Nav.Item
-                eventKey={TABS.NOTES}
-                className={clsx({ "bg-light": activeTab === TABS.NOTES })}
-                icon={<MdNotes />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">Ghi chú</span>
-              </Nav.Item> */}
-              <Nav.Item
-                eventKey={TABS.CHANGE_PWD}
-                className={clsx({ "bg-light": activeTab === TABS.CHANGE_PWD })}
-                icon={<MdVpnKey />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">{tProfile("change_password")}</span>
-              </Nav.Item>
-              <Nav.Item
-                eventKey={TABS.ACTIVE_CODE}
-                className={clsx({ "bg-light": activeTab === TABS.ACTIVE_CODE })}
-                icon={<MdDiscount />}
-                style={{ flex: '1 1 0%' }}
-              >
-                <span className="nav-text">Voucher kích hoạt</span>
-              </Nav.Item>
-            </Nav>
-          </Col>
-
-          <Col xs={24} md={24} lg={18}>
-            <div className="px-md-3 mt-4 mb-4">{renderTab()}</div>
-          </Col>
-        </Row>
-      </PageContainer>
+      <div className="profile-page-container" style={{ position: 'relative', minHeight: 'calc(100vh - 64px)' }}>
+        {/* Fixed Navigation Panel - 20% width */}
+        <div 
+          className="profile-nav-container" 
+          style={{ 
+            position: 'fixed',
+            left: 0,
+            top: 64, // Start below the header
+            bottom: 0,
+            width: '20%',
+            height: 'calc(100vh - 64px)', // Adjust height to account for header
+            overflowY: 'auto',
+            backgroundColor: '#f8f9fa',
+            zIndex: 100,
+            padding: 0, // Remove padding
+            margin: 0, // Remove margin
+            boxSizing: 'border-box' // Include padding in width calculation
+          }}
+        >
+          <Nav
+            activeKey={activeTab}
+            onSelect={setActiveTab}
+            appearance="subtle"
+            vertical={true}
+            reversed
+            style={{ 
+              boxShadow: 'rgba(0, 0, 0, 0.09) 0px 3px 12px', 
+              borderRadius: 0, // Remove border radius
+              backgroundColor: '#ccefdc',
+              margin: 0, // Remove margin
+              padding: 0, // Remove padding
+              width: '100%', // Take full width
+              height: '100%', // Take full height
+            }}
+          >
+           
+            <Nav.Item
+              eventKey={TABS.USER_INFO}
+              className={clsx({ "bg-light": activeTab === TABS.USER_INFO })}
+              icon={<MdPerson color="green" />}
+              style={{ padding: '15px 20px',borderBottom: '1px solid #f0f0f0' }}
+            >
+              <span className="nav-text"><b>{tProfile("account_information")}</b></span>
+            </Nav.Item>
+            <Nav.Item
+              eventKey={TABS.PROGRESS_REPORT}
+              className={clsx({ "bg-light": activeTab === TABS.PROGRESS_REPORT })}
+              icon={<MdInsertChart color="green" />}
+              style={{ padding: '15px 20px', borderBottom: '1px solid #f0f0f0' }}
+            >
+              <span className="nav-text"><b>Thống kê</b></span>
+            </Nav.Item>
+            <Nav.Item
+              eventKey={TABS.EXAM_HISTORY}
+              className={clsx({ "bg-light": activeTab === TABS.EXAM_HISTORY })}
+              icon={<MdHistory color="green"/>}
+              style={{ padding: '15px 20px', borderBottom: '1px solid #f0f0f0' }}
+            >
+              <span className="nav-text"><b>Lịch sử làm bài</b></span>
+            </Nav.Item>
+            <Nav.Item
+              eventKey={TABS.CHANGE_PWD}
+              className={clsx({ "bg-light": activeTab === TABS.CHANGE_PWD })}
+              icon={<MdVpnKey  color="green"/>}
+              style={{ padding: '15px 20px', borderBottom: '1px solid #f0f0f0' }}
+            >
+              <span className="nav-text"><b>{tProfile("change_password")}</b></span>
+            </Nav.Item>
+            <Nav.Item
+              eventKey={TABS.ACTIVE_CODE}
+              className={clsx({ "bg-light": activeTab === TABS.ACTIVE_CODE })}
+              icon={<MdDiscount color="green" />}
+              style={{ padding: '15px 20px', borderBottom: '1px solid #f0f0f0' }}
+            >
+              <span className="nav-text"><b>Voucher kích hoạt</b></span>
+            </Nav.Item>
+            <Nav.Item
+              eventKey={TABS.ACTIVE_CODE}
+              className={clsx({ "bg-light": activeTab === TABS.ACTIVE_CODE })}
+              icon={<MdLogout color="green"/>}
+              style={{ padding: '15px 20px', borderBottom: '1px solid #f0f0f0' }}
+            >
+              <span className="nav-text"><b>Đăng xuất</b></span>
+            </Nav.Item>
+          </Nav>
+        </div>
+        
+        {/* Content Section - 80% width, with offset */}
+        <div 
+          className="profile-content-container" 
+          style={{ 
+            marginLeft: '20%', 
+            width: '80%', 
+            minHeight: 'calc(100vh - 64px)',
+            overflowY: 'auto',
+            backgroundColor: '#f5f5f5',
+            padding: '20px',
+            boxSizing: 'border-box' // Include padding in width calculation
+          }}
+        >
+          <div className="profile-content-wrapper">
+            {renderTab()}
+          </div>
+        </div>
+      </div>
     </PageContainer>
   );
 }
