@@ -135,6 +135,9 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
         order,
         onUpdateAnswer: updateAnswers,
         disabled: isShowResult,
+        showCorrectAnswers: isShowResult, // Show correct answers when showing results or in practice mode
+        correctColor: "#28a745", // Green color for correct answers
+        incorrectColor: "#dc3545", // Red color for incorrect answers
       };
       return <QuestionComponent {...questionProps} />;
     }
@@ -149,7 +152,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
         {tQuestion("unknown_format")}
       </Message>
     );
-  }, [order, quiz]);
+  }, [order, quiz, isShowResult, isPracticeMode]);
 
   const checkAnswer = () => {
     let isCorrect = false;

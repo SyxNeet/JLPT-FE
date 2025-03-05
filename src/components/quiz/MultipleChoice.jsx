@@ -13,6 +13,9 @@ function MultipleChoice({
   question_type,
   disabled,
   onUpdateAnswer = () => {},
+  showCorrectAnswers = false,
+  correctColor = "#28a745",
+  incorrectColor = "#dc3545",
 }) {
   const GroupElement = question_type === 2 ? CheckboxGroup : RadioGroup;
   const OptionElement = question_type === 2 ? Checkbox : Radio;
@@ -51,6 +54,31 @@ function MultipleChoice({
 
   const answerRows = createRows(list_answer);
 
+  // Determine if an answer is correct
+  const isCorrectAnswer = (index) => {
+    return list_answer[index] && list_answer[index].correct === true;
+  };
+
+  // Get style for answer option text based on correctness
+  const getOptionStyle = (index) => {
+    if (!showCorrectAnswers) return {};
+    
+    return isCorrectAnswer(index) 
+      ? { color: correctColor, fontWeight: 'bold' } 
+      : { color: incorrectColor };
+  };
+
+  // Get style for the order number based on correctness
+  const getOrderNumberStyle = (index) => {
+    if (!showCorrectAnswers) return {};
+    
+    return isCorrectAnswer(index) 
+      ? { color: correctColor, fontWeight: 'bold' } 
+      : { color: incorrectColor };
+  };
+
+  // Custom styles for radio/checkbox components
+
   return (
     <Form.Group controlId={`question-${order}`}>
       <GroupElement
@@ -65,9 +93,28 @@ function MultipleChoice({
               const index = rowIndex * 2 + colIndex;
               return (
                 <Col xs={12} key={`col-${index}`}>
-                  <OptionElement value={index}>
-                    <span className="fw-500 pe-1">{index+1}.</span>
-                    <RichText as="span" content={item.choice} style={{fontSize: "14px"}}/>
+                  <OptionElement 
+                    value={index}
+
+                    color={(showCorrectAnswers) ? (isCorrectAnswer(index) ? "green" : "red") : "blue"} 
+                  >
+                    <span 
+                      className="fw-500 pe-1"
+                      style={getOrderNumberStyle(index)}
+                    >
+                      {index+1}.
+                    </span>
+                    <RichText 
+                      as="span" 
+                      content={item.choice} 
+                      style={{
+                        fontSize: "14px",
+                        ...getOptionStyle(index)
+                      }}
+                    />
+                    {/* {showCorrectAnswers && isCorrectAnswer(index) && (
+                      <span style={{ marginLeft: '5px', color: correctColor }}>✓</span>
+                    )} */}
                   </OptionElement>
                 </Col>
               );
