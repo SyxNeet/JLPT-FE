@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Panel, Row, Col, Loader, Message, Divider } from 'rsuite';
+import { Panel, PanelGroup, Row, Col, Loader, Message } from 'rsuite';
 import { courseService } from '@/services';
 
 // Import the separated components
@@ -41,57 +41,54 @@ const StudentProgressReport = () => {
   }
 
   return (
-    <Panel header="Báo cáo tiến độ học tập" bordered>
+    <Panel bordered>
       {reportData.length === 0 ? (
         <Message type="info">Chưa có dữ liệu báo cáo học tập.</Message>
       ) : (
-        <>
-          <Row>
-            <Col xs={24}>
-              <h4>Chi tiết điểm số</h4>
-              <ScoreTable data={reportData} />
-            </Col>
-          </Row>
+        <PanelGroup accordion defaultActiveKey={0}>
+          <Panel header="Điểm số và tiến độ" eventKey={0} collapsible>
+            <Row>
+              <Col xs={24}>
+                <ScoreTable data={reportData} />
+              </Col>
+            </Row>
+            
+            <Row style={{ marginTop: '30px' }}>
+              <Col xs={24}>
+                <ProgressChart data={reportData} />
+              </Col>
+            </Row>
+          </Panel>
           
-          <Row style={{ marginTop: '30px' }}>
-            <Col xs={24}>
-              <h4>Biểu đồ tiến độ</h4>
-              <ProgressChart data={reportData} />
-            </Col>
-          </Row>
-          
-          <Divider />
-          
-          <Row style={{ marginTop: '30px' }}>
-            <Col xs={24}>
-              <h4>Tỷ lệ đúng cho từng phần</h4>
-              <CorrectRateTable data={reportData} />
-            </Col>
-          </Row>
+          <Panel header="Tỷ lệ đúng" eventKey={1} collapsible>
+            <Row>
+              <Col xs={24}>
+                <CorrectRateTable data={reportData} />
+              </Col>
+            </Row>
 
-          <Row style={{ marginTop: '30px' }}>
-            <Col xs={24}>
-              <h4>Biểu đồ tỷ lệ đúng</h4>
-              <CorrectRateChart data={reportData} />
-            </Col>
-          </Row>
+            <Row style={{ marginTop: '30px' }}>
+              <Col xs={24}>
+                <CorrectRateChart data={reportData} />
+              </Col>
+            </Row>
+          </Panel>
 
-          <Divider />
+          <Panel header="Thời gian làm bài" eventKey={2} collapsible>
+            <Row>
+              <Col xs={24}>
+                <h4>Thời gian làm bài từng phần</h4>
+                <TimeSpentTable data={reportData} />
+              </Col>
+            </Row>
 
-          <Row style={{ marginTop: '30px' }}>
-            <Col xs={24}>
-              <h4>Thời gian làm bài từng phần</h4>
-              <TimeSpentTable data={reportData} />
-            </Col>
-          </Row>
-
-          <Row style={{ marginTop: '30px' }}>
-            <Col xs={24}>
-              <h4>Biểu đồ thời gian làm bài</h4>
-              <TimeSpentChart data={reportData} />
-            </Col>
-          </Row>
-        </>
+            <Row style={{ marginTop: '30px' }}>
+              <Col xs={24}>
+                <TimeSpentChart data={reportData} />
+              </Col>
+            </Row>
+          </Panel>
+        </PanelGroup>
       )}
     </Panel>
   );
