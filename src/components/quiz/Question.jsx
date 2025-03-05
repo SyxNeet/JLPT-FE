@@ -219,103 +219,93 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
         <div
           className={clsx(
             "d-flex justify-content-between align-items-center",
-            clsx(
-              { "text-success": isShowResult && isCorrect },
-              { "text-danger": isShowResult && !isCorrect }
-            )
           )}
         >
           <div>
-            {isShowResult ? (
-              isCorrect ? (
-                <MdCheckCircleOutline />
-              ) : (
-                <MdOutlineCancel />
-              )
-            ) : null}
-            <span className={clsx("fw-bold mb-0", { "ms-2": isShowResult })} style={{ fontSize: "18px" }}>
+       
+            <span className={clsx("fw-bold mb-0")} style={{ fontSize: "18px" }}>
               <b>{group}</b>
             </span>
           </div>
-          <div>
-            {isShowResult && (
-              <span className={clsx("fw-500 me-3")}>
-                {isCorrect ? tQuestion("correct") : tQuestion("incorrect")}
-              </span>
-            )}
-          </div>
         </div>
       )}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
-        <p style={{ marginRight: "8px" }}>{order + "."}</p>
-        <RichText content={question_text} style={{ margin: 0 }} />
+      <div className="d-flex justify-content-between align-items-center">
+        <div className="d-flex align-items-center">
+          <p style={{ marginRight: "8px" }}>{order + "."}</p>
+          <RichText content={question_text} style={{ margin: 0 }} />
+        </div>
       </div>
 
       {renderAnswerSection()}
 
           {/* button check answer and show explanation */}
-      <div className="d-flex justify-content-start mt-3">
-        {/* Action button with custom Overlay */}
-        <Whisper
-          trigger="click"
-          speaker={(props, ref) => {
-            const { className, left, top, onClose } = props;
-            return (
-              <QuestionOverlay style={{ left, top }} onClose={onClose} className={className} ref={ref}>
-                
-                {!isShowResult && (
-                  <span>
-                  <IconButton 
-                    appearance="primary"
-                    color="green"
-                    circle
-                    icon={<MdTaskAlt />}
-                    size="xs"
-                    onClick={() => {
-                      checkAnswer();
-                      onClose();
-                    }}
-                    disabled={!user_answer || (Array.isArray(user_answer) && user_answer.length === 0)} 
-                  >
-                    </IconButton>
-                    <span  style={{fontSize: "10px"}}><br/>Check</span>
-                    </span>
+        {isPracticeMode && (
+          <div className="d-flex justify-content-start mt-3">
+            {/* Action button with custom Overlay */}
+          
+            <Whisper
+              trigger="click"
+              speaker={(props, ref) => {
+                const { className, left, top, onClose } = props;
+                return (
+                  <QuestionOverlay style={{ left, top }} onClose={onClose} className={className} ref={ref}>
+                    
+                    {!isShowResult && (
+                      <span>
+                      <IconButton 
+                        appearance="primary"
+                        color="green"
+                        circle
+                        icon={<MdTaskAlt />}
+                        size="xs"
+                        onClick={() => {
+                          checkAnswer();
+                          onClose();
+                        }}
+                        disabled={!user_answer || (Array.isArray(user_answer) && user_answer.length === 0)} 
+                      >
+                        </IconButton>
+                        <span  style={{fontSize: "10px"}}><br/>Check</span>
+                        </span>
+            
+                    )}
+                    
+                    {(
+                      <span>
+                      <IconButton 
+                        appearance="primary"
+                        color="green"
+                        circle
+                        icon={<MdInfo />}
+                        size="sm"
+                        onClick={() => {
+                          toggleExplanation();
+                          onClose();
+                        }}
+                      >
+                      
         
-                )}
-                
-                {(
-                  <span>
-                  <IconButton 
-                    appearance="primary"
-                    color="green"
-                    circle
-                    icon={<MdInfo />}
-                    size="sm"
-                    onClick={() => {
-                      toggleExplanation();
-                      onClose();
-                    }}
-                  >
-                   
-    
-                  </IconButton>
-                  <span style={{fontSize: "10px"}}><br/>Giải thích</span>
-                  </span>
-                )}
-                
-              </QuestionOverlay>
-            );
-          }}
-        >
-          <IconButton 
-            appearance="primary"
-            color="green"
-            circle
-            icon={<MdAdd  />}
-            size="sm"
-          />
-        </Whisper>
-      </div>
+                      </IconButton>
+                      <span style={{fontSize: "10px"}}><br/>Giải thích</span>
+                      </span>
+                    )}
+                    
+                  </QuestionOverlay>
+                );
+              }}
+            >
+              <IconButton 
+                appearance="primary"
+                color="green"
+                circle
+                icon={<MdAdd  />}
+                size="sm"
+              />
+            </Whisper>
+          
+            {/* End Action button with custom Overlay */}
+          </div>
+        )}
 
       { showExplanation && general_feedback && (
         <Message className="my-2" type="info" showIcon header={<span className="h6">{tQuestion("explaination")}:</span>}>

@@ -25,7 +25,7 @@ const ScoreTable = ({ data = [] }) => {
       style={{ marginTop: '10px' }}
     >
 
-      <Column width={150} align="center">
+      <Column width={50} align="center">
         <HeaderCell>STT</HeaderCell>
         <Cell dataKey="id" />
       </Column>
@@ -34,7 +34,7 @@ const ScoreTable = ({ data = [] }) => {
         <HeaderCell>Kỳ thi</HeaderCell>
         <Cell dataKey="courseTitle" />
       </Column>
-      <Column width={300} align="center">
+      <Column width={200} align="center">
         <HeaderCell>Thời gian</HeaderCell>
         <Cell dataKey="createdAt" />
       </Column>
@@ -48,12 +48,12 @@ const ScoreTable = ({ data = [] }) => {
         <Cell dataKey="grammarScore" />
       </Column>
 
-      <Column width={120} align="center">
+      <Column width={150} align="center">
         <HeaderCell>Nghe hiểu</HeaderCell>
         <Cell dataKey="listeningScore" />
       </Column>
 
-      <Column width={100} align="center">
+      <Column width={150} align="center">
         <HeaderCell>Tổng cộng</HeaderCell>
         <Cell dataKey="totalScore" />
       </Column>
