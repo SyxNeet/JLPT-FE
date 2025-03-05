@@ -200,7 +200,7 @@ function SourcesPage({ query }) {
       // TODO: Improve loading card placeholder
       return (
         <div>
-          <Placeholder.Paragraph rows={1} />
+          <Placeholder.Paragraph rows={8} />
           <Loader backdrop content="loading..." vertical />
         </div>
       );
@@ -367,13 +367,7 @@ function SourcesPage({ query }) {
             />
         </Content>
       </div>
-      {/* <Content className="container mt-3 mb-5">
-        <Row className="d-flex justify-content-center" >
-          <Col xs={24} md={24} lg={18}>
-            <div className="ps-lg-3">{renderTrendingCourceList()}</div>
-          </Col>
-        </Row>
-      </Content> */}
+      
       
       <div className="pt-4 pb-3 bg-white d-flex justify-content-center align-items-center" style={{height: '150px'}}>
         <p style={{fontSize: 'xx-large', fontWeight: 'bold'}}>Kho đề thi JLPT Các Năm</p>
@@ -382,11 +376,19 @@ function SourcesPage({ query }) {
       <Content className="container mt-3 mb-5">
         <Row className="d-flex justify-content-center" >
           <Col xs={24} md={24} lg={18}>
+            <div className="ps-lg-3">{renderTrendingCourceList()}</div>
+          </Col>
+        </Row>
+      </Content>
+
+      {/* <Content className="container mt-3 mb-5">
+        <Row className="d-flex justify-content-center" >
+          <Col xs={24} md={24} lg={18}>
             <div className="ps-lg-3">{renderSourceList()}</div>
             {renderPagination()}
           </Col>
         </Row>
-      </Content>
+      </Content> */}
 
     </PageContainer>
   );
