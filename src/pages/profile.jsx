@@ -1181,9 +1181,9 @@ function ProfilePage({ user, order_user}) {
             <h4 style={{ margin: '8px 0', color: '#02B150', fontWeight: 'bold' }}>
               {user.name || "User"}
             </h4>
-            <p style={{ margin: '0 0 8px', fontSize: '14px', color: 'black', wordBreak: 'break-word' }}>
+            {/* <p style={{ margin: '0 0 8px', fontSize: '14px', color: 'black', wordBreak: 'break-word' }}>
               {user.email}
-            </p>
+            </p> */}
             <div className="d-flex justify-content-center align-items-center flex-column gap-1 pt-1">
               <Tag
                 className=""

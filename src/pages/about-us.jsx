@@ -182,7 +182,9 @@ function AboutUsPage() {
             Liên hệ với chúng tôi!
             </h2>
             <p>SĐT: 0973 189 239</p>
-            <p>Email: khodethijlpt@gmail.com</p>
+            <a href="mailto:khodethijlpt@gmail.com" target="_blank" rel="noopener noreferrer" className="">
+              <p>Email: khodethijlpt@gmail.com</p>
+            </a>
            </Col>
         </Row>
       </div>
