@@ -77,7 +77,6 @@ const StudentProgressReport = () => {
           <Panel header="Thời gian làm bài" eventKey={2} collapsible>
             <Row>
               <Col xs={24}>
-                <h4>Thời gian làm bài từng phần</h4>
                 <TimeSpentTable data={reportData} />
               </Col>
             </Row>

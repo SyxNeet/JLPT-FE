@@ -22,14 +22,14 @@ const ProgressChart = ({ data }) => {
         <Bar dataKey="totalScore" name="Tổng điểm" fill="#8884d8" barSize={20} />
         <Line 
           type="monotone" 
-          dataKey="vocabKanjiScore" 
+          dataKey="vocabScore" 
           name="Từ vựng - Kanji" 
           stroke="#ff0000" 
           strokeWidth={2} 
         />
         <Line 
           type="monotone" 
-          dataKey="grammarReadingScore" 
+          dataKey="grammarScore" 
           name="Ngữ pháp - Đọc hiểu" 
           stroke="#0000ff" 
           strokeWidth={2} 

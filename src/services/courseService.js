@@ -176,35 +176,29 @@ const courseService = {
   getStudentProgressReport: async () => {
     try {
       const response = await api.get('/api/course/report');
-      
+      console.log("response", response)
       if (response && response.data) {
         // Process the data to ensure we have consistent structure for table and chart
         const processedData = response.data.map(course => {
-          const vocabKanji = course.detail_quizzes[0] || { score: 0, title: 'Từ vựng - Kanji', correct_rate: 0, total_time: 0 };
-          const grammarReading = course.detail_quizzes[1] || { score: 0, title: 'Ngữ pháp - Đọc hiểu', correct_rate: 0, total_time: 0 };
-          const listening = course.detail_quizzes[2] || { score: 0, title: 'Nghe hiểu', correct_rate: 0, total_time: 0 };
-          
-          // Calculate total from individual scores
-          const totalScore = (vocabKanji.score || 0) + 
-                           (grammarReading.score || 0) + 
-                           (listening.score || 0);
-          
           return {
             courseId: course.course_id,
-            courseTitle: course.course_info?.title || 'Unknown',
+            courseTitle: course.course_title,
             examDate: new Date(course.created_at).toLocaleDateString('vi-VN'),
-            vocabKanjiScore: vocabKanji.score || 0,
-            grammarReadingScore: grammarReading.score || 0,
-            listeningScore: listening.score || 0,
-            totalScore: totalScore,
+            totalScore: course.total_score,
+            // ----
+            vocabScore: course.vocab_score,
+            grammarScore:  course.grammar_score,
+            listeningScore: course.listening_score,
+
             // Add correct rate data
-            vocabKanjiRate: vocabKanji.correct_rate || 0,
-            grammarReadingRate: grammarReading.correct_rate || 0,
-            listeningRate: listening.correct_rate || 0,
+            vocabRate: course.vocab_rate,
+            grammarRate: course.grammar_rate,
+            listeningRate: course.listening_rate,
             // Add time spent data (in minutes)
-            vocabKanjiTime: Math.round((vocabKanji.total_time || 0) / 60),
-            grammarReadingTime: Math.round((grammarReading.total_time || 0) / 60),
-            listeningTime: Math.round((listening.total_time || 0) / 60),
+            vocabTime: course.vocab_time,
+            grammarTime: course.grammar_time,
+            listeningTime: course.listening_time,
+            
             createdAt: new Date(course.created_at).toLocaleDateString('vi-VN')
           };
         });

@@ -1,13 +1,22 @@
-import React from 'react';
-import { Table } from 'rsuite';
+import { Table, Column, HeaderCell, Cell } from 'rsuite-table';
 
-const { Column, HeaderCell, Cell } = Table;
+const ScoreTable = ({ data = [] }) => {
+  console.log('data:', data);
 
-const ScoreTable = ({ data }) => {
+  // Ensure data is mapped correctly and does not include extra properties
+  const dataTable = data.map((i, idx)=> ({
+    id: idx+1,
+    courseTitle: i.courseTitle || '',
+    vocabScore: i.vocabScore || 0,
+    grammarScore: i.grammarScore || 0,
+    listeningScore: i.listeningScore || 0,
+    totalScore: i.totalScore || 0,
+  }));
+
   return (
     <Table
       autoHeight
-      data={data}
+      data={dataTable}
       bordered
       cellBordered
       hover
@@ -15,27 +24,28 @@ const ScoreTable = ({ data }) => {
       showHeader={true}
       style={{ marginTop: '10px' }}
     >
+
       <Column width={120} align="center">
         <HeaderCell>Kỳ thi</HeaderCell>
         <Cell dataKey="courseTitle" />
       </Column>
 
-      <Column width={150}>
+      <Column width={150} align="center">
         <HeaderCell>Từ vựng - Kanji</HeaderCell>
-        <Cell dataKey="vocabKanjiScore" />
+        <Cell dataKey="vocabScore" />
       </Column>
 
-      <Column width={150}>
+      <Column width={150} align="center">
         <HeaderCell>Ngữ pháp - Đọc hiểu</HeaderCell>
-        <Cell dataKey="grammarReadingScore" />
+        <Cell dataKey="grammarScore" />
       </Column>
 
-      <Column width={120}>
+      <Column width={120} align="center">
         <HeaderCell>Nghe hiểu</HeaderCell>
         <Cell dataKey="listeningScore" />
       </Column>
 
-      <Column width={100}>
+      <Column width={100} align="center">
         <HeaderCell>Tổng cộng</HeaderCell>
         <Cell dataKey="totalScore" />
       </Column>

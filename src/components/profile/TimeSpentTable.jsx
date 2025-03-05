@@ -30,14 +30,14 @@ const TimeSpentTable = ({ data }) => {
       <Column width={150}>
         <HeaderCell>Từ vựng - Kanji</HeaderCell>
         <Cell>
-          {rowData => formatTime(rowData.vocabKanjiTime)}
+          {rowData => formatTime(rowData.vocabTime)}
         </Cell>
       </Column>
 
       <Column width={150}>
         <HeaderCell>Ngữ pháp - Đọc hiểu</HeaderCell>
         <Cell>
-          {rowData => formatTime(rowData.grammarReadingTime)}
+          {rowData => formatTime(rowData.grammarTime)}
         </Cell>
       </Column>
 

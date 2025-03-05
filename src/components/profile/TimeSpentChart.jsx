@@ -31,7 +31,7 @@ const TimeSpentChart = ({ data }) => {
         <Legend />
         <Line 
           type="monotone" 
-          dataKey="vocabKanjiTime" 
+          dataKey="vocabTime" 
           name="Từ vựng - Kanji" 
           stroke="#0000ff" 
           strokeWidth={2}
@@ -39,7 +39,7 @@ const TimeSpentChart = ({ data }) => {
         />
         <Line 
           type="monotone" 
-          dataKey="grammarReadingTime" 
+          dataKey="grammarTime" 
           name="Ngữ pháp - Đọc hiểu" 
           stroke="#ff0000" 
           strokeWidth={2}

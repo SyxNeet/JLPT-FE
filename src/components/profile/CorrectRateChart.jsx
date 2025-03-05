@@ -20,13 +20,13 @@ const CorrectRateChart = ({ data }) => {
         <Tooltip formatter={(value) => `${(value * 100).toFixed(1)}%`} />
         <Legend />
         <Bar 
-          dataKey="vocabKanjiRate" 
+          dataKey="vocabRate" 
           name="Từ vựng - Kanji" 
           fill="#0000ff" 
           barSize={20}
         />
         <Bar 
-          dataKey="grammarReadingRate" 
+          dataKey="grammarRate" 
           name="Ngữ pháp - Đọc hiểu" 
           fill="#ff0000" 
           barSize={20}

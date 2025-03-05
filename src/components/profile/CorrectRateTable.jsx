@@ -23,14 +23,14 @@ const CorrectRateTable = ({ data }) => {
       <Column width={150}>
         <HeaderCell>Từ vựng - Kanji (%)</HeaderCell>
         <Cell>
-          {rowData => `${(rowData.vocabKanjiRate * 100).toFixed(1)}%`}
+          {rowData => `${(rowData.vocabRate * 100).toFixed(1)}%`}
         </Cell>
       </Column>
 
       <Column width={150}>
         <HeaderCell>Ngữ pháp - Đọc hiểu (%)</HeaderCell>
         <Cell>
-          {rowData => `${(rowData.grammarReadingRate * 100).toFixed(1)}%`}
+          {rowData => `${(rowData.grammarRate * 100).toFixed(1)}%`}
         </Cell>
       </Column>
 
