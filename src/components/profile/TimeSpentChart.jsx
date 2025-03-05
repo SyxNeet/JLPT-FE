@@ -1,7 +1,6 @@
-
 import React from 'react';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, 
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, 
   Tooltip, Legend, ResponsiveContainer
 } from 'recharts';
 
@@ -15,7 +14,7 @@ const formatTime = (minutes) => {
 const TimeSpentChart = ({ data }) => {
   return (
     <ResponsiveContainer width="100%" height={400}>
-      <LineChart
+      <AreaChart
         data={data}
         margin={{
           top: 20, right: 30, left: 20, bottom: 20,
@@ -25,35 +24,38 @@ const TimeSpentChart = ({ data }) => {
         <XAxis dataKey="courseTitle" />
         <YAxis 
           tickFormatter={(tick) => formatTime(tick)}
-          label={{ value: 'Thời gian (phút)', angle: -90, position: 'insideLeft' }} 
+          label={{ value: 'phút', position: 'top' }} 
         />
         <Tooltip formatter={(value) => formatTime(value)} />
         <Legend />
-        <Line 
+        <Area 
           type="monotone" 
           dataKey="vocabTime" 
           name="Từ vựng - Kanji" 
           stroke="#0000ff" 
-          strokeWidth={2}
-          activeDot={{ r: 8 }}
+          fill="#0000ff"
+          stackId="1"
+          fillOpacity={0.6}
         />
-        <Line 
+        <Area 
           type="monotone" 
           dataKey="grammarTime" 
           name="Ngữ pháp - Đọc hiểu" 
           stroke="#ff0000" 
-          strokeWidth={2}
-          activeDot={{ r: 8 }}
+          fill="#ff0000"
+          stackId="1"
+          fillOpacity={0.6}
         />
-        <Line 
+        <Area 
           type="monotone" 
           dataKey="listeningTime" 
           name="Nghe hiểu" 
           stroke="#ffcc00" 
-          strokeWidth={2}
-          activeDot={{ r: 8 }}
+          fill="#ffcc00"
+          stackId="1"
+          fillOpacity={0.6}
         />
-      </LineChart>
+      </AreaChart>
     </ResponsiveContainer>
   );
 };

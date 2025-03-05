@@ -66,7 +66,7 @@ function MultipleChoice({
               return (
                 <Col xs={12} key={`col-${index}`}>
                   <OptionElement value={index}>
-                    <span className="fw-500 pe-1">{getAnswerLetter(index)}.</span>
+                    <span className="fw-500 pe-1">{index+1}.</span>
                     <RichText as="span" content={item.choice} style={{fontSize: "14px"}}/>
                   </OptionElement>
                 </Col>

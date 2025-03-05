@@ -199,7 +199,7 @@ const courseService = {
             grammarTime: course.grammar_time,
             listeningTime: course.listening_time,
             
-            createdAt: new Date(course.created_at).toLocaleDateString('vi-VN')
+            createdAt: course.created_at,
           };
         });
         

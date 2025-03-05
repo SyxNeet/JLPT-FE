@@ -16,10 +16,10 @@ const ProgressChart = ({ data }) => {
       >
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="courseTitle" />
-        <YAxis />
+        <YAxis   label={{ value: 'Điểm', position: 'top' }}/>
         <Tooltip />
         <Legend />
-        <Bar dataKey="totalScore" name="Tổng điểm" fill="#8884d8" barSize={20} />
+        <Bar dataKey="totalScore" name="Tổng" fill="#4185F4" barSize={60} />
         <Line 
           type="monotone" 
           dataKey="vocabScore" 
@@ -31,14 +31,14 @@ const ProgressChart = ({ data }) => {
           type="monotone" 
           dataKey="grammarScore" 
           name="Ngữ pháp - Đọc hiểu" 
-          stroke="#0000ff" 
+          stroke="orange" 
           strokeWidth={2} 
         />
         <Line 
           type="monotone" 
           dataKey="listeningScore" 
           name="Nghe hiểu" 
-          stroke="#ffcc00" 
+          stroke="green" 
           strokeWidth={2} 
         />
       </ComposedChart>

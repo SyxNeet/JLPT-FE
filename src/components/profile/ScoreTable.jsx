@@ -11,25 +11,33 @@ const ScoreTable = ({ data = [] }) => {
     grammarScore: i.grammarScore || 0,
     listeningScore: i.listeningScore || 0,
     totalScore: i.totalScore || 0,
+    createdAt: i.createdAt || '',
   }));
 
   return (
     <Table
       autoHeight
       data={dataTable}
+      hover
       bordered
       cellBordered
-      hover
-      autoRowHeight={false}
-      showHeader={true}
+      wordWrap
       style={{ marginTop: '10px' }}
     >
 
-      <Column width={120} align="center">
+      <Column width={150} align="center">
+        <HeaderCell>STT</HeaderCell>
+        <Cell dataKey="id" />
+      </Column>
+      <Column flexGrow={1} align="center">
+      
         <HeaderCell>Kỳ thi</HeaderCell>
         <Cell dataKey="courseTitle" />
       </Column>
-
+      <Column width={300} align="center">
+        <HeaderCell>Thời gian</HeaderCell>
+        <Cell dataKey="createdAt" />
+      </Column>
       <Column width={150} align="center">
         <HeaderCell>Từ vựng - Kanji</HeaderCell>
         <Cell dataKey="vocabScore" />

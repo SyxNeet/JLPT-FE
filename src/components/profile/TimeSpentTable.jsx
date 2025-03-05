@@ -11,10 +11,14 @@ const formatTime = (minutes) => {
 };
 
 const TimeSpentTable = ({ data }) => {
+  let dataTable = data.map((i, idx)=> ({
+    id: idx+1,
+    ...i,
+  }));
   return (
     <Table
       autoHeight
-      data={data}
+      data={dataTable}
       bordered
       cellBordered
       hover
@@ -22,10 +26,23 @@ const TimeSpentTable = ({ data }) => {
       showHeader={true}
       style={{ marginTop: '10px' }}
     >
-      <Column width={120} align="center">
+        <Column width={150}>
+        <HeaderCell>STT</HeaderCell>
+        <Cell>
+          {rowData => rowData.id}
+        </Cell>
+      </Column>
+
+      <Column flexGrow={1} align="center">
         <HeaderCell>Kỳ thi</HeaderCell>
         <Cell dataKey="courseTitle" />
       </Column>
+
+      <Column width={300} align="center">
+        <HeaderCell>Thời gian</HeaderCell>
+        <Cell dataKey="createdAt" />
+      </Column>
+
 
       <Column width={150}>
         <HeaderCell>Từ vựng - Kanji</HeaderCell>

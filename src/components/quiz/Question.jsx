@@ -212,7 +212,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
             )
           ) : null}
           <span className={clsx("fw-bold mb-0", { "ms-2": isShowResult })} style={{ fontSize: "18px" }}>
-            {group}
+            <b>{group}</b>
           </span>
         </div>
         <div>
@@ -223,7 +223,10 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
           )}
         </div>
       </div>
-      <RichText content={order + ". " + question_text} style={{ fontSize: "16px" }} />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
+        <p style={{ marginRight: "8px" }}>{order + "."}</p>
+        <RichText content={question_text} style={{ margin: 0 }} />
+      </div>
 
       {renderAnswerSection()}
 
@@ -257,7 +260,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
         
                 )}
                 
-                { general_feedback && (
+                {(
                   <span>
                   <IconButton 
                     appearance="primary"

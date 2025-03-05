@@ -35,14 +35,14 @@
     }
 }
 
-/* Default styles for navigation in other pages */
-:not(.result-page-container) {
-    .rs-nav-item {
-        /* Reset any overrides that might affect other pages */
-        flex: initial;
-        min-width: initial;
-        width: auto !important;
-        background-color: initial !important;
-        color: initial !important;
-    }
-}
+// /* Default styles for navigation in other pages */
+// :not(.result-page-container) {
+//     .rs-nav-item {
+//         /* Reset any overrides that might affect other pages */
+//         flex: initial;
+//         min-width: initial;
+//         width: auto !important;
+//         background-color: initial !important;
+//         color: initial !important;
+//     }
+// }

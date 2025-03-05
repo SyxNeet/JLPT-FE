@@ -451,7 +451,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                   top: "60px", // Start from top with some spacing
                   right: 0, // Align to the right edge of the screen
                   bottom: 0, // Ensure space for submit button at the bottom
-                  zIndex: 1000, // Ensure it's above other content
+                  zIndex: 1, // Ensure it's above other content
                   backgroundColor: "#ccefdc",
                   borderRadius: "10px", // Optional, for rounded corners
                 }}

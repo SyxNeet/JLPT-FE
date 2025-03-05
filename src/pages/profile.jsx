@@ -548,6 +548,7 @@ function ProfilePage({ user, order_user}) {
   };
 
   const renderExamHistoryForm = () => {
+    console.log("orders", orders);
     return(
       <div
           className="bg-white" 
