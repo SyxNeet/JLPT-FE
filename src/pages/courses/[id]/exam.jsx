@@ -39,6 +39,7 @@ import { Trans } from "next-i18next";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import useLocale from "@/hooks/useLocale";
+import { authService } from "@/services";
 
 //-------------------------------
 // import useSWR from "swr";
@@ -64,6 +65,23 @@ const breadcrumbs = [
 export const getServerSideProps = wrapper.getServerSideProps(
   (store) =>
     async ({ params, req, locale }) => {
+      // Check if user is logged in
+      const user = await authService.getUserInfo({
+        headers: req.headers,
+      });
+
+      // console.log("user", user)
+
+      if (!user) {
+        return {
+          redirect: {
+            destination: "/authen/sign-in",
+            permanent: false,
+          },
+        };
+      }
+
+      // Fetch the course and quiz data
       await store.dispatch(
         getQuizList({
           id: params.id,
@@ -74,12 +92,31 @@ export const getServerSideProps = wrapper.getServerSideProps(
       );
 
       const quizData = store.getState()?.exam?.quizData;
-      // return 404 page if quizData
+      const courseType = quizData?.course_info?.type;
+
+      // console.log("courseType", courseType)
+      
+
+      // Return 404 page if quizData is not found
       if (!quizData) {
         return {
           notFound: true,
         };
       }
+
+      // Check if the user has access to the course
+      if (
+        courseType === "premium" &&
+        (user.type !== "premium" || (user.expiredAt && new Date(user.expiredAt) < new Date()))
+      ) {
+        return {
+          redirect: {
+            destination: "/payment",
+            permanent: false,
+          },
+        };
+      }
+      
 
       const translation = await serverSideTranslations(
         locale,
@@ -95,10 +132,9 @@ export const getServerSideProps = wrapper.getServerSideProps(
       //   headers: req.headers,
       // });
       //---------------------------------------------------------------
-
       return {
         props: {
-          ...translation,
+        ...translation,
           //-------------
           // commentList,
           // user
