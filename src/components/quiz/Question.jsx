@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useRef } from "react";
+import React, { useCallback, useState, useRef, useEffect } from "react";
 import RichText from "../common/RichText";
 import { IconButton, Message, Button, Whisper, Popover } from "rsuite";
 import {
@@ -57,10 +57,14 @@ const QuestionOverlay = React.forwardRef(({ style, onClose, children, ...rest },
   );
 });
 
+// Add a global set to track displayed groups
+const displayedGroups = new Set();
+
 function Question({ quiz, index, showResult, isPracticeMode }) {
   const [localCheckedResult, setLocalCheckedResult] = useState(false);
   const [localIsCorrect, setLocalIsCorrect] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
+  const [shouldDisplayGroup, setShouldDisplayGroup] = useState(false);
   
   const whisperRef = useRef();
 
@@ -80,6 +84,23 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
   const order = index + 1;
   const isShowResult = showResult || localCheckedResult;
   const isCorrect = quiz.isCorrect !== undefined ? quiz.isCorrect : localIsCorrect;
+
+  // Check if this group should be displayed
+  useEffect(() => {
+    if (group) {
+      if (!displayedGroups.has(group)) {
+        displayedGroups.add(group);
+        setShouldDisplayGroup(true);
+      }
+    }
+
+    // Clear displayed groups when component unmounts
+    return () => {
+      if (index === 0) {
+        displayedGroups.clear();
+      }
+    };
+  }, [group, index]);
 
   const flagIcon = (
     <span className="text-18">
@@ -194,35 +215,37 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
 
   return (
     <div id={`quiz-question-${index}`} className="container py-3">
-      <div
-        className={clsx(
-          "d-flex justify-content-between align-items-center",
-          clsx(
-            { "text-success": isShowResult && isCorrect },
-            { "text-danger": isShowResult && !isCorrect }
-          )
-        )}
-      >
-        <div>
-          {isShowResult ? (
-            isCorrect ? (
-              <MdCheckCircleOutline />
-            ) : (
-              <MdOutlineCancel />
+      {shouldDisplayGroup && group && (
+        <div
+          className={clsx(
+            "d-flex justify-content-between align-items-center",
+            clsx(
+              { "text-success": isShowResult && isCorrect },
+              { "text-danger": isShowResult && !isCorrect }
             )
-          ) : null}
-          <span className={clsx("fw-bold mb-0", { "ms-2": isShowResult })} style={{ fontSize: "18px" }}>
-            <b>{group}</b>
-          </span>
-        </div>
-        <div>
-          {isShowResult && (
-            <span className={clsx("fw-500 me-3")}>
-              {isCorrect ? tQuestion("correct") : tQuestion("incorrect")}
-            </span>
           )}
+        >
+          <div>
+            {isShowResult ? (
+              isCorrect ? (
+                <MdCheckCircleOutline />
+              ) : (
+                <MdOutlineCancel />
+              )
+            ) : null}
+            <span className={clsx("fw-bold mb-0", { "ms-2": isShowResult })} style={{ fontSize: "18px" }}>
+              <b>{group}</b>
+            </span>
+          </div>
+          <div>
+            {isShowResult && (
+              <span className={clsx("fw-500 me-3")}>
+                {isCorrect ? tQuestion("correct") : tQuestion("incorrect")}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      )}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
         <p style={{ marginRight: "8px" }}>{order + "."}</p>
         <RichText content={question_text} style={{ margin: 0 }} />

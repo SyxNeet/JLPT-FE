@@ -26,14 +26,16 @@ function ExamModeOptions() {
       <Row style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
         <Col xs={24} md={22} style={{ margin: '0 auto' }}>
           <RadioTileGroup 
+          
             value={examMode} 
             onChange={setExamMode}
-            style={{ width: '100%' }}
+            style={{ width: '100%'  }}
           >
             <RadioTile
               icon={<MdOutlineFactCheck color="green" />}
               label={tExam("practice_mode")}
               value={EXAM_MODE.PRACTICE}
+              style={{textAlign: 'left'}}
             >
               <ul style={{ textAlign: 'left', marginLeft: '20px' }}>
                 <li>{tExam("time_is_not_limited")}</li>
@@ -45,6 +47,7 @@ function ExamModeOptions() {
               icon={<MdOutlineLockClock color="orange" />}
               label={tExam("strict_mode")}
               value={EXAM_MODE.STRICT}
+              style={{textAlign: 'left'}}
             >
               <ul style={{ textAlign: 'left', marginLeft: '20px' }}>
                 <li>{tExam("limit_time")}</li>
