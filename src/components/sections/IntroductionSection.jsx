@@ -29,7 +29,7 @@ function IntroductionSection() {
             <div className="container-slider">
               <img 
                 className="banner-image-home" 
-                src= "/images/background_home.jpg"
+                src= "/images/background_home2.jpeg"
                 alt="Payment" 
                 loading="lazy"
                 

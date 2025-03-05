@@ -622,8 +622,7 @@ function ProfilePage({ user, order_user}) {
               <Cell>
                 {rowData => {
                   const score = rowData.score || rowData.total_score || 0;
-                  const questionCount = rowData.course_info?.questionCount || 180;
-                  return `${score}/${questionCount}`;
+                  return `${score}`;
                 }}
               </Cell>
             </Column>
