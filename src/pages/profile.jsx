@@ -1,7 +1,7 @@
 import PageContainer from "@/components/common/PageContainer";
 import React, { useState, useRef, useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid, SelectPicker, List, Loader, Message, Input } from "rsuite";
+import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid, SelectPicker, List, Loader, Message, Input, Tag } from "rsuite";
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
 import ImageIcon from '@rsuite/icons/Image';
@@ -90,7 +90,8 @@ export async function getServerSideProps({ req, locale, query }) {
   //   headers: req.headers,
   // }, page, 10);
   
-  let order_user = []
+  let order_user = [];
+
   const translation = await serverSideTranslations(
     locale,
     combineListLocales("home", localeItems.profile)
@@ -1182,6 +1183,29 @@ function ProfilePage({ user, order_user}) {
             <p style={{ margin: '0 0 8px', fontSize: '14px', color: 'black', wordBreak: 'break-word' }}>
               {user.email}
             </p>
+            <div className="d-flex justify-content-center align-items-center flex-column gap-1 pt-1">
+              <Tag
+                className=""
+                style={{
+                  background:
+                    user.type === "free" || (user.expiredAt && new Date(user.expiredAt) < new Date())
+                      ? "#10B981"
+                      : "linear-gradient(to bottom right, #f6d365 0%, #fda085 100%)",
+                  color: "white",
+                  borderRadius: "20px",
+                  padding: "0 10px 0 10px",
+                }}
+              >
+                {user.type === "free" || (user.expiredAt && new Date(user.expiredAt) < new Date()) ? "free" : user.type}
+              </Tag>
+
+              {user.type !== "free" && user.expiredAt && new Date(user.expiredAt) >= new Date() && (
+                <p style={{ margin: "0 0 8px", fontSize: "14px", color: "black", wordBreak: "break-word" }}>
+                  (Hạn: {new Date(user.expiredAt).toLocaleDateString("vi-VN")})
+                </p>
+              )}
+            </div>
+
           </div>
 
           <Nav

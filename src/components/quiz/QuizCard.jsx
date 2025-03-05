@@ -15,7 +15,8 @@ function QuizCard({
   description,
   enrollments,
   level,
-  year
+  year,
+  type
 }) {
   const router = useRouter();
 
@@ -56,7 +57,12 @@ function QuizCard({
       </div>
 
       {/* Nút Vào thi */}
-      <div class="d-flex flex-row-reverse p-3 ">
+      <div class="d-flex justify-content-between p-3 align-items-center ">
+        <div>
+          <Tag className="" style={{ background: type === 'free' ? '#10B981' : 'linear-gradient(-45deg, #e81cff 0%, #40c9ff 100% )', color: 'white', borderRadius: "20px", padding: "0 10px 0 10px" }}>
+            {type}
+          </Tag>
+        </div>
         <Tag className="p-2" style={{backgroundColor: '#FF7F75', color: 'white'}}>
           <TouchIcon width={24} height={24} />
           <span class="mx-2" style={{ fontWeight: 'bold' , fontSize: 15}}>Vào thi ngay</span>

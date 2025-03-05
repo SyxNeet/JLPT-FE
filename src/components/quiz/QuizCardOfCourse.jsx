@@ -14,7 +14,8 @@ function QuizCardOfCourse({
   title,
   description,
   quizzes,
-  level
+  level,
+  type
 }) {
   const router = useRouter();
 
@@ -60,8 +61,12 @@ function QuizCardOfCourse({
           <div class="d-flex justify-content-between mt-2 flex-column gap-2" style={{ color: 'gray'}}>
             <div class="d-flex justify-content-center">
               <span className="mx-2">Thời gian: {totalQuestions} phút</span>
-
             </div>
+          </div>
+          <div class="d-flex justify-content-center pt-1">
+            <Tag className="" style={{ background: type === 'free' ? '#10B981' : 'linear-gradient(-45deg, #e81cff 0%, #40c9ff 100% )', color: 'white', borderRadius: "20px", padding: "0 10px 0 10px" }}>
+              {type}
+            </Tag>
           </div>
         </div>
       </div>
@@ -74,7 +79,7 @@ function QuizCardOfCourse({
               key={quiz._id}
               className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
               style={{ width: "80px", height: "80px" }}
-              onClick={() => navigateToQuizDetail(quiz._id)}
+              // onClick={() => navigateToQuizDetail(quiz._id)}
             >
               <TextTruncated lines={2} className="text-center small">
                 {quiz.title}
