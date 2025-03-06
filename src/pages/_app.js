@@ -6,6 +6,7 @@ import { IconContext } from "react-icons";
 import { Provider } from "react-redux";
 import { appWithTranslation } from "next-i18next";
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/router';
 
 import NavigationBar from "@/components/Navigation/NavigationBar";
 import PrivateRoute from "@/components/PrivateRoute";
@@ -52,6 +53,9 @@ const showNav = (pathName) => {
 
 function App({ Component, ...rest }) {
   const { store, props } = wrapper.useWrappedStore(rest);
+  const router = useRouter();
+  const isHomePage = router.pathname === '/';
+  
   useEffect(() => {
     // add Google Analytics
     ReactGA.initialize('G-4NYJ7TMFSP'); // Replace with your Measurement ID
@@ -85,7 +89,7 @@ function App({ Component, ...rest }) {
                 <Component {...props.pageProps} />
               </main>
               <PrivateRoute condition={showNav}>
-                <Footer />
+                <Footer isHomePage={isHomePage} />
                 {/* <FacebookChatPlugin /> */}
               </PrivateRoute>
             </div>

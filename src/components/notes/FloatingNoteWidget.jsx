@@ -338,7 +338,7 @@ const FloatingNoteWidget = () => {
             {filteredNotes.map((note) => (
               <List.Item
                 key={note.id}
-                style={{ padding: '10px', cursor: 'pointer' , backgroundColor: "#ccefdc", borderRadius: "10px", border: "2px solid #02B150"}}
+                style={{ marginBottom: "10px", padding: '10px', cursor: 'pointer' , backgroundColor: "#ccefdc", borderRadius: "10px", border: "2px solid #02B150"}}
                 onClick={() => handleNoteClick(note)}
               >
                 <FlexboxGrid align="middle">
