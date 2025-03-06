@@ -226,26 +226,31 @@ function PaymentPage({user}) {
             </div>
 
             <div className="d-flex justify-content-center align-items-center gap-4">
-              <img
-                style={{ width: "70px" }}
-                loading="lazy"
-                src="/images/messenger.png"
-                alt="Payment"
-              />
-              <img
-                style={{ width: "50px", height: "50px" }}
-                loading="lazy"
-                src="/images/zalo.png"
-                alt="Payment"
-              />
-              <img
-                style={{ width: "70px" }}
-                loading="lazy"
-                src="/images/mail.png"
-                alt="Payment"
-              />
+              <a href="https://m.me/553002184569664" target="_blank" rel="noopener noreferrer">
+                <img
+                  style={{ width: "70px" }}
+                  loading="lazy"
+                  src="/images/messenger.png"
+                  alt="Messenger"
+                />
+              </a>
+              <a href="https://zalo.me/0973189239" target="_blank" rel="noopener noreferrer">
+                <img
+                  style={{ width: "50px", height: "50px" }}
+                  loading="lazy"
+                  src="/images/zalo.png"
+                  alt="Zalo"
+                />
+              </a>
+              <a href="mailto:khodethijlpt@gmail.com" target="_blank" rel="noopener noreferrer">
+                <img
+                  style={{ width: "70px" }}
+                  loading="lazy"
+                  src="/images/mail.png"
+                  alt="Mail"
+                />
+              </a>
             </div>
-
 
             <div className="d-flex justify-content-center gap-4">
               <Button appearance="primary" className="button-type-1" onClick={() => router.back()}>
