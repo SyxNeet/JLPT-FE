@@ -95,7 +95,7 @@ function PaymentPage() {
           <Breadcrumb items={breadcrumbs} />
           <div className="d-flex flex-column gap-3">
             <div className="d-flex justify-content-center">
-              <div className="container-banner" style={{maxWidth: "1080px", maxHeight: "720px"}}>
+              <div className="container-banner">
                 <div className="d-flex flex-column">
                   {/* Image Section */}
                   <img 
