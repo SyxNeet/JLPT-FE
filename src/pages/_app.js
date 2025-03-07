@@ -102,7 +102,7 @@ function App({ Component, ...rest }) {
           left: '20px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '15px',
+          gap: '75px', // Increased gap to accommodate the fixed positions
           zIndex: 998
         }}>
           <SketchCanvasWidget />

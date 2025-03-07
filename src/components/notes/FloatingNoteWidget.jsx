@@ -36,24 +36,9 @@ const FloatingNoteWidget = () => {
     content: ''
   });
   const [isEditing, setIsEditing] = useState(false);
-  const [position, setPosition] = useState({ x: 20, y: window.innerHeight - 100 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [searchTerm, setSearchTerm] = useState('');
 
   const widgetRef = useRef(null);
-
-  // Load position from localStorage on mount
-  useEffect(() => {
-    const savedPosition = localStorage.getItem('noteWidgetPosition');
-    if (savedPosition) {
-      try {
-        setPosition(JSON.parse(savedPosition));
-      } catch (e) {
-        console.error('Failed to parse saved position', e);
-      }
-    }
-  }, []);
 
   // Add click outside handler
   useEffect(() => {
@@ -200,57 +185,6 @@ const FloatingNoteWidget = () => {
     });
   };
 
-  // Drag handlers
-  const handleMouseDown = (e) => {
-    if (e.target.closest('.drag-handle')) {
-      setIsDragging(true);
-      // Calculate the offset between mouse position and widget top-left corner
-      const rect = widgetRef.current.getBoundingClientRect();
-      setDragOffset({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      });
-    }
-  };
-
-  const handleMouseMove = (e) => {
-    if (isDragging) {
-      const newPosition = {
-        x: e.clientX - dragOffset.x,
-        y: e.clientY - dragOffset.y
-      };
-
-      // Keep widget within viewport bounds
-      newPosition.x = Math.max(0, Math.min(window.innerWidth - 80, newPosition.x));
-      newPosition.y = Math.max(0, Math.min(window.innerHeight - 80, newPosition.y));
-
-      setPosition(newPosition);
-    }
-  };
-
-  const handleMouseUp = () => {
-    if (isDragging) {
-      setIsDragging(false);
-      // Save position to localStorage
-      localStorage.setItem('noteWidgetPosition', JSON.stringify(position));
-    }
-  };
-
-  useEffect(() => {
-    if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-    } else {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    }
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging]);
-
   const handleSearchChange = (value) => {
     setSearchTerm(value);
   };
@@ -270,7 +204,6 @@ const FloatingNoteWidget = () => {
     <Panel
       bordered
       style={{
-        
         position: 'absolute',
         bottom: '60px',
         left: 0,
@@ -283,7 +216,7 @@ const FloatingNoteWidget = () => {
         flexDirection: 'column'
       }}
       header={
-        <FlexboxGrid justify="space-between" align="middle" className="drag-handle">
+        <FlexboxGrid justify="space-between" align="middle">
           
           <FlexboxGrid.Item colspan={16}>
             {/* search note here*/}
@@ -402,7 +335,7 @@ const FloatingNoteWidget = () => {
         flexDirection: 'column'
       }}
       header={
-        <FlexboxGrid justify="space-between" align="middle" className="drag-handle">
+        <FlexboxGrid justify="space-between" align="middle">
           <FlexboxGrid.Item>
             <IconButton
               appearance="subtle"
@@ -414,7 +347,6 @@ const FloatingNoteWidget = () => {
           </FlexboxGrid.Item>
           <FlexboxGrid.Item>
             {!isEditing && currentNote && (
-
               <IconButton
               appearance="primary"
               color="green"
@@ -446,7 +378,6 @@ const FloatingNoteWidget = () => {
           </div>
         )}
 
-
         {/* EDITING */}
         {isEditing && (
           <Form
@@ -475,13 +406,11 @@ const FloatingNoteWidget = () => {
       <div
         className="floating-widget"
         ref={widgetRef}
-        onMouseDown={handleMouseDown}
         style={{
           position: 'fixed',
-          left: `${position.x}px`,
-          top: `${position.y}px`,
-          zIndex: 1000,
-          cursor: isDragging ? 'grabbing' : 'grab'
+          left: '20px',
+          bottom: '20px',
+          zIndex: 1000
         }}
       >
         <IconButton
@@ -491,7 +420,6 @@ const FloatingNoteWidget = () => {
           icon={<MdEditNote />}
           style={{width: "50px", height: "50px"}}
           onClick={handleTogglePanel}
-          className="drag-handle"
         />
 
         {isOpen && activePanel === 'list' && renderNoteList()}
