@@ -59,22 +59,49 @@ function PaymentPage({user}) {
   const { package: selectedPackage, paymentMethod } = router.query;
 
   // const [paymentMethod, setPaymentMethod] = useState("Chuyển khoản NH Việt Nam");
-  const exchangeRate = 170;
+  const [exchangeRate, setExchangeRate] = useState(170);
+  const [finalPrice, setFinalPrice] = useState(0);
   const packagePrices = {
     "Gói T7": 835,
     "Gói T7+12": 1335,
     "Gói Trọn Đời": 1835,
   };
 
-  const calculateFinalPrice = () => {
-    const basePrice = packagePrices[selectedPackage];
-    if (paymentMethod === "Chuyển khoản NH Việt Nam" || paymentMethod === "Thanh toán qua Momo") {
-      return Math.round(basePrice * exchangeRate * 0.95);
-    }
-    return basePrice;
-  };
+  useEffect(() => {
+    // Fetch the exchange rate from an API
+    const fetchExchangeRate = async () => {
+      try {
+        const response = await fetch('https://api.exchangerate-api.com/v4/latest/JPY'); // Replace with a real API
+        const data = await response.json();
+        const rate = data.rates.VND;
+        const adjustedRate = Math.round(rate - 1); // Subtract 1 and round to the nearest integer
+        setExchangeRate(adjustedRate);
+      } catch (error) {
+        console.error("Failed to fetch exchange rate:", error);
+      }
+    };
 
-  const finalPrice = calculateFinalPrice();
+    fetchExchangeRate();
+  }, []);
+
+  useEffect(() => {
+    const calculateFinalPrice = () => {
+      const basePrice = packagePrices[selectedPackage];
+      let finalPrice;
+    
+      if (paymentMethod === "Chuyển khoản NH Việt Nam" || paymentMethod === "Thanh toán qua Momo") {
+        finalPrice = basePrice * exchangeRate * 0.95;
+        return Math.ceil(finalPrice / 1000) * 1000; // Làm tròn lên bội số của 1000
+      } else {
+        finalPrice = basePrice;
+        return finalPrice;
+      }
+    
+    };
+
+    setFinalPrice(calculateFinalPrice());
+  }, [selectedPackage, paymentMethod, exchangeRate]);
+
   const currencyUnit = paymentMethod === "Chuyển khoản Yucho" ? "¥" : "VNĐ";
 
   const { t: tContact } = useLocale(localeItems.contact);
@@ -255,7 +282,7 @@ function PaymentPage({user}) {
             <div className="d-flex justify-content-center gap-4">
               <Button appearance="primary" className="button-type-1" onClick={() => router.back()}>
               <span>
-                Qua lại
+                Quay lại
                 </span>
               </Button>
               <Button appearance="primary" className="button-type-2" onClick={() => router.push("/")}>

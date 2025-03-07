@@ -1,3 +1,13 @@
+.footer-homepage {
+  background: linear-gradient(90.06deg, #00B14F 0.05%, rgba(0, 177, 79, 0.5) 99.95%);
+  color: #fff;
+}
+
+.footer-default {
+  background: #fff;
+  color: #000;
+}
+
 .intro-section {
   .intro-img {
     width: 500px !important;
@@ -5,7 +15,7 @@
     max-width: 100%;
   }
   .intro-text-large {
-    font-size: 71px; // default size
+    font-size: 65px; // default size
     font-weight: 700;
     line-height: 83.2px;
     letter-spacing: 0%;
@@ -18,7 +28,7 @@
     }
   }
   .intro-text-medium {
-    font-size: 44px; // default size
+    font-size: 40px; // default size
     font-weight: 400;
     line-height: 83.2px;
     letter-spacing: 0%;
@@ -31,7 +41,7 @@
     }
   }
   .intro-text-small {
-    font-size: 27px; // default size
+    font-size: 24px; // default size
     font-weight: 400;
     line-height: 31.64px;
     letter-spacing: 0%;
@@ -68,8 +78,8 @@
 .custom-button {
   border: 1px solid white;
   font-size: 30px;
-  width: 500px;
-  height: 100px;
+  width: 350px;
+  height: 80px;
   background: linear-gradient(269.99deg, #4A77F1 0.01%, #426DE1 50%, #4A77F1 99.99%);
   @media (max-width: 768px) {
     width: 350px; // smaller size for tablets
@@ -83,10 +93,10 @@
   }
   .button-text-large {
     font-weight: 400;
-    font-size: 40px;
+    font-size: 28px;
     line-height: 31.64px;
     letter-spacing: 0%;
-    padding-left: 50px;
+    padding-left: 30px;
     color: white;
     @media (max-width: 768px) {
       font-size: 30px; // smaller size for tablets
@@ -102,8 +112,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 80px;
-    height: 80px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     color: black;
     @media (max-width: 768px) {
@@ -208,12 +218,12 @@
 
 /* Mặc định header trong suốt */
 .header-transparent {
-  background-color: transparent;
+  background-color: transparent !important;
 }
 
 /* Khi cuộn xuống, header có màu xanh */
 .navbar {
-  background-color: rgba(0, 177, 79, 0.9) !important; /* Màu xanh với độ trong suốt */
+  background-color: rgba(0, 177, 79, 0.9); /* Màu xanh với độ trong suốt */
 }
 
 .nav-item-custom:hover {
@@ -223,7 +233,7 @@
 }
 
 .nav-item-login:hover {
-  background-color: #fff !important; /* Nền mờ trắng */
+  background-color: #CCEFDC !important; /* Nền mờ trắng */
   color: #ffffff !important; /* Màu chữ */
   transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
 }

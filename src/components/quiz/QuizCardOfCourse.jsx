@@ -54,8 +54,11 @@ function QuizCardOfCourse({
             >
               <TextTruncated lines={3}>{title}</TextTruncated>
             </NavLink>
-            <div class="d-flex">
+            {/* <div class="d-flex">
               <span class="mx-2" style={{ fontWeight: 'bold'}}>{description}</span>
+            </div> */}
+            <div class="d-flex">
+              <span class="mx-2" style={{ fontWeight: 'bold'}}>文字．語彙ー読解ー聴解</span>
             </div>
           </div>
           <div class="d-flex justify-content-between mt-2 flex-column gap-2" style={{ color: 'gray'}}>
@@ -81,8 +84,8 @@ function QuizCardOfCourse({
               style={{ width: "80px", height: "80px" }}
               onClick={() => navigateToQuizDetail(quiz._id)}
             >
-              <TextTruncated lines={2} className="text-center small">
-                {quiz.title}
+              <TextTruncated lines={2} className="text-center small" >
+                <span style={{color: "#00B14F", fontWeight: "700", fontSize: "24px"}}>{quiz.title}</span> 
               </TextTruncated>
             </div>
           ))
