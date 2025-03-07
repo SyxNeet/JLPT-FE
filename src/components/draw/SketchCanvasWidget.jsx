@@ -24,7 +24,7 @@ import {
   MdOutlineGestureOutlined,
   MdCheck
 } from 'react-icons/md';
-import { BiRectangle, BiCircle, BiPencil, BiText } from 'react-icons/bi';
+import { BiRectangle, BiCircle, BiPencil, BiText, BiHighlight } from 'react-icons/bi';
 import { FaRegSquare } from 'react-icons/fa';
 import { TbLine } from 'react-icons/tb';
 import ClientOnly from '@/components/ClientOnly';
@@ -34,6 +34,7 @@ const SketchCanvasWidget = () => {
   const [strokeWidth, setStrokeWidth] = useState(4);
   const [strokeColor, setStrokeColor] = useState("#000000");
   const [eraserMode, setEraserMode] = useState(false);
+  const [eraserWidth, setEraserWidth] = useState(8); // Dedicated width for eraser
   const [isLoading, setIsLoading] = useState(false);
   
   // Tool selection and positions
@@ -67,6 +68,7 @@ const SketchCanvasWidget = () => {
     { id: 'pen', icon: <BiPencil />, tooltip: 'Pen Tool' },
     { id: 'eraser', icon: <MdFormatPaint />, tooltip: 'Eraser Tool' },
     { id: 'text', icon: <BiText />, tooltip: 'Text Tool' },
+    { id: 'highlight', icon: <BiHighlight />, tooltip: 'Highlighter' },
     { id: 'line', icon: <TbLine />, tooltip: 'Line Tool' },
     { id: 'rectangle', icon: <BiRectangle />, tooltip: 'Rectangle' },
     { id: 'circle', icon: <BiCircle />, tooltip: 'Circle' },
@@ -87,6 +89,11 @@ const SketchCanvasWidget = () => {
 
   // Add state for color picker popup
   const [showColorPicker, setShowColorPicker] = useState(false);
+
+  // Add highlight mode state
+  const [highlightMode, setHighlightMode] = useState(false);
+  const [highlightColor, setHighlightColor] = useState('rgba(255, 255, 0, 0.5)'); // Semi-transparent yellow
+  const [highlightWidth, setHighlightWidth] = useState(20);
 
   // Load saved toolbar position and canvas data
   useEffect(() => {
@@ -194,54 +201,58 @@ const SketchCanvasWidget = () => {
 
   // Define handleUndo and handleRedo with useCallback at the top level before using them
   const handleUndo = useCallback(() => {
-    if (history.length === 0) {
-      if (canvasRef.current) {
-        canvasRef.current.undo();
-        // Need to define saveCanvasData first too
+    // Handle shape/text undo
+    if (history.length > 0) {
+      const lastState = history[history.length - 1];
+      setRedoStack(prevRedoStack => [...prevRedoStack, { shapes: [...shapes], textItems: [...textItems] }]);
+      setShapes(lastState.shapes);
+      setTextItems(lastState.textItems);
+      setHistory(prevHistory => prevHistory.slice(0, -1));
+    } 
+    // Handle freehand drawing undo
+    else if (canvasRef.current) {
+      canvasRef.current.undo();
+      // Save the updated canvas paths to localStorage
+      setTimeout(() => {
         if (canvasRef.current) {
-          try {
-            canvasRef.current.exportPaths().then(canvasData => {
-              localStorage.setItem('sketchCanvasData', JSON.stringify(canvasData));
+          canvasRef.current.exportPaths()
+            .then(paths => {
+              localStorage.setItem('sketchCanvasData', JSON.stringify(paths));
+            })
+            .catch(error => {
+              console.error("Error saving canvas data:", error);
             });
-          } catch (error) {
-            console.error("Error saving canvas data:", error);
-          }
         }
-      }
-      return;
+      }, 50); // Small delay to ensure canvas has updated
     }
-    
-    const lastState = history[history.length - 1];
-    setRedoStack([...redoStack, { shapes: [...shapes], textItems: [...textItems] }]);
-    setShapes(lastState.shapes);
-    setTextItems(lastState.textItems);
-    setHistory(history.slice(0, -1));
-  }, [history, redoStack, shapes, textItems]);
+  }, [history, shapes, textItems]);
   
   const handleRedo = useCallback(() => {
-    if (redoStack.length === 0) {
-      if (canvasRef.current) {
-        canvasRef.current.redo();
-        // Need to define saveCanvasData inline here too
+    // Handle shape/text redo
+    if (redoStack.length > 0) {
+      const nextState = redoStack[redoStack.length - 1];
+      setHistory(prevHistory => [...prevHistory, { shapes: [...shapes], textItems: [...textItems] }]);
+      setShapes(nextState.shapes);
+      setTextItems(nextState.textItems);
+      setRedoStack(prevRedoStack => prevRedoStack.slice(0, -1));
+    } 
+    // Handle freehand drawing redo
+    else if (canvasRef.current) {
+      canvasRef.current.redo();
+      // Save the updated canvas paths to localStorage
+      setTimeout(() => {
         if (canvasRef.current) {
-          try {
-            canvasRef.current.exportPaths().then(canvasData => {
-              localStorage.setItem('sketchCanvasData', JSON.stringify(canvasData));
+          canvasRef.current.exportPaths()
+            .then(paths => {
+              localStorage.setItem('sketchCanvasData', JSON.stringify(paths));
+            })
+            .catch(error => {
+              console.error("Error saving canvas data:", error);
             });
-          } catch (error) {
-            console.error("Error saving canvas data:", error);
-          }
         }
-      }
-      return;
+      }, 50); // Small delay to ensure canvas has updated
     }
-    
-    const nextState = redoStack[redoStack.length - 1];
-    setHistory([...history, { shapes: [...shapes], textItems: [...textItems] }]);
-    setShapes(nextState.shapes);
-    setTextItems(nextState.textItems);
-    setRedoStack(redoStack.slice(0, -1));
-  }, [history, redoStack, shapes, textItems]);
+  }, [redoStack, shapes, textItems]);
 
   // Define saveCanvasData as a useCallback function too
   const saveCanvasData = useCallback(async () => {
@@ -347,7 +358,11 @@ const SketchCanvasWidget = () => {
     }
     ctx.stroke();
   };
-
+  // Toggle color picker visibility
+  const toggleColorPicker = () => {
+    setShowColorPicker(!showColorPicker);
+  };
+  
   // Preview shape while drawing
   const previewShape = useCallback((e) => {
     if (!drawingShape || !shapeCanvasRef.current) return;
@@ -603,47 +618,62 @@ const SketchCanvasWidget = () => {
     // Update canvas events based on selected tool
     switch (toolId) {
       case 'pen':
+        // Turn off eraser mode
+        if (eraserMode && canvasRef.current) {
+          canvasRef.current.eraseMode(false);
+        }
         setEraserMode(false);
+        setHighlightMode(false);
         setCanvasEvents({
           canDraw: true,
           canAddShapes: false,
           canAddText: false
         });
-        if (canvasRef.current) {
-          canvasRef.current.eraseMode(false);
-        }
         break;
       
       case 'eraser':
+        // Explicitly turn on eraser mode
         setEraserMode(true);
+        setHighlightMode(false);
         setCanvasEvents({
           canDraw: true,
           canAddShapes: false,
           canAddText: false
         });
+        // Ensure we activate eraser mode on the canvas
         if (canvasRef.current) {
           canvasRef.current.eraseMode(true);
         }
         break;
-      
-      case 'text':
+        
+      case 'highlight':
+        if (eraserMode && canvasRef.current) {
+          canvasRef.current.eraseMode(false);
+        }
         setEraserMode(false);
+        setHighlightMode(true);
         setCanvasEvents({
-          canDraw: false,
+          canDraw: true,
           canAddShapes: false,
-          canAddText: true
+          canAddText: false
         });
         break;
-        
+      
+      case 'text':
       case 'line':
       case 'rectangle':
       case 'circle':
       case 'square':
+        // Turn off eraser mode when switching to any other tool
+        if (eraserMode && canvasRef.current) {
+          canvasRef.current.eraseMode(false);
+        }
         setEraserMode(false);
+        setHighlightMode(false);
         setCanvasEvents({
-          canDraw: false,
-          canAddShapes: true,
-          canAddText: false
+          canDraw: toolId === 'text' ? false : false,
+          canAddShapes: ['line', 'rectangle', 'circle', 'square'].includes(toolId),
+          canAddText: toolId === 'text'
         });
         break;
         
@@ -652,20 +682,23 @@ const SketchCanvasWidget = () => {
     }
   };
   
-  // Toggle color picker visibility
-  const toggleColorPicker = () => {
-    setShowColorPicker(!showColorPicker);
-  };
-
-  // Handle color change - updated version
+  // Apply eraser mode when the active state changes or when canvasRef changes
+  useEffect(() => {
+    if (canvasRef.current && eraserMode) {
+      // Ensure eraser mode is activated whenever the ref or mode changes
+      canvasRef.current.eraseMode(true);
+    }
+  }, [canvasRef.current, eraserMode, active]);
+  
+  // Fix: Modify handleColorChange to better handle eraser mode
   const handleColorChange = (color) => {
     setStrokeColor(color);
     setShowColorPicker(false);
     
-    // If in eraser mode, switch back to current tool
-    if (eraserMode && canvasRef.current) {
-      canvasRef.current.eraseMode(false);
+    // If in eraser mode, switch back to pen mode
+    if (eraserMode) {
       setEraserMode(false);
+      selectTool('pen'); // This will properly reset the canvas states
     }
   };
 
@@ -772,8 +805,15 @@ const SketchCanvasWidget = () => {
               
               <ReactSketchCanvas
                 ref={canvasRef}
-                strokeWidth={strokeWidth}
-                strokeColor={strokeColor}
+                strokeWidth={
+                  eraserMode ? eraserWidth : 
+                  highlightMode ? highlightWidth : 
+                  strokeWidth
+                }
+                strokeColor={
+                  highlightMode ? highlightColor : 
+                  strokeColor
+                }
                 backgroundImage=""
                 exportWithBackgroundImage={false}
                 canvasColor="transparent"
@@ -957,6 +997,27 @@ const SketchCanvasWidget = () => {
                 </>
               )}
               
+              {/* Highlighter width slider - Show when highlight is active */}
+              {highlightMode && (
+                <>
+                  <Divider style={{ margin: '5px 0' }} />
+                  <div style={{ width: '100%' }}>
+                    <p style={{ fontSize: '10px', textAlign: 'center', margin: '0 0 2px 0' }}>
+                      Highlight: {highlightWidth}
+                    </p>
+                    <Slider
+                      value={highlightWidth}
+                      onChange={value => setHighlightWidth(value)}
+                      min={5}
+                      max={50}
+                      step={1}
+                      vertical={false}
+                      style={{ width: '100%' }}
+                    />
+                  </div>
+                </>
+              )}
+              
               <Divider style={{ margin: '5px 0' }} />
               
               {/* New color picker with popup */}
@@ -1020,21 +1081,23 @@ const SketchCanvasWidget = () => {
                 )}
               </div>
               
-              {/* Stroke width slider */}
-              <div style={{ width: '100%' }}>
-                <p style={{ fontSize: '10px', textAlign: 'center', margin: '0 0 2px 0' }}>
-                  Width: {strokeWidth}
-                </p>
-                <Slider
-                  value={strokeWidth}
-                  onChange={value => setStrokeWidth(value)}
-                  min={1}
-                  max={20}
-                  step={1}
-                  vertical={false}
-                  style={{ width: '100%' }}
-                />
-              </div>
+              {/* Stroke width slider - hide when eraser or highlighter is active */}
+              {!eraserMode && !highlightMode && (
+                <div style={{ width: '100%' }}>
+                  <p style={{ fontSize: '10px', textAlign: 'center', margin: '0 0 2px 0' }}>
+                    Width: {strokeWidth}
+                  </p>
+                  <Slider
+                    value={strokeWidth}
+                    onChange={value => setStrokeWidth(value)}
+                    min={1}
+                    max={20}
+                    step={1}
+                    vertical={false}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+              )}
             </div>
           </div>
         )}
