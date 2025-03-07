@@ -9,7 +9,8 @@ import {
   Tooltip,
   Whisper,
   Divider,
-  Input
+  Input,
+  Popover
 } from 'rsuite';
 import { 
   MdBrush, 
@@ -59,6 +60,7 @@ const SketchCanvasWidget = () => {
   const shapeCanvasRef = useRef(null);
   const textInputRef = useRef(null);
   const containerRef = useRef(null);
+  const colorPickerRef = useRef(null);
   
   // Tools array
   const tools = [
@@ -82,6 +84,9 @@ const SketchCanvasWidget = () => {
     canAddShapes: false,
     canAddText: false
   });
+
+  // Add state for color picker popup
+  const [showColorPicker, setShowColorPicker] = useState(false);
 
   // Load saved toolbar position and canvas data
   useEffect(() => {
@@ -186,6 +191,110 @@ const SketchCanvasWidget = () => {
       textInputRef.current.focus();
     }
   }, [isPlacingText]);
+
+  // Define handleUndo and handleRedo with useCallback at the top level before using them
+  const handleUndo = useCallback(() => {
+    if (history.length === 0) {
+      if (canvasRef.current) {
+        canvasRef.current.undo();
+        // Need to define saveCanvasData first too
+        if (canvasRef.current) {
+          try {
+            canvasRef.current.exportPaths().then(canvasData => {
+              localStorage.setItem('sketchCanvasData', JSON.stringify(canvasData));
+            });
+          } catch (error) {
+            console.error("Error saving canvas data:", error);
+          }
+        }
+      }
+      return;
+    }
+    
+    const lastState = history[history.length - 1];
+    setRedoStack([...redoStack, { shapes: [...shapes], textItems: [...textItems] }]);
+    setShapes(lastState.shapes);
+    setTextItems(lastState.textItems);
+    setHistory(history.slice(0, -1));
+  }, [history, redoStack, shapes, textItems]);
+  
+  const handleRedo = useCallback(() => {
+    if (redoStack.length === 0) {
+      if (canvasRef.current) {
+        canvasRef.current.redo();
+        // Need to define saveCanvasData inline here too
+        if (canvasRef.current) {
+          try {
+            canvasRef.current.exportPaths().then(canvasData => {
+              localStorage.setItem('sketchCanvasData', JSON.stringify(canvasData));
+            });
+          } catch (error) {
+            console.error("Error saving canvas data:", error);
+          }
+        }
+      }
+      return;
+    }
+    
+    const nextState = redoStack[redoStack.length - 1];
+    setHistory([...history, { shapes: [...shapes], textItems: [...textItems] }]);
+    setShapes(nextState.shapes);
+    setTextItems(nextState.textItems);
+    setRedoStack(redoStack.slice(0, -1));
+  }, [history, redoStack, shapes, textItems]);
+
+  // Define saveCanvasData as a useCallback function too
+  const saveCanvasData = useCallback(async () => {
+    if (canvasRef.current) {
+      try {
+        const canvasData = await canvasRef.current.exportPaths();
+        localStorage.setItem('sketchCanvasData', JSON.stringify(canvasData));
+      } catch (error) {
+        console.error("Error saving canvas data:", error);
+      }
+    }
+  }, []);
+
+  // Add keyboard shortcuts
+  useEffect(() => {
+    if (active) {
+      const handleKeyDown = (e) => {
+        // Undo: Ctrl+Z
+        if (e.ctrlKey && e.key === 'z') {
+          e.preventDefault();
+          handleUndo();
+        }
+        
+        // Redo: Ctrl+Y or Ctrl+Shift+Z
+        if ((e.ctrlKey && e.key === 'y') || (e.ctrlKey && e.shiftKey && e.key === 'z')) {
+          e.preventDefault();
+          handleRedo();
+        }
+        
+        // Escape key to close color picker
+        if (e.key === 'Escape' && showColorPicker) {
+          setShowColorPicker(false);
+        }
+      };
+      
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [active, handleUndo, handleRedo, showColorPicker]);
+
+  // Click outside handler for color picker
+  useEffect(() => {
+    if (showColorPicker) {
+      const handleClickOutside = (e) => {
+        if (colorPickerRef.current && !colorPickerRef.current.contains(e.target)) {
+          setShowColorPicker(false);
+        }
+      };
+      
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [showColorPicker]);
 
   // Draw a shape on the context
   const drawShape = (ctx, shape) => {
@@ -399,40 +508,6 @@ const SketchCanvasWidget = () => {
     }
   };
 
-  // Handle undo functionality
-  const handleUndo = () => {
-    if (history.length === 0) {
-      if (canvasRef.current) {
-        canvasRef.current.undo();
-        saveCanvasData();
-      }
-      return;
-    }
-    
-    const lastState = history[history.length - 1];
-    setRedoStack([...redoStack, { shapes: [...shapes], textItems: [...textItems] }]);
-    setShapes(lastState.shapes);
-    setTextItems(lastState.textItems);
-    setHistory(history.slice(0, -1));
-  };
-  
-  // Handle redo functionality
-  const handleRedo = () => {
-    if (redoStack.length === 0) {
-      if (canvasRef.current) {
-        canvasRef.current.redo();
-        saveCanvasData();
-      }
-      return;
-    }
-    
-    const nextState = redoStack[redoStack.length - 1];
-    setHistory([...history, { shapes: [...shapes], textItems: [...textItems] }]);
-    setShapes(nextState.shapes);
-    setTextItems(nextState.textItems);
-    setRedoStack(redoStack.slice(0, -1));
-  };
-
   // Toggle drawing mode
   const toggleDrawMode = () => {
     if (!active) {
@@ -577,9 +652,15 @@ const SketchCanvasWidget = () => {
     }
   };
   
-  // Handle color change - Fix: Properly update color for all tools
+  // Toggle color picker visibility
+  const toggleColorPicker = () => {
+    setShowColorPicker(!showColorPicker);
+  };
+
+  // Handle color change - updated version
   const handleColorChange = (color) => {
     setStrokeColor(color);
+    setShowColorPicker(false);
     
     // If in eraser mode, switch back to current tool
     if (eraserMode && canvasRef.current) {
@@ -642,17 +723,6 @@ const SketchCanvasWidget = () => {
       freehandImg.src = freehandImage;
     } catch (e) {
       console.error('Error exporting canvas:', e);
-    }
-  };
-
-  const saveCanvasData = async () => {
-    if (canvasRef.current) {
-      try {
-        const canvasData = await canvasRef.current.exportPaths();
-        localStorage.setItem('sketchCanvasData', JSON.stringify(canvasData));
-      } catch (error) {
-        console.error("Error saving canvas data:", error);
-      }
     }
   };
 
@@ -851,10 +921,14 @@ const SketchCanvasWidget = () => {
               
               <Divider style={{ margin: '5px 0' }} />
               
-              {/* History actions */}
+              {/* History actions with shortcut tooltips */}
               <div className="tool-row">
-                <IconButton icon={<MdUndo />} onClick={handleUndo} size="xs" style={{ width: '40px' }} />
-                <IconButton icon={<MdRedo />} onClick={handleRedo} size="xs" style={{ width: '40px' }} />
+                <Whisper placement="left" trigger="hover" speaker={<Tooltip>Undo (Ctrl+Z)</Tooltip>}>
+                  <IconButton icon={<MdUndo />} onClick={handleUndo} size="xs" style={{ width: '40px' }} />
+                </Whisper>
+                <Whisper placement="left" trigger="hover" speaker={<Tooltip>Redo (Ctrl+Y)</Tooltip>}>
+                  <IconButton icon={<MdRedo />} onClick={handleRedo} size="xs" style={{ width: '40px' }} />
+                </Whisper>
               </div>
               
               {/* File actions */}
@@ -885,29 +959,65 @@ const SketchCanvasWidget = () => {
               
               <Divider style={{ margin: '5px 0' }} />
               
-              {/* Color picker - with better active state visualization */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: '4px',
-                marginBottom: '8px'
-              }}>
-                {colorOptions.map(color => (
+              {/* New color picker with popup */}
+              <div style={{ position: 'relative', textAlign: 'center', marginBottom: '8px' }}>
+                <Whisper placement="top" trigger="hover" speaker={<Tooltip>Current Color</Tooltip>}>
                   <div
-                    key={color}
-                    onClick={() => handleColorChange(color)}
+                    ref={colorPickerRef}
+                    onClick={toggleColorPicker}
                     style={{
-                      width: '18px',
-                      height: '18px',
-                      backgroundColor: color,
+                      width: '20px',
+                      height: '20px',
+                      backgroundColor: strokeColor,
                       borderRadius: '50%',
                       cursor: 'pointer',
-                      border: color === strokeColor ? '2px solid #333' : '1px solid #ddd',
-                      boxShadow: color === strokeColor ? '0 0 3px rgba(0,0,0,0.5)' : 'none',
-                      margin: '0 auto'
+                      boxShadow: '0 0 3px rgba(0,0,0,0.5)',
+                      margin: '0 auto',
+                      position: 'relative'
                     }}
-                  />
-                ))}
+                  >
+                  </div>
+                </Whisper>
+                
+                {/* Color picker popup */}
+                {showColorPicker && (
+                  <div 
+                    style={{
+                      position: 'absolute',
+                      top: '40px',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      backgroundColor: 'white',
+                      border: '1px solid #ddd',
+                      borderRadius: '4px',
+                      padding: '8px',
+                      boxShadow: '0 2px 10px rgba(0,0,0,0.2)',
+                      zIndex: 1011
+                    }}
+                  >
+                    <div style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(4, 1fr)',
+                      gap: '6px',
+                    }}>
+                      {colorOptions.map(color => (
+                        <div
+                          key={color}
+                          onClick={() => handleColorChange(color)}
+                          style={{
+                            width: '22px',
+                            height: '22px',
+                            backgroundColor: color,
+                            borderRadius: '50%',
+                            cursor: 'pointer',
+                            border: color === strokeColor ? '2px solid #333' : '1px solid #ddd',
+                            boxShadow: color === strokeColor ? '0 0 3px rgba(0,0,0,0.5)' : 'none'
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
               
               {/* Stroke width slider */}
