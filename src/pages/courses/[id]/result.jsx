@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import PageContainer from "@/components/common/PageContainer";
 import Breadcrumb, {
   breadcrumbItems,
@@ -15,15 +15,16 @@ import {
   setQuizData,
 } from "@/redux/exam/examSlice";
 import Question from "@/components/quiz/Question";
-import { Message, Tag, Button, Modal, ButtonGroup, ButtonToolbar } from "rsuite";
+import { Message, Tag, Button, Modal, ButtonGroup, ButtonToolbar, Table } from "rsuite";
 import { formatToPercentage } from "@/utils/stringUtils";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import useLocale from "@/hooks/useLocale";
-import { Tabs, Tab, Card } from "rsuite";
+import { Tabs, Tab, Card, Loader } from "rsuite";
 import Image from "next/image";
 import { useRouter } from 'next/router';
 import CustomModal from "@/components/common/CustomModal";
+import quizService from "@/services/quizService";
 
 const breadcrumbs = [
   {
@@ -78,14 +79,32 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
   const { t: tResult } = useLocale(localeItems.quizResult);
   const [activeTab, setActiveTab] = useState(0); // Track active tab
   const [showResults, setShowResults] = useState(true); // Control results visibility
+  const [showAnalysis, setShowAnalysis] = useState(false); // Control analysis visibility
   const [showConfirmModal, setShowConfirmModal] = useState(false); // Control retry confirmation modal
+  const [analysisData, setAnalysisData] = useState(null); // Store analysis data
+  const [isLoadingAnalysis, setIsLoadingAnalysis] = useState(false); // Loading state for analysis
   const router = useRouter();
   const courseId = router.query.id;
   const [isRedirecting, setIsRedirecting] = useState(false);
-  console.log("fullQuiz", fullQuiz);
+  
   const quizData = useMemo(() => {
     return fullQuiz?.detail_quizzes?.[activeTab]?.exam || [];
   }, [activeTab, fullQuiz]);
+
+  // Fetch analysis data
+  const fetchAnalysisData = async () => {
+    try {
+      setIsLoadingAnalysis(true);
+      const data = await quizService.getCourseExamAnswerAnalyze(
+        fullQuiz?.id || courseId
+      );
+      setAnalysisData(data);
+      setIsLoadingAnalysis(false);
+    } catch (error) {
+      console.error("Error fetching analysis data:", error);
+      setIsLoadingAnalysis(false);
+    }
+  };
 
   // Handle exam retry
   const handleRetryExam = () => {
@@ -102,6 +121,138 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
   const toggleResultsVisibility = () => {
     setShowResults(!showResults);
   };
+
+  // Toggle analysis view
+  const toggleAnalysisView = () => {
+    if (!showAnalysis && !analysisData) {
+      fetchAnalysisData();
+    }
+    setShowAnalysis(!showAnalysis);
+    // Hide results when showing analysis and vice versa
+    if (!showAnalysis) {
+      setShowResults(false);
+    }
+  };
+
+  // Updated Analysis Table Component with better borders
+const KnowledgeAnalysisTable = ({ data }) => {
+  if (!data) return null;
+  
+  // Prepare data for display with rowspans
+  const tableData = [];
+  let totalRows = 0;
+  
+  // Process the data to create flat structure with rowspan information
+  data.forEach(section => {
+    if (section.analyzeReport && section.analyzeReport.length > 0) {
+      const rowspan = section.analyzeReport.length;
+      
+      section.analyzeReport.forEach((report, idx) => {
+        tableData.push({
+          ...report,
+          quizTitle: section.quiz.title,
+          isFirstInSection: idx === 0,
+          rowspan: idx === 0 ? rowspan : 0, // Only first row gets rowspan
+        });
+      });
+      
+      totalRows += rowspan;
+    } else {
+      // Even if no reports, add the section
+      tableData.push({
+        quizTitle: section.quiz.title,
+        isFirstInSection: true,
+        rowspan: 1,
+        group: "-",
+        score: 0,
+        totalCorrectAnswer: 0,
+        totalSkipAnswer: 0
+      });
+      
+      totalRows += 1;
+    }
+  });
+  
+  return (
+    <div className="d-flex justify-content-center mt-4">
+      <Card width={800}>   
+        <table className="table analysis-table">
+          <thead>
+            <tr>
+              <th style={{ width: '20%' }}>Phần thi</th>
+              <th style={{ width: '30%' }}>Mondai</th>
+              <th style={{ width: '15%' }}>Điểm số</th>
+              <th style={{ width: '17.5%' }}>Số câu đúng</th>
+              <th style={{ width: '17.5%' }}>Số câu bỏ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tableData.map((row, idx) => (
+              <tr key={`row-${idx}`}>
+                {/* Only show quiz title for the first row in each section */}
+                {row.isFirstInSection && (
+                  <td rowSpan={row.rowspan} className="align-middle section-cell">
+                    <strong>{row.quizTitle}</strong>
+                  </td>
+                )}
+                <td>{row.group}</td>
+                <td className="text-center">{row.score}</td>
+                <td className="text-center">{row.totalCorrectAnswer}</td>
+                <td className="text-center">{row.totalSkipAnswer}</td>
+              </tr>
+            ))}
+            
+            {/* If there's no data, show a message */}
+            {tableData.length === 0 && (
+              <tr>
+                <td colSpan={5} className="text-center py-3">
+                  Không có dữ liệu phân tích
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        
+        {/* Enhanced CSS for table borders */}
+        <style jsx global>{`
+          .analysis-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid #ddd;
+          }
+          .analysis-table th, 
+          .analysis-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+          }
+          .analysis-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 2px solid #ddd;
+          }
+          .analysis-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+          }
+          .analysis-table tr:hover {
+            background-color: #f5f5f5;
+          }
+          .align-middle {
+            vertical-align: middle;
+          }
+          .section-cell {
+            background-color: #e9f7f0;
+            border-right: 2px solid #ddd;
+          }
+          .text-center {
+            text-align: center;
+          }
+        `}</style>
+      </Card>
+    </div>
+  );
+};
 
   const ExamResultCard = ({ fullQuiz}) => {
     // Use actual data from fullQuiz instead of mock data
@@ -251,20 +402,37 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
             </Button>
             <Button 
               appearance="primary" 
-              color="blue"
+              color={showAnalysis ? "orange" : "blue"}
+              onClick={toggleAnalysisView}
             >
-              Phân tích kiến thức
+              {showAnalysis ? "Ẩn phân tích" : "Phân tích kiến thức"}
             </Button>
             <Button 
               appearance="primary" 
               color={showResults ? "orange" : "cyan"}
               onClick={toggleResultsVisibility}
+              disabled={showAnalysis} // Disable when showing analysis
             >
               {showResults ? "Ẩn đáp án chi tiết" : "Hiện đáp án chi tiết"}
             </Button>
           </ButtonGroup>
         </ButtonToolbar>
       </div>
+
+      {/* Knowledge Analysis Section */}
+      {showAnalysis && (
+        isLoadingAnalysis ? (
+          <div className="d-flex justify-content-center mt-4">
+            <Card width={800}>
+              <div className="text-center p-5">
+                <Loader size="md" content="Đang tải dữ liệu phân tích..." vertical />
+              </div>
+            </Card>
+          </div>
+        ) : (
+          <KnowledgeAnalysisTable data={analysisData} />
+        )
+      )}
 
       {/* kết quả thi - Only show if showResults is true */}
       {showResults && (
