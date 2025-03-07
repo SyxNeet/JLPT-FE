@@ -6,17 +6,10 @@ import { localeItems } from "@/config/localeConfig";
 
 function Footer({ isHomePage }) {
   const { t: tFooter } = useTranslation(localeItems.footer);
-  
-  const footerStyle = isHomePage ? {
-    background: 'linear-gradient(90.06deg, #00B14F 0.05%, rgba(0, 177, 79, 0.5) 99.95%) !important',
-    color: '#fff'
-  } : {
-    background: '#fff'
-  };
 
   return (
-    <footer className="footer-container">
-      <div className="text-center py-2 text-14" style={footerStyle}>
+    <footer className={`footer-container ${isHomePage ? "footer-homepage" : "footer-default"}`}>
+      <div className="text-center py-2 text-14">
         <Container>
           <Row>
             <Col xs={24}>

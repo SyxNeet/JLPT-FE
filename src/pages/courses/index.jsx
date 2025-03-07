@@ -165,18 +165,40 @@ function SourcesPage({ query }) {
     }
   };
 
+  const [isSearchButtonDisabled, setIsSearchButtonDisabled] = useState(true);
+  const [showSourceList, setShowSourceList] = useState(false);
+
   const handleChangeLevel = async (value) => {
     setSelectedLevel(value);
-    setCourseListQuery((query) => ({ ...query, level: value, page: 1 }));
-
+    setIsSearchButtonDisabled(!value);
+  
     const availableYears = await fetchAvailableYears(value);
     const yearOptions = availableYears.map((year) => ({ label: year.toString(), value: year.toString() }));
     setYearOptions(yearOptions);
   };
-
+  
   const handleChangeYear = (value) => {
     setSelectedYear(value);
-    setCourseListQuery((query) => ({ ...query, year: value, page: 1 }));
+  };
+  
+  const handleSearchButtonClick = () => {
+    if (!selectedLevel) {
+      alert("Vui lòng chọn level trước khi tìm kiếm.");
+      return;
+    }
+    setShowSourceList(true);
+    setCourseListQuery((query) => {
+      const newQuery = { ...query, level: selectedLevel, page: 1 };
+      if (selectedYear) {
+        newQuery.year = selectedYear;
+      } else {
+        delete newQuery.year; // Remove the year parameter if no year is selected
+      }
+      return newQuery;
+    });
+  
+    // Reset state after search
+    setSelectedYear(null);
   };
 
   const filterBoxFooter = () => {
@@ -355,19 +377,27 @@ function SourcesPage({ query }) {
               data={levelOptions}
               value={selectedLevel}
               onChange={handleChangeLevel}
-              placeholder="Select Level"
-              style={{ width: 400 }}
+              placeholder="Chọn cấp độ"
+              style={{ width: 300 }}
             />
             <SelectPicker
               data={yearOptions}
               value={selectedYear}
               onChange={handleChangeYear}
-              placeholder="Select Year"
-              style={{ width: 400 }}
+              placeholder="Chọn năm thi"
+              style={{ width: 300 }}
             />
+            <Button onClick={handleSearchButtonClick} disabled={isSearchButtonDisabled} style={{width: "300px", background: "#FF3939", color: "white", }}>Tìm kiếm</Button>
         </Content>
       </div>
       
+      <Content className="container mt-3 mb-5">
+        <Row className="d-flex justify-content-center" >
+          <Col xs={24} md={24} lg={18}>
+            <div className="ps-lg-3">{renderTrendingCourceList()}</div>
+          </Col>
+        </Row>
+      </Content>
       
       <div className="pt-4 pb-3 bg-white d-flex justify-content-center align-items-center" style={{height: '150px'}}>
         <p style={{fontSize: 'xx-large', fontWeight: 'bold'}}>Kho đề thi JLPT Các Năm</p>
@@ -376,19 +406,10 @@ function SourcesPage({ query }) {
       <Content className="container mt-3 mb-5">
         <Row className="d-flex justify-content-center" >
           <Col xs={24} md={24} lg={18}>
-            <div className="ps-lg-3">{renderTrendingCourceList()}</div>
+            <div className="ps-lg-3">{ showSourceList && renderSourceList()}</div>
           </Col>
         </Row>
       </Content>
-
-      {/* <Content className="container mt-3 mb-5">
-        <Row className="d-flex justify-content-center" >
-          <Col xs={24} md={24} lg={18}>
-            <div className="ps-lg-3">{renderSourceList()}</div>
-            {renderPagination()}
-          </Col>
-        </Row>
-      </Content> */}
 
     </PageContainer>
   );
