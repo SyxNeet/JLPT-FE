@@ -15,16 +15,15 @@ import {
   setQuizData,
 } from "@/redux/exam/examSlice";
 import Question from "@/components/quiz/Question";
-import { Message, Tag, Button } from "rsuite";
+import { Message, Tag, Button, Modal, ButtonGroup, ButtonToolbar } from "rsuite";
 import { formatToPercentage } from "@/utils/stringUtils";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import useLocale from "@/hooks/useLocale";
-// import Tabs from "rsuite/Tabs";
-// import Tab from "rsuite/Tab";
-// import Card from "rsuite/Card";
-import {Tabs, Tab, Card} from "rsuite";
+import { Tabs, Tab, Card } from "rsuite";
 import Image from "next/image";
+import { useRouter } from 'next/router';
+import CustomModal from "@/components/common/CustomModal";
 
 const breadcrumbs = [
   {
@@ -78,12 +77,31 @@ export const getServerSideProps = wrapper.getServerSideProps(
 function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
   const { t: tResult } = useLocale(localeItems.quizResult);
   const [activeTab, setActiveTab] = useState(0); // Track active tab
+  const [showResults, setShowResults] = useState(true); // Control results visibility
+  const [showConfirmModal, setShowConfirmModal] = useState(false); // Control retry confirmation modal
+  const router = useRouter();
+  const courseId = router.query.id;
+  const [isRedirecting, setIsRedirecting] = useState(false);
   console.log("fullQuiz", fullQuiz);
   const quizData = useMemo(() => {
     return fullQuiz?.detail_quizzes?.[activeTab]?.exam || [];
   }, [activeTab, fullQuiz]);
 
+  // Handle exam retry
+  const handleRetryExam = () => {
+    setShowConfirmModal(true);
+  };
 
+  // Confirm retry and redirect
+  const confirmRetry = () => {
+    setIsRedirecting(true);
+    router.push(`/courses/${fullQuiz?.course_info?._id || courseId}/exam`);
+  };
+
+  // Toggle detailed results visibility
+  const toggleResultsVisibility = () => {
+    setShowResults(!showResults);
+  };
 
   const ExamResultCard = ({ fullQuiz}) => {
     // Use actual data from fullQuiz instead of mock data
@@ -201,11 +219,18 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
     );
   };
 
-
-
+  if (isRedirecting) {
+    return (
+      <PageContainer className="container full-height result-page-container" metaData={{ title: "Redirecting..." }}>
+        <div className="d-flex justify-content-center align-items-center" style={{ height: '70vh' }}>
+          <p>Đang chuyển trang...</p>
+        </div>
+      </PageContainer>
+    );
+  }
 
   return (
-    <PageContainer className="container full-height result-page-container" metaData={{ title: quizInfo.name }}>
+    <PageContainer className="container full-height result-page-container" metaData={{ title: quizInfo?.name || "Exam Result" }}>
       <div className="pt-3">
         <Breadcrumb items={breadcrumbItems} />
       </div>
@@ -213,46 +238,99 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
       {/* thông báo chúc mừng */}
       <ExamResultCard  fullQuiz={fullQuiz}/>
 
-      {/* lịch sử thi */}
-      {/* lịch sử thi */}
+      {/* Action buttons below the result card */}
       <div className="d-flex justify-content-center mt-4">
-      <Card width={800} >
-
-        {fullQuiz?.detail_quizzes?.length > 0 && (
-          <Tabs 
-            defaultActiveKey={0} 
-            onSelect={(key) => {
-                setActiveTab(key)
-              }
-            }
-            className="w-100"
-            variant="pills"
-            fill
-            style={{
-              "--tab-count": fullQuiz.detail_quizzes.length,
-            }}
-          >
-            {fullQuiz.detail_quizzes.map((list, index) => (
-              <Tab 
-                eventKey={index} 
-                key={index} 
-                title={list.quiz_info.name} 
-                tabClassName="text-center custom-tab"
-                style={{flexBasis: `calc(100% / var(--tab-count))`, fontWeight: 600}}
-              >
-                <div className="shadow-sm rounded-4 p-4 bg-white">
-                  {list.exam.map((q, idx) => (
-                    <Question index={idx} key={`${q.id}`} quiz={q} showResult />
-                  ))}
-                </div>
-              </Tab>
-            ))}
-          </Tabs>
-        )}
-
-
-      </Card>
+        <ButtonToolbar style={{ width: '800px' }}>
+          <ButtonGroup justified>
+            <Button 
+              appearance="primary" 
+              color="green"
+              onClick={handleRetryExam}
+            >
+              Làm lại
+            </Button>
+            <Button 
+              appearance="primary" 
+              color="blue"
+            >
+              Phân tích kiến thức
+            </Button>
+            <Button 
+              appearance="primary" 
+              color={showResults ? "orange" : "cyan"}
+              onClick={toggleResultsVisibility}
+            >
+              {showResults ? "Ẩn đáp án chi tiết" : "Hiện đáp án chi tiết"}
+            </Button>
+          </ButtonGroup>
+        </ButtonToolbar>
       </div>
+
+      {/* kết quả thi - Only show if showResults is true */}
+      {showResults && (
+        <div className="d-flex justify-content-center mt-4">
+          <Card width={800}>
+            {fullQuiz?.detail_quizzes?.length > 0 && (
+              <Tabs 
+                defaultActiveKey={0} 
+                onSelect={(key) => {
+                    setActiveTab(key)
+                  }
+                }
+                className="w-100"
+                variant="pills"
+                fill
+                style={{
+                  "--tab-count": fullQuiz.detail_quizzes.length,
+                }}
+              >
+                {fullQuiz.detail_quizzes.map((list, index) => (
+                  <Tab 
+                    eventKey={index} 
+                    key={index} 
+                    title={list?.quiz_info?.name || `Part ${index + 1}`} 
+                    tabClassName="text-center custom-tab"
+                    style={{flexBasis: `calc(100% / var(--tab-count))`, fontWeight: 600}}
+                  >
+                    <div className="shadow-sm rounded-4 p-4 bg-white">
+                      {list.exam?.map((q, idx) => (
+                        <Question index={idx} key={`${q.id || idx}`} quiz={q} showResult />
+                      ))}
+                    </div>
+                  </Tab>
+                ))}
+              </Tabs>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {/* Confirmation Modal for Retry */}
+      {/* <Modal open={showConfirmModal} onClose={() => setShowConfirmModal(false)} size="xs">
+        <Modal.Header>
+          <Modal.Title>Xác nhận làm lại</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>Bạn có chắc chắn muốn làm lại bài thi này?</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button onClick={() => setShowConfirmModal(false)} appearance="subtle">
+            Hủy
+          </Button>
+          <Button onClick={confirmRetry} appearance="primary" color="green">
+            Xác nhận
+          </Button>
+        </Modal.Footer>
+      </Modal> */}
+      <CustomModal
+          isShow={showConfirmModal}
+          title="Bạn chắc chắn muốn làm lại bài thi"
+          content="Nhấn chắc chắn đồng nghĩa với việc kết quả vừa thi của bạn sẽ bị huỷ"
+          backdrop="static"
+          handleOk={confirmRetry}
+          handleCancel={() => setShowConfirmModal(false)}
+        >
+        </CustomModal>
     </PageContainer>
   );
 }
