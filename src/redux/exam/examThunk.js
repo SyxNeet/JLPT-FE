@@ -50,6 +50,27 @@ export const getQuizList = createAsyncThunk(
   }
 );
 
+export const getQuizListOne = createAsyncThunk(
+  "exam/getQuizListOne",
+  async ({ id, options }, thunkAPI) => {
+    try {
+      const response = await quizService.getQuizzesListById(id, options);
+      if (response) {
+        console.log("fullQuizData", response);
+        thunkAPI.dispatch(setQuizData(response));
+               
+      } else {
+        throw new Error("Server error!");
+      }
+    } catch (error) {
+      // Dispatching the failure action with the error as payload
+      thunkAPI.dispatch(examActionFailure(error.message));
+    }
+  }
+);
+    
+
+
 export const attendCourseQuiz = createAsyncThunk(
   "exam/attendCourseQuiz",
   async ({ id, options }, thunkAPI) => {
@@ -130,14 +151,14 @@ export const getCourseExamAnswerHistory = createAsyncThunk(
 
 export const submitExam = createAsyncThunk(
   "exam/submitExam",
-  async ({ payload, options }, thunkAPI) => {
+  async ({ justQuiz, payload, options }, thunkAPI) => {
     thunkAPI.dispatch(examActionStart());
 
     try {
       const response = await quizService.submitExam(payload, options);
 
-      if (response) {
-        // thunkAPI.dispatch(updateSubmitStatus(response));
+      if (response && justQuiz) {
+         thunkAPI.dispatch(updateSubmitStatus(response));
       } else {
         throw new Error("Server error!");
       }
