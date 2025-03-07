@@ -25,7 +25,7 @@ function QuizCardOfCourse({
   };
 
   const navigateToQuizDetail = (quizId) => {
-    router.push(`/quiz/${quizId}`);
+    router.push(`/quiz/${quizId}/exam`);
   };
 
   const renderPrice = ({is_free, price}) => {
@@ -82,7 +82,7 @@ function QuizCardOfCourse({
               key={quiz._id}
               className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
               style={{ width: "80px", height: "80px" }}
-              // onClick={() => navigateToQuizDetail(quiz._id)}
+              onClick={() => navigateToQuizDetail(quiz._id)}
             >
               <TextTruncated lines={2} className="text-center small" >
                 <span style={{color: "#00B14F", fontWeight: "700", fontSize: "24px"}}>{quiz.title}</span> 

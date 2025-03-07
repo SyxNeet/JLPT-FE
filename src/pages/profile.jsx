@@ -577,20 +577,20 @@ function ProfilePage({ user, order_user}) {
           >
           
 
-            <Column align="left" width={200}>
+            <Column align="left"  flexGrow={1}>
               <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Tên Đề thi</HeaderCell>
               <Cell>
                 {rowData => rowData.course_info?.title || rowData.quiz_name || rowData.items?.[0]?.product_name || "N/A"}
               </Cell>
             </Column>
-            <Column align="center" flexGrow={1}>
+            <Column align="center" width={300}>
               <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Ngày thi</HeaderCell>
               <Cell>
                 {rowData => formatDate(rowData.createdAt || rowData.created_at)}
               </Cell>
             </Column>
 
-            <Column align="center" width={100}>
+            <Column align="center" width={200}>
               <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Cấp độ</HeaderCell>
               <Cell>
                 {rowData => {
@@ -608,18 +608,7 @@ function ProfilePage({ user, order_user}) {
               </Cell>
             </Column>
 
-            <Column align="center" width={100}>
-              <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Năm thi</HeaderCell>
-              <Cell>
-                {rowData => {
-                  // Extract year from the createdAt date
-                  const date = rowData.createdAt || rowData.created_at;
-                  return date ? new Date(date).getFullYear() : 'N/A';
-                }}
-              </Cell>
-            </Column>
-
-            <Column align="center" width={100}>
+            <Column align="center" width={200}>
               <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Tổng điểm</HeaderCell>
               <Cell>
                 {rowData => {

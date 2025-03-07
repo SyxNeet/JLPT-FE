@@ -1,22 +1,24 @@
-import React, { useMemo } from "react";
+import React, { useMemo , useState} from "react";
 import PageContainer from "@/components/common/PageContainer";
 import Breadcrumb, {
   breadcrumbItems,
 } from "@/components/Navigation/Breadcrumb";
+import { useRouter } from 'next/router';
 import { wrapper } from "@/redux";
 import { getExamAnswerHistory } from "@/redux/exam/examThunk";
 import { connect } from "react-redux";
+import { Message, Tag,Tabs,Tab, Card, Button, Modal, ButtonGroup, ButtonToolbar } from "rsuite";
 import {
   selectExamResult,
   selectQuizInfo,
   selectQuizList,
 } from "@/redux/exam/examSlice";
 import Question from "@/components/quiz/Question";
-import { Message, Tag } from "rsuite";
 import { formatToPercentage } from "@/utils/stringUtils";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import useLocale from "@/hooks/useLocale";
+import CustomModal from "@/components/common/CustomModal";
 
 const breadcrumbs = [
   {
@@ -67,80 +69,117 @@ export const getServerSideProps = wrapper.getServerSideProps(
 
 function ExamResult({ quizInfo, quizList, examResult }) {
   const { t: tResult } = useLocale(localeItems.quizResult);
+  const [activeTab, setActiveTab] = useState(0); // Track active tab
+  const [showResults, setShowResults] = useState(true); // Control results visibility
+  const [showConfirmModal, setShowConfirmModal] = useState(false); // Control retry confirmation modal
+  const router = useRouter();
+  const courseId = router.query.id;
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const quizData = examResult?.quizData;
 
-  const breadcrumbItems = useMemo(() => {
-    if (quizInfo?.id) {
-      return [
-        ...breadcrumbs,
-        {
-          url: `/courses/${quizInfo.course_info.id}`,
-          name: quizInfo.course_info.name,
-          isActive: false,
-        },
-        {
-          url: `/quiz/${quizInfo.id}`,
-          name: quizInfo.group_name,
-          isActive: false,
-        },
-        {
-          name: quizInfo.name,
-          isActive: true,
-        },
-      ];
-    }
+  // Handle exam retry
+  const handleRetryExam = () => {
+    setShowConfirmModal(true);
+  };
 
-    return [];
-  }, [quizInfo]);
+  // Confirm retry and redirect
+  // const confirmRetry = () => {
+  //   setIsRedirecting(true);
+  //   router.push(`/courses/${fullQuiz?.course_info?._id || courseId}/exam`);
+  // };
 
-  const { passing: passingRate = 0 } = quizInfo;
+  // Toggle detailed results visibility
+  const toggleResultsVisibility = () => {
+    setShowResults(!showResults);
+  };
 
-  const {
-    correct_answer: correctAnswer = 0,
-    is_pass: isPass = false,
-    question_count: questionCount = 0,
-  } = examResult;
+
+
+  if (isRedirecting) {
+    return (
+      <PageContainer className="container full-height result-page-container" metaData={{ title: "Redirecting..." }}>
+        <div className="d-flex justify-content-center align-items-center" style={{ height: '70vh' }}>
+          <p>Đang chuyển trang...</p>
+        </div>
+      </PageContainer>
+    );
+  }
 
   return (
-    <PageContainer
-      className="container full-height"
-      metaData={{ title: quizInfo.name }}
-    >
+    <PageContainer className="container full-height result-page-container" metaData={{ title: quizInfo?.name || "Exam Result" }}>
       <div className="pt-3">
         <Breadcrumb items={breadcrumbItems} />
       </div>
-      <div className="my-4">
-        <Message type={isPass ? "success" : "error"}>
-          <div className="h6">
-            {tResult("your_test_result")}
-            {": "}
-            {isPass ? (
-              <Tag color="green">{tResult("passed")}</Tag>
-            ) : (
-              <Tag color="red">{tResult("failed")}</Tag>
-            )}
-          </div>
 
-          <p>
-            <span className="fw-500">{tResult("score")}:</span> {correctAnswer}/
-            {questionCount} (
-            {formatToPercentage((correctAnswer / questionCount) * 100)})
-          </p>
-          <p>
-            <span className="fw-500">{tResult("passing_rate")}:</span>{" "}
-            {formatToPercentage(passingRate)}
-          </p>
-        </Message>
-      </div>
-      <div className="mb-5">
-        <div className="shadow-sm rounded-4">
-          {quizList.map(({ id }, index) => (
-            <Question index={index} key={id} showResult />
-          ))}
+      {/* kết quả thi - Only show if showResults is true */}
+      {showResults && (
+        <div className="d-flex justify-content-center mt-4">
+
+          <Card width={800}>
+          <Tabs 
+                defaultActiveKey={1} 
+                onSelect={(key) => {
+                    setActiveTab(key)
+                  }
+                }
+                className="w-100"
+                variant="pills"
+                fill
+                style={{
+                  "--tab-count": 1,
+                }}
+              >
+                  <Tab 
+                    eventKey={1} 
+                    key={1} 
+                    title={quizInfo?.name || `Part 0`} 
+                    tabClassName="text-center custom-tab"
+                    style={{flexBasis: `calc(100% / var(--tab-count))`, fontWeight: 600}}
+                  >
+                    <div className="shadow-sm rounded-4">
+                      {quizList.map(({ id }, index) => (
+                        <Question index={index} key={id} showResult />
+                      ))}
+                    </div>
+                  </Tab>
+              </Tabs>
+
+   
+            
+          </Card>
         </div>
-      </div>
+      )}
+
+      {/* Confirmation Modal for Retry */}
+      {/* <Modal open={showConfirmModal} onClose={() => setShowConfirmModal(false)} size="xs">
+        <Modal.Header>
+          <Modal.Title>Xác nhận làm lại</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p>Bạn có chắc chắn muốn làm lại bài thi này?</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button onClick={() => setShowConfirmModal(false)} appearance="subtle">
+            Hủy
+          </Button>
+          <Button onClick={confirmRetry} appearance="primary" color="green">
+            Xác nhận
+          </Button>
+        </Modal.Footer>
+      </Modal> */}
+      {/* <CustomModal
+          isShow={showConfirmModal}
+          title="Bạn chắc chắn muốn làm lại bài thi"
+          content="Nhấn chắc chắn đồng nghĩa với việc kết quả vừa thi của bạn sẽ bị huỷ"
+          backdrop="static"
+          handleOk={confirmRetry}
+          handleCancel={() => setShowConfirmModal(false)}
+        >
+        </CustomModal> */}
     </PageContainer>
   );
 }
+
 
 const mapStateToProps = (state) => {
   const quizInfo = selectQuizInfo(state)?.quiz_info;

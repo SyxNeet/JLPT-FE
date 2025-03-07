@@ -12,9 +12,19 @@ import {
   Whisper,
   Tooltip,
   Divider,
-  InputGroup
+  InputGroup,
+  Message
 } from 'rsuite';
-import { MdAdd, MdEditNote, MdEdit, MdDelete, MdClose, MdVisibility, MdArrowBack, MdSearch } from 'react-icons/md';
+import { 
+  MdAdd, 
+  MdEditNote, 
+  MdDelete, 
+  MdClose, 
+  MdArrowBack, 
+  MdSearch, 
+  MdCheck, 
+  MdDragHandle 
+} from 'react-icons/md';
 import noteService from '@/services/noteService';
 import ClientOnly from '@/components/ClientOnly';
 const { StringType } = Schema.Types;
@@ -35,41 +45,138 @@ const FloatingNoteWidget = () => {
     title: '',
     content: ''
   });
+  const [editField, setEditField] = useState(null); // 'title', 'content', or null
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [position, setPosition] = useState({ x: 20, y: window.innerHeight - 100 });
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  // Panel position states for drag and drop functionality
+  const [listPanelPosition, setListPanelPosition] = useState({ x: 0, y: 60 });
+  const [detailPanelPosition, setDetailPanelPosition] = useState({ x: 0, y: 60 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [searchTerm, setSearchTerm] = useState('');
+  
+  // For the actual panel being dragged
+  const listPanelRef = useRef(null);
+  const detailPanelRef = useRef(null);
 
   const widgetRef = useRef(null);
+  const saveTimeoutRef = useRef(null);
+  const titleInputRef = useRef(null);
+  const contentInputRef = useRef(null);
 
-  // Load position from localStorage on mount
+  // Load saved panel positions from localStorage on component mount
   useEffect(() => {
-    const savedPosition = localStorage.getItem('noteWidgetPosition');
-    if (savedPosition) {
-      try {
-        setPosition(JSON.parse(savedPosition));
-      } catch (e) {
-        console.error('Failed to parse saved position', e);
+    try {
+      const savedListPosition = localStorage.getItem('noteListPanelPosition');
+      const savedDetailPosition = localStorage.getItem('noteDetailPanelPosition');
+      
+      if (savedListPosition) {
+        setListPanelPosition(JSON.parse(savedListPosition));
       }
+      
+      if (savedDetailPosition) {
+        setDetailPanelPosition(JSON.parse(savedDetailPosition));
+      }
+    } catch (error) {
+      console.error("Error loading panel positions:", error);
     }
   }, []);
 
   // Add click outside handler
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (widgetRef.current && !widgetRef.current.contains(event.target) && isOpen) {
+      if (widgetRef.current && !widgetRef.current.contains(event.target) && isOpen && !isDragging) {
+        if (editField) {
+          // If we're editing a field, save before closing
+          handleSaveNote();
+        }
         setIsOpen(false);
         setActivePanel('list');
-        setIsEditing(false);
+        setEditField(null);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
     };
-  }, [isOpen]);
+  }, [isOpen, editField, isDragging]);
+
+  // Drag event handlers
+  const handlePanelDragStart = (e, panelType) => {
+    e.preventDefault();
+    setIsDragging(true);
+    
+    const currentPanel = panelType === 'list' ? listPanelRef.current : detailPanelRef.current;
+    if (!currentPanel) return;
+    
+    const rect = currentPanel.getBoundingClientRect();
+    setDragOffset({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    });
+  };
+  
+  const handlePanelDrag = (e, panelType) => {
+    if (!isDragging) return;
+    
+    const newX = e.clientX - dragOffset.x;
+    const newY = e.clientY - dragOffset.y;
+    
+    // Keep panels within the viewport
+    const maxX = window.innerWidth - 380; // Assuming panel width is 380px
+    const maxY = window.innerHeight - 400; // Assuming panel height is 400px
+    
+    const boundedX = Math.min(Math.max(0, newX), maxX);
+    const boundedY = Math.min(Math.max(0, newY), maxY);
+    
+    if (panelType === 'list') {
+      setListPanelPosition({ x: boundedX, y: boundedY });
+    } else {
+      setDetailPanelPosition({ x: boundedX, y: boundedY });
+    }
+  };
+  
+  const handlePanelDragEnd = (panelType) => {
+    setIsDragging(false);
+    
+    // Save position to localStorage
+    if (panelType === 'list') {
+      localStorage.setItem('noteListPanelPosition', JSON.stringify(listPanelPosition));
+    } else {
+      localStorage.setItem('noteDetailPanelPosition', JSON.stringify(detailPanelPosition));
+    }
+  };
+  
+  // Set up global mouse move and mouse up handlers when dragging
+  useEffect(() => {
+    if (isDragging) {
+      const handleMouseMove = (e) => {
+        if (activePanel === 'list') {
+          handlePanelDrag(e, 'list');
+        } else {
+          handlePanelDrag(e, 'detail');
+        }
+      };
+      
+      const handleMouseUp = () => {
+        handlePanelDragEnd(activePanel);
+      };
+      
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, activePanel, dragOffset]);
 
   // Load notes from API on component mount
   useEffect(() => {
@@ -77,6 +184,15 @@ const FloatingNoteWidget = () => {
       fetchNotes();
     }
   }, [isOpen]);
+
+  // Focus on input when editing starts
+  useEffect(() => {
+    if (editField === 'title' && titleInputRef.current) {
+      titleInputRef.current.focus();
+    } else if (editField === 'content' && contentInputRef.current) {
+      contentInputRef.current.focus();
+    }
+  }, [editField]);
 
   const fetchNotes = async () => {
     setIsLoading(true);
@@ -110,15 +226,16 @@ const FloatingNoteWidget = () => {
     setCurrentNote(note);
     setActivePanel('detail');
     setIsEditing(false);
-  };
-
-  const handleEditNote = () => {
-    setIsEditing(true);
+    setEditField(null);
   };
 
   const handleBackToList = () => {
+    // If we're editing a field, save before going back
+    if (editField) {
+      handleSaveNote();
+    }
     setActivePanel('list');
-    setIsEditing(false);
+    setEditField(null);
   };
 
   const handleDeleteNote = async (noteToDelete, e) => {
@@ -167,25 +284,71 @@ const FloatingNoteWidget = () => {
     }
   };
 
-  const handleUpdateNote = async () => {
-    try {
-      if (currentNote && currentNote.id && formValue.title && formValue.content) {
-        const updatedNote = await noteService.updateNote(currentNote.id, {
-          title: formValue.title,
-          content: formValue.content
-        });
+  const handleFieldEdit = (field) => {
+    if (currentNote) {
+      setEditField(field);
+    }
+  };
 
-        if (updatedNote) {
-          // Refresh the notes list
-          fetchNotes();
-          // Update current note and keep in view mode
-          setCurrentNote({ ...currentNote, ...formValue });
-          setIsEditing(false);
-        }
+  const handleFieldChange = (value, field) => {
+    setFormValue({
+      ...formValue,
+      [field]: value
+    });
+    
+    // Auto-save with debounce
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+    
+    saveTimeoutRef.current = setTimeout(() => {
+      handleSaveNote();
+    }, 1000); // 1 second debounce
+  };
+
+  const handleSaveNote = async () => {
+    if (!currentNote || !currentNote.id) return;
+    
+    setIsSaving(true);
+    setSaveMessage('Đang lưu...');
+    
+    try {
+      const updatedNote = await noteService.updateNote(currentNote.id, {
+        title: formValue.title,
+        content: formValue.content
+      });
+
+      if (updatedNote) {
+        // Update current note
+        setCurrentNote({ ...currentNote, ...formValue });
+        setSaveMessage('Đã lưu');
+        
+        // Clear save message after 2 seconds
+        setTimeout(() => {
+          setSaveMessage(null);
+        }, 2000);
+        
+        // Refresh the notes list in the background
+        fetchNotes();
       }
     } catch (err) {
+      setSaveMessage('Lỗi khi lưu');
       setError('Failed to update note. Please try again later.');
       console.error(err);
+      
+      // Clear error message after 2 seconds
+      setTimeout(() => {
+        setSaveMessage(null);
+      }, 2000);
+    } finally {
+      setIsSaving(false);
+      setEditField(null);
+    }
+  };
+
+  const handleCreateNoteBlur = () => {
+    if (formValue.title && formValue.content) {
+      handleCreateNote();
     }
   };
 
@@ -199,57 +362,6 @@ const FloatingNoteWidget = () => {
       minute: '2-digit'
     });
   };
-
-  // Drag handlers
-  const handleMouseDown = (e) => {
-    if (e.target.closest('.drag-handle')) {
-      setIsDragging(true);
-      // Calculate the offset between mouse position and widget top-left corner
-      const rect = widgetRef.current.getBoundingClientRect();
-      setDragOffset({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      });
-    }
-  };
-
-  const handleMouseMove = (e) => {
-    if (isDragging) {
-      const newPosition = {
-        x: e.clientX - dragOffset.x,
-        y: e.clientY - dragOffset.y
-      };
-
-      // Keep widget within viewport bounds
-      newPosition.x = Math.max(0, Math.min(window.innerWidth - 80, newPosition.x));
-      newPosition.y = Math.max(0, Math.min(window.innerHeight - 80, newPosition.y));
-
-      setPosition(newPosition);
-    }
-  };
-
-  const handleMouseUp = () => {
-    if (isDragging) {
-      setIsDragging(false);
-      // Save position to localStorage
-      localStorage.setItem('noteWidgetPosition', JSON.stringify(position));
-    }
-  };
-
-  useEffect(() => {
-    if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-    } else {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    }
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging]);
 
   const handleSearchChange = (value) => {
     setSearchTerm(value);
@@ -268,14 +380,15 @@ const FloatingNoteWidget = () => {
 
   const renderNoteList = () => (
     <Panel
+      ref={listPanelRef}
       bordered
       style={{
-        
-        position: 'absolute',
-        bottom: '60px',
-        left: 0,
+        position: 'fixed',
+        top: `${listPanelPosition.y}px`,
+        left: `${listPanelPosition.x}px`,
         width: '380px',
         height: '400px',
+        border: '4px solid #00B14F',
         backgroundColor: '#ccefdc',
         boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
         zIndex: 1000,
@@ -283,19 +396,36 @@ const FloatingNoteWidget = () => {
         flexDirection: 'column'
       }}
       header={
-        <FlexboxGrid justify="space-between" align="middle" className="drag-handle">
+        <FlexboxGrid justify="space-between" align="middle">
+          <FlexboxGrid.Item colspan={4}>
+            {/* Drag handle */}
+            <div 
+              className="note-panel-drag-handle"
+              style={{ 
+                cursor: 'move',
+                display: 'flex',
+                alignItems: 'center',
+                color: '#02B150'
+              }}
+              onMouseDown={(e) => handlePanelDragStart(e, 'list')}
+            >
+              <MdDragHandle size={20} />
+            </div>
+          </FlexboxGrid.Item>
           
-          <FlexboxGrid.Item colspan={16}>
+          <FlexboxGrid.Item colspan={12}>
             {/* search note here*/}
             <InputGroup inside style={{ width: '100%', color: "#02B150"}}>
-              <InputGroup.Addon>
-                <MdSearch />
-              </InputGroup.Addon>
               <Input 
                 placeholder="Tìm kiếm ghi chú"
                 color= "#02B150"
                 background-color= "#02B150"
-                style={{ color: "#02B150"}}
+                style={{ 
+                  width: '200px', 
+                  display: 'inline-block', 
+                  backgroundColor: '#ccefdc',
+                  border: '1px solid #02B150'
+                }}
                 value={searchTerm}
                 onChange={handleSearchChange}
                 size="sm"
@@ -388,83 +518,180 @@ const FloatingNoteWidget = () => {
 
   const renderNoteDetail = () => (
     <Panel
+      ref={detailPanelRef}
       bordered
       style={{
-        position: 'absolute',
-        bottom: '60px',
-        left: 0,
+        position: 'fixed',
+        top: `${detailPanelPosition.y}px`,
+        left: `${detailPanelPosition.x}px`,
         width: '380px',
         height: '400px',
         backgroundColor: '#ccefdc',
+        border: '1px solid #02B150',
         boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
         zIndex: 1000,
         display: 'flex',
         flexDirection: 'column'
       }}
       header={
-        <FlexboxGrid justify="space-between" align="middle" className="drag-handle">
+        <FlexboxGrid justify="space-between" align="middle">
           <FlexboxGrid.Item>
-            <IconButton
-              appearance="subtle"
-              icon={<MdArrowBack />}
-              size="xs"
-              onClick={handleBackToList}
-            />
-            <span style={{color: "#02B150"}}>{currentNote ? (isEditing ? 'Sửa ghi chú' : currentNote.title) : 'Tạo ghi chú'}</span>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              {/* Drag handle */}
+              <div 
+                className="note-panel-drag-handle"
+                style={{ 
+                  cursor: 'move',
+                  display: 'flex',
+                  alignItems: 'center',
+                  color: '#02B150',
+                  marginRight: '8px'
+                }}
+                onMouseDown={(e) => handlePanelDragStart(e, 'detail')}
+              >
+                <MdDragHandle size={20} />
+              </div>
+              
+              <IconButton
+                appearance="subtle"
+                icon={<MdArrowBack />}
+                size="xs"
+                onClick={handleBackToList}
+              />
+              {!isEditing && currentNote ? (
+                editField === 'title' ? (
+                  <Input
+                    ref={titleInputRef}
+                    value={formValue.title}
+                    onChange={(value) => handleFieldChange(value, 'title')}
+                    onBlur={handleSaveNote}
+                    onPressEnter={handleSaveNote}
+                    style={{ 
+                      width: '200px', 
+                      display: 'inline-block', 
+                      marginLeft: '8px',
+                      backgroundColor: '#ccefdc',
+                      border: '1px solid #02B150'
+                    }}
+                    size="sm"
+                  />
+                ) : (
+                  <span 
+                    style={{color: "#02B150", fontWeight: 'bold', marginLeft: '8px', cursor: 'pointer'}}
+                    onClick={() => handleFieldEdit('title')}
+                  >
+                    {currentNote.title}
+                  </span>
+                )
+              ) : (
+                <span style={{color: "#02B150", marginLeft: '8px'}}>Tạo ghi chú</span>
+              )}
+            </div>
           </FlexboxGrid.Item>
           <FlexboxGrid.Item>
-            {!isEditing && currentNote && (
-
-              <IconButton
-              appearance="primary"
-              color="green"
-              circle
-              icon={<MdEdit />}
-              size="xs"
-              onClick={handleEditNote}
-              />
-            )}
             {isEditing && (
               <Button
                 appearance="primary"
                 size="xs"
                 color="green"
-                onClick={currentNote ? handleUpdateNote : handleCreateNote}
+                onClick={handleCreateNote}
               >
-                {currentNote ? 'Lưu' : 'Lưu'}
+                Lưu
               </Button>
             )}
           </FlexboxGrid.Item>
         </FlexboxGrid>
       }
     >
-      <div style={{ overflowY: 'auto', flex: 1 }}>
-        {/*  VIEW */}
-        {!isEditing && currentNote && (
-          <div style={{ marginBottom: '10px', fontSize: '12px', color: '#666' }}>
-              {currentNote.content}
-          </div>
-        )}
-
-
-        {/* EDITING */}
-        {isEditing && (
+      {/* ...existing note detail rendering code... */}
+      <div style={{ overflowY: 'auto', flex: 1, padding: '10px' }}>
+        {/* Creating a new note */}
+        {isEditing && !currentNote && (
           <Form
             fluid
-            model={isEditing ? noteModel : null}
+            model={noteModel}
             formValue={formValue}
-            onChange={isEditing ? setFormValue : undefined}
-            readOnly={!isEditing}
+            onChange={setFormValue}
           >
             <Form.Group>
-              <Form.ControlLabel style={{color: "#02B150"}}>Tiêu đề</Form.ControlLabel>
-              <Form.Control name="title" value={formValue.title} />
+              <Form.Control 
+                name="title" 
+                value={formValue.title} 
+                placeholder="Tiêu đề"
+                style={{
+                  backgroundColor: '#ccefdc',
+                  border: '1px solid #02B150',
+                }}
+              />
             </Form.Group>
             <Form.Group>
-              <Form.ControlLabel style={{color: "#02B150"}}>Nội dung</Form.ControlLabel>
-              <Form.Control rows={8} name="content" accepter={Textarea} value={formValue.content} />
+              <Form.Control 
+                rows={12} 
+                name="content" 
+                accepter={Textarea} 
+                value={formValue.content}
+                placeholder="Nội dung"
+                onBlur={handleCreateNoteBlur}
+                style={{
+                  backgroundColor: '#ccefdc',
+                  border: '1px solid #02B150',
+                }}
+              />
             </Form.Group>
           </Form>
+        )}
+
+        {/* Viewing/Editing an existing note */}
+        {!isEditing && currentNote && (
+          <div style={{ padding: '5px' }}>
+            {editField === 'content' ? (
+              <Form>
+                <Form.Control
+                  accepter={Textarea}
+                  componentClass="textarea"
+                  ref={contentInputRef}
+                  rows={14}
+                  value={formValue.content}
+                  onChange={(value) => handleFieldChange(value, 'content')}
+                  onBlur={handleSaveNote}
+                  style={{ 
+                    width: '100%',
+                    backgroundColor: '#ccefdc',
+                    border: '1px solid #02B150' 
+                  }}
+                />
+              </Form>
+            ) : (
+              <div 
+                onClick={() => handleFieldEdit('content')}
+                style={{ 
+                  fontSize: '14px',
+                  whiteSpace: 'pre-wrap',
+                  minHeight: '100px',
+                  wordBreak: 'break-word',
+                  cursor: 'pointer',
+                  padding: '8px',
+                  border: '1px dashed #02B15080',
+                  borderRadius: '4px',
+                  height: '100%'
+                }}
+              >
+                {currentNote.content}
+                <div style={{ 
+                  position: 'absolute', 
+                  bottom: '15px', 
+                  right: '15px',
+                  fontSize: '11px',
+                  color: '#888',
+                  backgroundColor: '#ccefdc80',
+                  padding: '2px 6px',
+                  borderRadius: '10px'
+                }}>
+                  Nhấp để chỉnh sửa
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </Panel>
@@ -475,13 +702,11 @@ const FloatingNoteWidget = () => {
       <div
         className="floating-widget"
         ref={widgetRef}
-        onMouseDown={handleMouseDown}
         style={{
           position: 'fixed',
-          left: `${position.x}px`,
-          top: `${position.y}px`,
-          zIndex: 1000,
-          cursor: isDragging ? 'grabbing' : 'grab'
+          left: '20px',
+          bottom: '20px',
+          zIndex: 1000
         }}
       >
         <IconButton
@@ -489,14 +714,24 @@ const FloatingNoteWidget = () => {
           color="yellow"
           circle
           icon={<MdEditNote />}
-          size="xl"
+          style={{width: "50px", height: "50px"}}
           onClick={handleTogglePanel}
-          className="drag-handle"
         />
 
         {isOpen && activePanel === 'list' && renderNoteList()}
         {isOpen && activePanel === 'detail' && renderNoteDetail()}
       </div>
+
+      <style jsx global>{`
+        .note-panel-drag-handle {
+          cursor: grab;
+          user-select: none;
+        }
+        
+        .note-panel-drag-handle:active {
+          cursor: grabbing;
+        }
+      `}</style>
     </ClientOnly>
   );
 };
