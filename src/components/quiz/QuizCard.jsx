@@ -9,13 +9,12 @@ import TextTruncated from "../common/TextTruncated";
 
 import TouchIcon from '@rsuite/icons/Touch';
 
-function QuizCard({
+function QuizCardOfCourse({
   _id,
   title,
   description,
-  enrollments,
+  quizzes,
   level,
-  year,
   type
 }) {
   const router = useRouter();
@@ -25,51 +24,78 @@ function QuizCard({
     router.push(`/courses/${_id}/exam`);
   };
 
+  const navigateToQuizDetail = (quizId) => {
+    router.push(`/quiz/${quizId}`);
+  };
+
+  const renderPrice = ({is_free, price}) => {
+    if (is_free) {
+      return (
+        <Tag className="ms-2 fw-700 text-uppercase" color="blue">
+          free
+        </Tag>
+      );
+    }
+    
+  };
+  const totalQuestions = quizzes.reduce((sum, quiz) => sum + (quiz.duration || 0), 0);
+
   return (
-    <div
-      className="source-card-container cursor-pointer rounded "
-      onClick={navigateToDetail}
-    >
-      <div className="d-flex flex-column justify-content-between p-3 h-100 ">
-        <div className="d-flex justify-content-between ">
-          <NavLink
-            className="h5 fw-500 text-color-inherit text-decoration-none"
-            href={`/courses/${_id}/exam`}
-          >
-            <TextTruncated lines={3}>{title}</TextTruncated>
-          </NavLink>
-          {/* level */}
-          <div>
-            <Tag color="cyan" className="text-uppercase p-3">
-              {level}
+    <div className="d-flex flex-column gap-3 source-card-container-course p-2">
+      <div
+        className="quiz-card-container cursor-pointer "
+        onClick={navigateToDetail}
+      >
+        <div className="d-flex flex-column justify-content-between p-3 h-100 ">
+          <div className="d-flex flex-column justify-content-center align-items-center">
+            <NavLink
+              className="h5 fw-500 text-color-inherit text-decoration-none"
+              href={`/quiz/${_id}`}
+            >
+              <TextTruncated lines={3}>{title}</TextTruncated>
+            </NavLink>
+            {/* <div class="d-flex">
+              <span class="mx-2" style={{ fontWeight: 'bold'}}>{description}</span>
+            </div> */}
+            <div class="d-flex">
+              <span class="mx-2" style={{ fontWeight: 'bold'}}>文字．語彙ー読解ー聴解</span>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between mt-2 flex-column gap-2" style={{ color: 'gray'}}>
+            <div class="d-flex justify-content-center">
+              <span className="mx-2">Thời gian: {totalQuestions} phút</span>
+            </div>
+          </div>
+          <div class="d-flex justify-content-center pt-1">
+            <Tag className="" style={{ background: type === 'free' ? '#10B981' : 'linear-gradient(-45deg, #e81cff 0%, #40c9ff 100% )', color: 'white', borderRadius: "20px", padding: "0 10px 0 10px" }}>
+              {type}
             </Tag>
           </div>
         </div>
-        {/* <TextTruncated lines={3}>{description}</TextTruncated> */}
-        <div class="d-flex justify-content-between mt-2 flex-column gap-2" style={{ color: 'gray'}}>
-          {/* <div class="d-flex">
-            <span class="mx-2" style={{ fontWeight: 'bold'}}>+ {enrollments} lượt làm bài</span>
-          </div> */}
-          <div class="d-flex">
-            <span class="mx-2">Năm {year}</span>
-          </div>
-        </div>
       </div>
+      {/*3 cái quiz hình tròn */}
+      <div className="d-flex justify-content-between gap-4 ">
 
-      {/* Nút Vào thi */}
-      <div class="d-flex justify-content-between p-3 align-items-center ">
-        <div>
-          <Tag className="" style={{ background: type === 'free' ? '#10B981' : 'linear-gradient(-45deg, #e81cff 0%, #40c9ff 100% )', color: 'white', borderRadius: "20px", padding: "0 10px 0 10px" }}>
-            {type}
-          </Tag>
-        </div>
-        <Tag className="p-2" style={{backgroundColor: '#FF7F75', color: 'white'}}>
-          <TouchIcon width={24} height={24} />
-          <span class="mx-2" style={{ fontWeight: 'bold' , fontSize: 15}}>Vào thi ngay</span>
-        </Tag>
+      {Array.isArray(quizzes) && quizzes.length > 0 ? (
+          quizzes.slice(0, 3).map((quiz) => (
+            <div
+              key={quiz._id}
+              className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
+              style={{ width: "80px", height: "80px" }}
+              // onClick={() => navigateToQuizDetail(quiz._id)}
+            >
+              <TextTruncated lines={2} className="text-center small" >
+                <span style={{color: "#00B14F", fontWeight: "700", fontSize: "24px"}}>{quiz.title}</span> 
+              </TextTruncated>
+            </div>
+          ))
+        ) : (
+          <p className="text-muted">Không có bài quiz nào</p>
+        )}
       </div>
     </div>
+    
   );
 }
 
-export default QuizCard;
+export default QuizCardOfCourse;

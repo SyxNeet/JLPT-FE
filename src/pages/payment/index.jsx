@@ -36,6 +36,13 @@ export async function getStaticProps({ locale }) {
 
 function PaymentPage() {
   const router = useRouter();
+  const { package: initialPackage, paymentMethod: initialPaymentMethod } = router.query;
+
+  const [selectedPackage, setSelectedPackage] = useState(initialPackage || "Gói T7");
+  const [paymentMethod, setPaymentMethod] = useState(initialPaymentMethod || "Chuyển khoản NH Việt Nam");
+  const [saleMethod, setSaleMethod] = useState("- 5%");
+  const [exchangeRate, setExchangeRate] = useState(170); // Default exchange rate
+  const [finalPrice, setFinalPrice] = useState(0);
 
   const handlePayment = () => {
     router.push({
@@ -46,34 +53,60 @@ function PaymentPage() {
       },
     });
   };
-  const [selectedPackage, setSelectedPackage] = useState("Gói Trọn Đời");
-  const [paymentMethod, setPaymentMethod] = useState("Chuyển khoản NH Việt Nam");
-  const exchangeRate = 170;
+  
   const packagePrices = {
     "Gói T7": 835,
     "Gói T7+12": 1335,
     "Gói Trọn Đời": 1835,
   };
 
-  const calculateFinalPrice = () => {
-    const basePrice = packagePrices[selectedPackage];
-    if (paymentMethod === "Chuyển khoản NH Việt Nam" || paymentMethod === "Thanh toán qua Momo") {
-      return Math.round(basePrice * exchangeRate * 0.95);
-    }
-    return basePrice;
-  };
+  useEffect(() => {
+    // Fetch the exchange rate from an API
+    const fetchExchangeRate = async () => {
+      try {
+        const response = await fetch('https://api.exchangerate-api.com/v4/latest/JPY'); 
+        const data = await response.json();
+        const rate = data.rates.VND;
+        const adjustedRate = Math.round(rate - 1);
+        setExchangeRate(adjustedRate);
+      } catch (error) {
+        console.error("Failed to fetch exchange rate:", error);
+      }
+    };
 
-  const finalPrice = calculateFinalPrice();
+    fetchExchangeRate();
+  }, []);
+
+  useEffect(() => {
+    const calculateFinalPrice = () => {
+      const basePrice = packagePrices[selectedPackage];
+      let finalPrice;
+    
+      if (paymentMethod === "Chuyển khoản NH Việt Nam" || paymentMethod === "Thanh toán qua Momo") {
+        finalPrice = basePrice * exchangeRate * 0.95;
+      } else {
+        finalPrice = basePrice;
+      }
+    
+      return Math.ceil(finalPrice / 1000) * 1000; // Làm tròn lên bội số của 1000
+    };
+    
+
+    setFinalPrice(calculateFinalPrice());
+  }, [selectedPackage, paymentMethod, exchangeRate]);
+
   const currencyUnit = paymentMethod === "Chuyển khoản Yucho" ? "¥" : "VNĐ";
+  const salePersent = saleMethod === "Chuyển khoản Yucho" ? "" : "- 5%";
+  const exchangeRateText = exchangeRate === "Chuyển khoản Yucho" ? "" : `x ${exchangeRate}`;
 
   const { t: tContact } = useLocale(localeItems.contact);
-  const [bgImage, setBgImage] = useState("/images/banner-payment.png");
+  const [bgImage, setBgImage] = useState("/images/banner-payment_new.png");
 
   useEffect(() => {
     const updateImage = () => {
       const newImage = window.innerWidth <= 768 
         ? "/images/banner-payment-2.png" 
-        : "/images/banner-payment.png";
+        : "/images/banner-payment_new.png";
       setBgImage(newImage);
     };
 
@@ -199,7 +232,7 @@ function PaymentPage() {
                       <p> 
                         <select 
                           value={paymentMethod} 
-                          onChange={(e) => setPaymentMethod(e.target.value)}
+                          onChange={(e) => setPaymentMethod(e.target.value) & setSaleMethod(e.target.value)}
                           style={{ marginLeft: "10px", padding: "5px" }}
                         >
                           <option value="Chuyển khoản Yucho">Chuyển khoản Yucho</option>
@@ -207,7 +240,11 @@ function PaymentPage() {
                           <option value="Thanh toán qua Momo">Thanh toán qua Momo</option>
                         </select>
                       </p>
-                      <p> {packagePrices[selectedPackage]}<b>¥</b> x {exchangeRate} - 5 = <b>{finalPrice} {currencyUnit}</b> </p>
+                      {paymentMethod === "Chuyển khoản Yucho" ? (
+                        <p style={{paddingLeft: "8px"}}> {packagePrices[selectedPackage]}<b>¥</b></p>
+                      ):(
+                        <p style={{paddingLeft: "8px"}}> {packagePrices[selectedPackage]}<b>¥</b> {exchangeRateText} {salePersent} = <b>{finalPrice} {currencyUnit}</b> </p>
+                      )}
                     </div>
                   </div>
                 </div>
