@@ -170,7 +170,7 @@ const SketchCanvasWidget = () => {
             color={active ? "red" : "blue"} 
             circle 
             icon={<MdBrush />} 
-            size="xl"
+            style={{width: '50px', height: '50px'}}
             onClick={toggleDrawMode}
           />
         </Whisper>

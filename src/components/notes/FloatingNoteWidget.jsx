@@ -489,7 +489,7 @@ const FloatingNoteWidget = () => {
           color="yellow"
           circle
           icon={<MdEditNote />}
-          size="xl"
+          style={{width: "50px", height: "50px"}}
           onClick={handleTogglePanel}
           className="drag-handle"
         />
