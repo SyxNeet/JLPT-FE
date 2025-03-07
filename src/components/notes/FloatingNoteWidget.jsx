@@ -292,14 +292,16 @@ const FloatingNoteWidget = () => {
           <FlexboxGrid.Item colspan={16}>
             {/* search note here*/}
             <InputGroup inside style={{ width: '100%', color: "#02B150"}}>
-              <InputGroup.Addon>
-                <MdSearch />
-              </InputGroup.Addon>
               <Input 
                 placeholder="Tìm kiếm ghi chú"
                 color= "#02B150"
                 background-color= "#02B150"
-                style={{ color: "#02B150"}}
+                style={{ 
+                  width: '200px', 
+                  display: 'inline-block', 
+                  backgroundColor: '#ccefdc',
+                  border: '1px solid #02B150'
+                }}
                 value={searchTerm}
                 onChange={handleSearchChange}
                 size="sm"
