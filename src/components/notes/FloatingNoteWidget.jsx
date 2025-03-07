@@ -12,9 +12,10 @@ import {
   Whisper,
   Tooltip,
   Divider,
-  InputGroup
+  InputGroup,
+  Message
 } from 'rsuite';
-import { MdAdd, MdEditNote, MdEdit, MdDelete, MdClose, MdVisibility, MdArrowBack, MdSearch } from 'react-icons/md';
+import { MdAdd, MdEditNote, MdDelete, MdClose, MdArrowBack, MdSearch, MdCheck } from 'react-icons/md';
 import noteService from '@/services/noteService';
 import ClientOnly from '@/components/ClientOnly';
 const { StringType } = Schema.Types;
@@ -35,26 +36,39 @@ const FloatingNoteWidget = () => {
     title: '',
     content: ''
   });
+  const [editField, setEditField] = useState(null); // 'title', 'content', or null
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const widgetRef = useRef(null);
+  const saveTimeoutRef = useRef(null);
+  const titleInputRef = useRef(null);
+  const contentInputRef = useRef(null);
 
   // Add click outside handler
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (widgetRef.current && !widgetRef.current.contains(event.target) && isOpen) {
+        if (editField) {
+          // If we're editing a field, save before closing
+          handleSaveNote();
+        }
         setIsOpen(false);
         setActivePanel('list');
-        setIsEditing(false);
+        setEditField(null);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
     };
-  }, [isOpen]);
+  }, [isOpen, editField]);
 
   // Load notes from API on component mount
   useEffect(() => {
@@ -62,6 +76,15 @@ const FloatingNoteWidget = () => {
       fetchNotes();
     }
   }, [isOpen]);
+
+  // Focus on input when editing starts
+  useEffect(() => {
+    if (editField === 'title' && titleInputRef.current) {
+      titleInputRef.current.focus();
+    } else if (editField === 'content' && contentInputRef.current) {
+      contentInputRef.current.focus();
+    }
+  }, [editField]);
 
   const fetchNotes = async () => {
     setIsLoading(true);
@@ -95,15 +118,16 @@ const FloatingNoteWidget = () => {
     setCurrentNote(note);
     setActivePanel('detail');
     setIsEditing(false);
-  };
-
-  const handleEditNote = () => {
-    setIsEditing(true);
+    setEditField(null);
   };
 
   const handleBackToList = () => {
+    // If we're editing a field, save before going back
+    if (editField) {
+      handleSaveNote();
+    }
     setActivePanel('list');
-    setIsEditing(false);
+    setEditField(null);
   };
 
   const handleDeleteNote = async (noteToDelete, e) => {
@@ -152,25 +176,71 @@ const FloatingNoteWidget = () => {
     }
   };
 
-  const handleUpdateNote = async () => {
-    try {
-      if (currentNote && currentNote.id && formValue.title && formValue.content) {
-        const updatedNote = await noteService.updateNote(currentNote.id, {
-          title: formValue.title,
-          content: formValue.content
-        });
+  const handleFieldEdit = (field) => {
+    if (currentNote) {
+      setEditField(field);
+    }
+  };
 
-        if (updatedNote) {
-          // Refresh the notes list
-          fetchNotes();
-          // Update current note and keep in view mode
-          setCurrentNote({ ...currentNote, ...formValue });
-          setIsEditing(false);
-        }
+  const handleFieldChange = (value, field) => {
+    setFormValue({
+      ...formValue,
+      [field]: value
+    });
+    
+    // Auto-save with debounce
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+    
+    saveTimeoutRef.current = setTimeout(() => {
+      handleSaveNote();
+    }, 1000); // 1 second debounce
+  };
+
+  const handleSaveNote = async () => {
+    if (!currentNote || !currentNote.id) return;
+    
+    setIsSaving(true);
+    setSaveMessage('Đang lưu...');
+    
+    try {
+      const updatedNote = await noteService.updateNote(currentNote.id, {
+        title: formValue.title,
+        content: formValue.content
+      });
+
+      if (updatedNote) {
+        // Update current note
+        setCurrentNote({ ...currentNote, ...formValue });
+        setSaveMessage('Đã lưu');
+        
+        // Clear save message after 2 seconds
+        setTimeout(() => {
+          setSaveMessage(null);
+        }, 2000);
+        
+        // Refresh the notes list in the background
+        fetchNotes();
       }
     } catch (err) {
+      setSaveMessage('Lỗi khi lưu');
       setError('Failed to update note. Please try again later.');
       console.error(err);
+      
+      // Clear error message after 2 seconds
+      setTimeout(() => {
+        setSaveMessage(null);
+      }, 2000);
+    } finally {
+      setIsSaving(false);
+      setEditField(null);
+    }
+  };
+
+  const handleCreateNoteBlur = () => {
+    if (formValue.title && formValue.content) {
+      handleCreateNote();
     }
   };
 
@@ -345,59 +415,150 @@ const FloatingNoteWidget = () => {
               size="xs"
               onClick={handleBackToList}
             />
-            <span style={{color: "#02B150"}}>{currentNote ? (isEditing ? 'Sửa ghi chú' : currentNote.title) : 'Tạo ghi chú'}</span>
+            {!isEditing && currentNote ? (
+              editField === 'title' ? (
+                <Input
+                  ref={titleInputRef}
+                  value={formValue.title}
+                  onChange={(value) => handleFieldChange(value, 'title')}
+                  onBlur={handleSaveNote}
+                  onPressEnter={handleSaveNote}
+                  style={{ 
+                    width: '200px', 
+                    display: 'inline-block', 
+                    marginLeft: '8px',
+                    backgroundColor: '#ccefdc',
+                    border: '1px solid #02B150'
+                  }}
+                  size="sm"
+                />
+              ) : (
+                <span 
+                  style={{color: "#02B150", fontWeight: 'bold', marginLeft: '8px', cursor: 'pointer'}}
+                  onClick={() => handleFieldEdit('title')}
+                >
+                  {currentNote.title}
+                </span>
+              )
+            ) : (
+              <span style={{color: "#02B150", marginLeft: '8px'}}>Tạo ghi chú</span>
+            )}
           </FlexboxGrid.Item>
           <FlexboxGrid.Item>
-            {!isEditing && currentNote && (
-              <IconButton
-              appearance="primary"
-              color="green"
-              circle
-              icon={<MdEdit />}
-              size="xs"
-              onClick={handleEditNote}
-              />
-            )}
+            {/* {saveMessage && (
+              <span style={{ 
+                fontSize: '12px',
+                color: saveMessage === 'Đã lưu' ? '#02B150' : saveMessage === 'Lỗi khi lưu' ? 'red' : '#666',
+                display: 'flex',
+                alignItems: 'center'
+              }}>
+                {saveMessage === 'Đã lưu' && <MdCheck style={{ marginRight: '3px' }} />}
+                {saveMessage}
+              </span>
+            )} */}
             {isEditing && (
               <Button
                 appearance="primary"
                 size="xs"
                 color="green"
-                onClick={currentNote ? handleUpdateNote : handleCreateNote}
+                onClick={handleCreateNote}
               >
-                {currentNote ? 'Lưu' : 'Lưu'}
+                Lưu
               </Button>
             )}
           </FlexboxGrid.Item>
         </FlexboxGrid>
       }
     >
-      <div style={{ overflowY: 'auto', flex: 1 }}>
-        {/*  VIEW */}
-        {!isEditing && currentNote && (
-          <div style={{ marginBottom: '10px', fontSize: '12px', color: '#666' }}>
-              {currentNote.content}
-          </div>
-        )}
-
-        {/* EDITING */}
-        {isEditing && (
+      <div style={{ overflowY: 'auto', flex: 1, padding: '10px' }}>
+        {/* Creating a new note */}
+        {isEditing && !currentNote && (
           <Form
             fluid
-            model={isEditing ? noteModel : null}
+            model={noteModel}
             formValue={formValue}
-            onChange={isEditing ? setFormValue : undefined}
-            readOnly={!isEditing}
+            onChange={setFormValue}
           >
             <Form.Group>
-              <Form.ControlLabel style={{color: "#02B150"}}>Tiêu đề</Form.ControlLabel>
-              <Form.Control name="title" value={formValue.title} />
+              <Form.Control 
+                name="title" 
+                value={formValue.title} 
+                placeholder="Tiêu đề"
+                style={{
+                  backgroundColor: '#ccefdc',
+                  border: '1px solid #02B150',
+                }}
+              />
             </Form.Group>
             <Form.Group>
-              <Form.ControlLabel style={{color: "#02B150"}}>Nội dung</Form.ControlLabel>
-              <Form.Control rows={8} name="content" accepter={Textarea} value={formValue.content} />
+              <Form.Control 
+                rows={12} 
+                name="content" 
+                accepter={Textarea} 
+                value={formValue.content}
+                placeholder="Nội dung"
+                onBlur={handleCreateNoteBlur}
+                style={{
+                  backgroundColor: '#ccefdc',
+                  border: '1px solid #02B150',
+                }}
+              />
             </Form.Group>
           </Form>
+        )}
+
+        {/* Viewing/Editing an existing note */}
+        {!isEditing && currentNote && (
+          <div style={{ padding: '5px' }}>
+            {editField === 'content' ? (
+              <Form>
+              <Form.Control
+                accepter={Textarea}
+                componentClass="textarea"
+                ref={contentInputRef}
+                rows={14}
+                value={formValue.content}
+                onChange={(value) => handleFieldChange(value, 'content')}
+                onBlur={handleSaveNote}
+                style={{ 
+                  width: '100%',
+                  backgroundColor: '#ccefdc',
+                  border: '1px solid #02B150' 
+                }}
+          
+              />
+            </Form>
+            ) : (
+              <div 
+                onClick={() => handleFieldEdit('content')}
+                style={{ 
+                  fontSize: '14px',
+                  whiteSpace: 'pre-wrap',
+                  minHeight: '100px',
+                  wordBreak: 'break-word',
+                  cursor: 'pointer',
+                  padding: '8px',
+                  border: '1px dashed #02B15080',
+                  borderRadius: '4px',
+                  height: '100%'
+                }}
+              >
+                {currentNote.content}
+                <div style={{ 
+                  position: 'absolute', 
+                  bottom: '15px', 
+                  right: '15px',
+                  fontSize: '11px',
+                  color: '#888',
+                  backgroundColor: '#ccefdc80',
+                  padding: '2px 6px',
+                  borderRadius: '10px'
+                }}>
+                  Nhấp để chỉnh sửa
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </Panel>
