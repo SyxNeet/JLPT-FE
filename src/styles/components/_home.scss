@@ -228,13 +228,18 @@
 
 .nav-item-custom:hover {
   background-color: rgb(20 148 77 / 90%) !important; /* Nền mờ trắng */
-  color: #ffffff !important; /* Màu chữ */
+  color: rgb(20 148 77 / 90%) !important; /* Màu chữ */
   transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+.rs-navbar-default .rs-navbar-item:hover{
+  background-color: #CCEFDC !important; /* Nền mờ trắng */
+
 }
 
 .nav-item-login:hover {
   background-color: #CCEFDC !important; /* Nền mờ trắng */
-  color: #ffffff !important; /* Màu chữ */
+  color: rgb(20 148 77 / 90%) !important; /* Màu chữ */
   transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
 }
 
