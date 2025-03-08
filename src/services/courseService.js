@@ -173,9 +173,21 @@ const courseService = {
     };
   },
 
-  getStudentProgressReport: async () => {
+  getStudentProgressReport: async (params = {}) => {
     try {
-      const response = await api.get('/api/course/report');
+      // Convert params object to query string
+      const queryParams = new URLSearchParams();
+      
+      // Add level parameter if provided
+      if (params.level) {
+        queryParams.append('level', params.level);
+      }
+      
+      // Use query params in the URL
+      const queryString = queryParams.toString();
+      const url = queryString ? `/api/course/report?${queryString}` : '/api/course/report';
+      
+      const response = await api.get(url);
       console.log("response", response)
       if (response && response.data) {
         // Process the data to ensure we have consistent structure for table and chart
@@ -199,6 +211,9 @@ const courseService = {
             grammarTime: course.grammar_time,
             listeningTime: course.listening_time,
             
+            vocabGrammarTime: course.vocab_grammar_time,
+            vocabGrammarRate: course.vocab_grammar_rate,
+            vocabGrammarScore: course.vocab_grammar_score,
             createdAt: course.created_at,
           };
         });
