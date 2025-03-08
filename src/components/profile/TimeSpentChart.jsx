@@ -11,7 +11,10 @@ const formatTime = (minutes) => {
   return `${hours > 0 ? `${hours}h ` : ''}${mins}m`;
 };
 
-const TimeSpentChart = ({ data }) => {
+const TimeSpentChart = ({ data, selectedLevel }) => {
+  // Determine if we're showing N1 (advanced) or N3 (basic)
+  const isAdvancedLevel = selectedLevel === 'N1';
+  
   return (
     <ResponsiveContainer width="100%" height={400}>
       <AreaChart
@@ -28,24 +31,43 @@ const TimeSpentChart = ({ data }) => {
         />
         <Tooltip formatter={(value) => formatTime(value)} />
         <Legend />
-        <Area 
-          type="monotone" 
-          dataKey="vocabTime" 
-          name="Từ vựng - Kanji" 
-          stroke="#0000ff" 
-          fill="#0000ff"
-          stackId="1"
-          fillOpacity={0.6}
-        />
-        <Area 
-          type="monotone" 
-          dataKey="grammarTime" 
-          name="Ngữ pháp - Đọc hiểu" 
-          stroke="#ff0000" 
-          fill="#ff0000"
-          stackId="1"
-          fillOpacity={0.6}
-        />
+        
+        {/* Render areas based on level */}
+        {isAdvancedLevel ? (
+          // For N1,N2: Combined area for vocabulary and grammar
+          <Area 
+            type="monotone" 
+            dataKey="vocabGrammarTime" 
+            name="Từ vựng - Kanji Ngữ pháp - Đọc hiểu" 
+            stroke="#8884d8" 
+            fill="#8884d8"
+            stackId="1"
+            fillOpacity={0.6}
+          />
+        ) : (
+          // For N3,N4,N5: Separate areas
+          <>
+            <Area 
+              type="monotone" 
+              dataKey="vocabTime" 
+              name="Từ vựng - Kanji" 
+              stroke="#0000ff" 
+              fill="#0000ff"
+              stackId="1"
+              fillOpacity={0.6}
+            />
+            <Area 
+              type="monotone" 
+              dataKey="grammarTime" 
+              name="Ngữ pháp - Đọc hiểu" 
+              stroke="#ff0000" 
+              fill="#ff0000"
+              stackId="1"
+              fillOpacity={0.6}
+            />
+          </>
+        )}
+        
         <Area 
           type="monotone" 
           dataKey="listeningTime" 

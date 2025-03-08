@@ -231,6 +231,27 @@ const quizService = {
     return {};
   },
 
+  getCourseExamAnswerAnalyze: async (id, options) => {
+    if (!id) {
+      return null;
+    }
+
+    try {
+      const response = await api.get(
+        `/api/exam/course-answer-histories/${id}/analyze`,
+        options
+      );
+
+      if (response.success && response.data) {
+        return response.data;
+      }
+    } catch (error) {
+      console.log("Can not get exam course answer history ", error.message);
+    }
+
+    return {};
+  },
+
   submitExam: async (quiz) => {
     if (!quiz?.id) {
       return false;

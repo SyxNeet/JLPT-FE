@@ -4,7 +4,10 @@ import {
   Tooltip, Legend, ResponsiveContainer
 } from 'recharts';
 
-const CorrectRateChart = ({ data }) => {
+const CorrectRateChart = ({ data, selectedLevel }) => {
+  // Determine if we're showing N1 (advanced) or N3 (basic)
+  const isAdvancedLevel = selectedLevel === 'N1';
+  
   return (
     <ResponsiveContainer width="100%" height={400}>
       <BarChart
@@ -17,8 +20,8 @@ const CorrectRateChart = ({ data }) => {
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis 
           type="number" 
-          domain={[0, 1]} 
-          tickFormatter={(tick) => `${(tick)}%`} 
+          domain={[0, 100]} 
+          tickFormatter={(tick) => `${tick}%`} 
         />
         <YAxis 
           dataKey="courseTitle" 
@@ -27,18 +30,34 @@ const CorrectRateChart = ({ data }) => {
         />
         <Tooltip formatter={(value) => `${(value).toFixed(0)}%`} />
         <Legend />
-        <Bar 
-          dataKey="vocabRate" 
-          name="Từ vựng - Kanji" 
-          fill="#0000ff" 
-          barSize={20}
-        />
-        <Bar 
-          dataKey="grammarRate" 
-          name="Ngữ pháp - Đọc hiểu" 
-          fill="#ff0000" 
-          barSize={20}
-        />
+        
+        {/* Render bars based on level */}
+        {isAdvancedLevel ? (
+          // For N1: Single bar for combined vocab+grammar data
+          <Bar 
+            dataKey="vocabGrammarRate" 
+            name="Từ vựng - Kanji Ngữ pháp - Đọc hiểu" 
+            fill="#8884d8" 
+            barSize={20}
+          />
+        ) : (
+          // For N3: Separate bars
+          <>
+            <Bar 
+              dataKey="vocabRate" 
+              name="Từ vựng - Kanji" 
+              fill="#0000ff" 
+              barSize={20}
+            />
+            <Bar 
+              dataKey="grammarRate" 
+              name="Ngữ pháp - Đọc hiểu" 
+              fill="#ff0000" 
+              barSize={20}
+            />
+          </>
+        )}
+        
         <Bar 
           dataKey="listeningRate" 
           name="Nghe hiểu" 
