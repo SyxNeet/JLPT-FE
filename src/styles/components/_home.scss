@@ -284,6 +284,67 @@
   background: rgb(10, 147, 71) !important; 
 }
 
+.button-exam-1{
+  background: rgba(255, 255, 255, 1) !important; 
+  margin-top: 20px;
+  width: 250px;
+  height: 50px;
+  border-radius: 15px;
+  border: 2px solid rgba(0, 177, 79, 1);
+  span{
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 29.05px;
+    letter-spacing: 0%;
+    text-align: center;
+    color: rgba(0, 177, 79, 1);
+  } 
+}
+
+.button-exam-2{
+  background: #3E67D6 !important; 
+  margin-top: 20px;
+  width: 250px;
+  height: 50px;
+  border-radius: 15px;
+  border: 2px solid #3E67D6;
+  span{
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 29.05px;
+    letter-spacing: 0%;
+    text-align: center;
+    color: white;
+  } 
+}
+
+.button-exam-3{
+  background: rgba(0, 177, 79, 1) !important; 
+  margin-top: 20px;
+  width: 250px;
+  height: 50px;
+  border-radius: 15px;
+  border: 2px solid rgba(0, 177, 79, 1);
+  span{
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 29.05px;
+    letter-spacing: 0%;
+    text-align: center;
+    color: white;
+  } 
+}
+
+.button-exam-1:hover{
+  background: rgb(201, 233, 215) !important; 
+}
+.button-exam-2:hover{
+  background: #5477d8 !important; 
+}
+.button-exam-3:hover{
+  background: rgb(10, 147, 71) !important; 
+}
+
 .marquee {
   overflow: hidden;
   white-space: nowrap;
