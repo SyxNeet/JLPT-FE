@@ -63,7 +63,7 @@ const TABS = {
   USER_INFO: "USER_INFO",
   EXAM_HISTORY: "EXAM_HISTORY",
   NOTES: "NOTES",
-  CHANGE_PWD: "CHANGE_PWD",
+  // CHANGE_PWD: "CHANGE_PWD",
   ACTIVE_CODE: "ACTIVE_CODE",
   PROGRESS_REPORT: "PROGRESS_REPORT", // Add this new tab constant
 };
@@ -121,6 +121,8 @@ function ProfilePage({ user, order_user}) {
   const [activeTab, setActiveTab] = useState(TABS.USER_INFO);
 
   const formRef = useRef(null);
+  const passwordformRef = useRef(null);
+
   const [passowrdFormValue, setPasswordFormValue] = useState(
     defaultPasswordFormValues
   );
@@ -210,7 +212,7 @@ function ProfilePage({ user, order_user}) {
 
 
   const handleUpdatePassword = async () => {
-    if (!formRef.current.check()) {
+    if (!passwordformRef.current.check()) {
       return;
     }
     setIsLoading(true);
@@ -250,6 +252,7 @@ function ProfilePage({ user, order_user}) {
     switch (activeTab) {
       case TABS.USER_INFO:
         handleUpdateProfile();
+        // handleUpdatePassword(); // Chỉ gọi nếu form mật khẩu có dữ liệu
         break;
       case TABS.CHANGE_PWD:
         handleUpdatePassword();
@@ -261,15 +264,39 @@ function ProfilePage({ user, order_user}) {
   };
 
   const renderFormAction = () => (
-    <div className="d-flex justify-content-between">
+    <div className="d-flex justify-content-between" 
+        style={{flexDirection: "row-reverse"}}
+        >
       <Button
         onClick={handleFormSubmit}
         appearance="primary"
         type="submit"
         loading={isLoading}
         disabled={isLoading}
+        className="button-type-2"
+        style={{width: "130px"}}
+
       >
         {tProfile("update")}
+      </Button>
+    </div>
+  );
+
+  const renderFormPassword = () => (
+    <div className="d-flex justify-content-between" 
+        style={{flexDirection: "row-reverse"}}
+        >
+      <Button
+        onClick={() => setActiveTab(TABS.CHANGE_PWD)}
+        appearance="primary"
+        type="submit"
+        loading={isLoading}
+        disabled={isLoading}
+        className="button-type-1"
+        style={{width: "130px", color: "rgba(0, 177, 79, 1)"}}
+
+      >
+        Đổi mật khẩu
       </Button>
     </div>
   );
@@ -402,7 +429,7 @@ function ProfilePage({ user, order_user}) {
               />
             </Form.Group>
           </Col>
-          <Col xs={24} className="mb-3">
+          <Col xs={24} lg={12} className="mb-3">
             <Form.Group>
               <Form.ControlLabel>Email*</Form.ControlLabel>
               <Form.Control
@@ -413,7 +440,7 @@ function ProfilePage({ user, order_user}) {
               />
             </Form.Group>
           </Col>
-          <Col xs={24} className="mb-3">
+          <Col xs={24} lg={12} className="mb-3">
             <Form.Group>
               <Form.ControlLabel>{tProfile("phone")}*</Form.ControlLabel>
               <Form.Control
@@ -449,7 +476,7 @@ function ProfilePage({ user, order_user}) {
                 name="gender" 
                 data={genderData} 
                 placeholder="Chọn giới tính" 
-                style={{ width: "100%" }} 
+                style={{ width: "100%", color: "#343434" }} 
                 value={userInfoFormValue.gender}
                 onChange={(value) =>
                   setUserInfoFormValue((prev) => ({ ...prev, gender: value }))
@@ -489,8 +516,10 @@ function ProfilePage({ user, order_user}) {
           </Col>
         </Row>
 
-
-        {renderFormAction()}
+        <div className="d-flex gap-3">
+          {renderFormAction()}
+          {renderFormPassword()}
+        </div>      
       </Form>
     </div>
   );
@@ -655,7 +684,7 @@ function ProfilePage({ user, order_user}) {
       <Row className="show-grid "> 
         <Form
           className="mt-2"
-          ref={formRef}
+          ref={passwordformRef}
           model={passwordFormModel}
           onChange={setPasswordFormValue}
           formValue={passowrdFormValue}
@@ -702,7 +731,7 @@ function ProfilePage({ user, order_user}) {
               <Form.Group>{renderFormAction()}</Form.Group>
 
             </Col>
-            {screenSize.isGreaterThan.lg && <Divider className="mt-2 mb-0" style={{height:"10em"}} vertical />}
+            {/* {screenSize.isGreaterThan.lg && <Divider className="mt-2 mb-0" style={{height:"10em"}} vertical />} */}
             <Col xs={24} sm={24} md={12} style={{padding: '20px'}}>
               <h6 style={{ fontWeight: 'bold' }}>{tProfile("your_password")}</h6>
               <h6 style={{ fontSize: '15px', color: 'gray', paddingTop: '10px' }}>{tProfile("must_be_at_least_8_characters_long.")}</h6>
@@ -1266,7 +1295,7 @@ function ProfilePage({ user, order_user}) {
                 Lịch sử làm bài
               </span>
             </Nav.Item>
-            <Nav.Item
+            {/* <Nav.Item
               eventKey={TABS.CHANGE_PWD}
               className={clsx({ "bg-light": activeTab === TABS.CHANGE_PWD })}
               icon={<MdVpnKey  color="green"/>}
@@ -1282,7 +1311,7 @@ function ProfilePage({ user, order_user}) {
               }}>
                 {tProfile("change_password")}
               </span>
-            </Nav.Item>
+            </Nav.Item> */}
             <Nav.Item
               eventKey={TABS.ACTIVE_CODE}
               className={clsx({ "bg-light": activeTab === TABS.ACTIVE_CODE })}
