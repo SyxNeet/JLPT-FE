@@ -74,6 +74,8 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
     id,
     question_text,
     group,
+    group_general_content, // New field
+    pre_content, // New field
     general_feedback,
     isFlagged,
     question_type,
@@ -219,23 +221,39 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
   return (
     <div id={`quiz-question-${index}`} className="container py-3">
       {shouldDisplayGroup && group && (
-        <div
-          className={clsx(
-            "d-flex justify-content-between align-items-center",
-          )}
-        >
-          <div>
-       
-            <span className={clsx("fw-bold mb-0")} style={{ fontSize: "18px" }}>
-              <b>{group}</b>
-            </span>
+        <>
+          <div
+            className={clsx(
+              "d-flex justify-content-between align-items-center",
+            )}
+          >
+            <div>
+              <span className={clsx("fw-bold mb-0")} style={{ fontSize: "18px" }}>
+                <b>{group}</b>
+              </span>
+            </div>
           </div>
-        </div>
+          
+          {/* Display group general content if available */}
+          {group_general_content && (
+            <div className="mt-2 mb-3">
+              <RichText content={group_general_content} />
+            </div>
+          )}
+        </>
       )}
-      <div className="d-flex justify-content-between align-items-center">
-        <div className="d-flex align-items-center">
-          <p style={{ marginRight: "8px" }}>{order + "."}</p>
-          <RichText content={question_text} style={{ margin: 0 }} />
+      
+      <div className="d-flex justify-content-between align-items-start">
+        <div className="d-flex align-items-start">
+          <div style={{ marginRight: "8px" }}>{order + "."}</div>
+          
+          {/* Display pre content and question text */}
+          <div>
+            {pre_content && (
+              <RichText content={pre_content} style={{ marginBottom: "8px" }} />
+            )}
+            <RichText content={question_text} style={{ margin: 0 }} />
+          </div>
         </div>
       </div>
 

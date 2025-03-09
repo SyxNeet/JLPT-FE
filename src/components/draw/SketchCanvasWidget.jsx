@@ -69,10 +69,6 @@ const SketchCanvasWidget = () => {
     { id: 'eraser', icon: <MdFormatPaint />, tooltip: 'Eraser Tool' },
     { id: 'text', icon: <BiText />, tooltip: 'Text Tool' },
     { id: 'highlight', icon: <BiHighlight />, tooltip: 'Highlighter' },
-    { id: 'line', icon: <TbLine />, tooltip: 'Line Tool' },
-    { id: 'rectangle', icon: <BiRectangle />, tooltip: 'Rectangle' },
-    { id: 'circle', icon: <BiCircle />, tooltip: 'Circle' },
-    { id: 'square', icon: <FaRegSquare />, tooltip: 'Square' },
   ];
   
   const colorOptions = [
