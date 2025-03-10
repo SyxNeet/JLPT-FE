@@ -101,13 +101,16 @@ const TranslationWidget = () => {
     return "";
   };
 
-  const getExampleSentences = async (data) => {
+  const getExampleSentences = async (data, searchText) => {
     console.log("Example sentences data:", data);
     
-    if (!data) return [];
+    if (!data || !searchText) return [];
     
-    // First collect all potential example sentences (just the Japanese text)
-    const allJapaneseSentences = [];
+    // Normalize search text for comparison
+    const normalizedSearchText = searchText.trim().toLowerCase();
+    
+    // First collect all potential example sentences that contain search text
+    const relevantJapaneseSentences = [];
     
     // Collect examples from all results
     for (const item of data) {
@@ -115,8 +118,9 @@ const TranslationWidget = () => {
         for (const meaning of item.means) {
           if (meaning.examples && meaning.examples.length > 0) {
             for (const example of meaning.examples) {
-              if (example.content) {
-                allJapaneseSentences.push(example.content);
+              if (example.content && 
+                  example.content.toLowerCase().includes(normalizedSearchText)) {
+                relevantJapaneseSentences.push(example.content);
               }
             }
           }
@@ -124,10 +128,15 @@ const TranslationWidget = () => {
       }
     }
     
-    // Limit to maximum 3 examples that will be displayed
-    const limitedJapaneseSentences = allJapaneseSentences.slice(0, 3);
+    // Limit to maximum 3 relevant examples that will be displayed
+    const limitedJapaneseSentences = relevantJapaneseSentences.slice(0, 3);
     
-    // Translate these 3 examples with Google Translate
+    // If no relevant examples were found, return empty array
+    if (limitedJapaneseSentences.length === 0) {
+      return [];
+    }
+    
+    // Translate these relevant examples with Google Translate
     const translatedExamples = [];
     for (const japaneseSentence of limitedJapaneseSentences) {
       try {
@@ -141,15 +150,12 @@ const TranslationWidget = () => {
         });
       } catch (err) {
         console.error("Error translating example:", err);
-        // Add with empty translation if it fails
-        translatedExamples.push({
-          japanese: japaneseSentence,
-          vietnamese: ""
-        });
+        // Skip this example if translation fails
+        continue;
       }
     }
     
-    console.log("Final translated examples:", translatedExamples);
+    console.log("Final translated relevant examples:", translatedExamples);
     return translatedExamples;
   };
 
@@ -171,8 +177,8 @@ const TranslationWidget = () => {
       const translatedText = parseTranslation(result);
       setTranslation(translatedText);
       
-      // Get example sentences - now with async/await to handle translations
-      const exampleSentences = await getExampleSentences(result);
+      // Get example sentences that contain the search text
+      const exampleSentences = await getExampleSentences(result, inputText);
       setExamples(exampleSentences);
       
       // For now, we'll leave romanji empty
@@ -201,7 +207,10 @@ const TranslationWidget = () => {
     setInputText(item.japanese);
     setTranslation(item.vietnamese);
     translationService.translateText(item.japanese).then(result => {
-      setExamples(getExampleSentences(result));
+      // Pass the selected text to ensure examples are relevant
+      getExampleSentences(result, item.japanese).then(examples => {
+        setExamples(examples);
+      });
     });
     setShowHistory(false);
   };
