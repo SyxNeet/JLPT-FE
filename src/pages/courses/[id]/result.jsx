@@ -302,7 +302,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
             {/* Candidate Info - updated to ensure single row with flex */}
             <div className="d-flex justify-content-between mx-4 px-6 mt-3">
               <div className="text-gray-700">
-                <span className="font-semibold">Họ và tên:</span> <b>{fullQuiz.user_info.lastname} {fullQuiz.user_info.firstname}</b>
+                <span className="font-semibold">Họ và tên:</span> <b>{fullQuiz.user_info.name}</b>
               </div>
               <div className="text-gray-700">
                 <span className="font-semibold">Ngày tham gia:</span> <b>{date}</b>
@@ -310,13 +310,13 @@ const KnowledgeAnalysisTable = ({ data }) => {
             </div>
 
             {/* Congratulations Message */}
-            <div className="my-4 italic text-center fw-600" style={{color: "green"}}>
+            <div className="my-4 italic text-justify fw-700" style={{color: "#00B14F", fontSize: "24px", textIndent: "50px"}}>
               "Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được những điều cao hơn."
             </div>
 
             {/* Dynamic Score Table based on fullQuiz.detail_quizzes */}
             <div className="mt-6 d-flex justify-content-center">
-              <table className="w-full border-collapse border border-gray-400">
+              <table className=" border-collapse border border-gray-400" style={{width: "100%"}}>
                 <thead>
                   <tr>
                     <th colSpan={fullQuiz?.detail_quizzes?.length + 1 || 1} className="text-center bg-green-200 border border-gray-400 p-2">
@@ -325,11 +325,11 @@ const KnowledgeAnalysisTable = ({ data }) => {
                   </tr>
                   <tr className="bg-green-100">
                     {fullQuiz?.detail_quizzes?.map((quizSection, index) => (
-                      <th key={index} className="border border-gray-400 p-2">
+                      <th key={index} className="border border-gray-400 p-2 text-center">
                         {quizSection.quiz_info.name || `Phần ${index + 1}`}
                       </th>
                     ))}
-                    <th className="border border-gray-400 p-2">Tổng điểm</th>
+                    <th className="border border-gray-400 p-2 text-center">Tổng điểm</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -354,7 +354,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
             </div>
 
             {/* Motivation Message */}
-            <div className="mt-4 text-gray-600 text-center italic">
+            <div className="mt-4 text-justify italic fw-300" style={{fontSize: "20px"}}>
               "Điểm số chỉ là một phần nhỏ trong hành trình học tập; chính sự cố gắng và sự tiến bộ của bạn mới là điều đáng trân trọng nhất."
             </div>
 
@@ -392,30 +392,30 @@ const KnowledgeAnalysisTable = ({ data }) => {
       {/* Action buttons below the result card */}
       <div className="d-flex justify-content-center mt-4">
         <ButtonToolbar style={{ width: '800px' }}>
-          <ButtonGroup justified>
+          <div justified className="d-flex gap-3">
             <Button 
               appearance="primary" 
-              color="green"
               onClick={handleRetryExam}
+              className="button-exam-1"
             >
-              Làm lại
+              <span>Làm lại</span>
             </Button>
             <Button 
               appearance="primary" 
-              color={showAnalysis ? "orange" : "blue"}
               onClick={toggleAnalysisView}
+              className="button-exam-2"
             >
-              {showAnalysis ? "Ẩn phân tích" : "Phân tích kiến thức"}
+              <span>{showAnalysis ? "Ẩn phân tích" : "Phân tích kiến thức"}</span>
             </Button>
             <Button 
               appearance="primary" 
-              color={showResults ? "orange" : "cyan"}
               onClick={toggleResultsVisibility}
+              className="button-exam-3"
               disabled={showAnalysis} // Disable when showing analysis
             >
-              {showResults ? "Ẩn đáp án chi tiết" : "Hiện đáp án chi tiết"}
+              <span>{showResults ? "Ẩn đáp án chi tiết" : "Hiện đáp án chi tiết"}</span>
             </Button>
-          </ButtonGroup>
+          </div>
         </ButtonToolbar>
       </div>
 

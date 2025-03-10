@@ -46,6 +46,7 @@
     "recharts": "^2.15.1",
     "rsuite": "^5.54.0",
     "sass": "^1.64.2",
+    "styled-components": "^6.1.15",
     "swr": "^2.2.2",
     "yet-another-react-lightbox": "^3.17.0"
   },

@@ -16,13 +16,14 @@ const authService = {
     }
   },
 
-  register: async ({name, email, level, password }) => {
+  register: async ({name, email, level, password, confirmPassword }) => {
     try {
       return await api.post("/api/user/register", {
         name,
         email,
         level,
         password,
+        confirmPassword,
       });
     } catch (error) {
       return new DetailError(error.response?.data?.message, "REGISTER_FAILED");

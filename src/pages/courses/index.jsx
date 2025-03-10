@@ -387,7 +387,7 @@ function SourcesPage({ query }) {
               placeholder="Chọn năm thi"
               style={{ width: 300 }}
             />
-            <Button onClick={handleSearchButtonClick} disabled={isSearchButtonDisabled} style={{width: "300px", background: "#FF3939", color: "white", }}>Tìm kiếm</Button>
+            <Button onClick={handleSearchButtonClick} disabled={isSearchButtonDisabled} style={{width: "300px", background: "#FF3939", color: "white", maxWidth: "100%" }}>Tìm kiếm</Button>
         </Content>
       </div>
       
