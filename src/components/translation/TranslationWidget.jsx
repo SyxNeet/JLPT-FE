@@ -35,6 +35,7 @@ const TranslationWidget = () => {
   const [history, setHistory] = useState([]);
   const [showHistory, setShowHistory] = useState(false);
   const inputRef = useRef(null);
+  const containerRef = useRef(null);
 
   useEffect(() => {
     // Load history from localStorage
@@ -80,6 +81,11 @@ const TranslationWidget = () => {
       return "";
     }
     
+    // First check for top-level Google translation
+    if (data[0] && data[0].googleTranslation) {
+      return data[0].googleTranslation; // Direct Google translation result
+    }
+    
     // Find the most relevant result (usually the first match or one with highest weight)
     const bestMatch = data.reduce((best, current) => {
       return (!best || current.weight > best.weight) ? current : best;
@@ -87,6 +93,7 @@ const TranslationWidget = () => {
     
     console.log("Best match found:", bestMatch);
     
+    // Fall back to the regular dictionary translation
     if (bestMatch?.means && bestMatch.means.length > 0) {
       return bestMatch.means[0].mean || "";
     }
@@ -94,33 +101,56 @@ const TranslationWidget = () => {
     return "";
   };
 
-  const getExampleSentences = (data) => {
-    // Add console log to debug the data structure
+  const getExampleSentences = async (data) => {
     console.log("Example sentences data:", data);
     
     if (!data) return [];
     
-    const examples = [];
+    // First collect all potential example sentences (just the Japanese text)
+    const allJapaneseSentences = [];
+    
     // Collect examples from all results
-    data.forEach(item => {
+    for (const item of data) {
       if (item.means && item.means.length > 0) {
-        item.means.forEach(meaning => {
+        for (const meaning of item.means) {
           if (meaning.examples && meaning.examples.length > 0) {
-            meaning.examples.forEach(example => {
-              if (example.content && example.mean) {
-                examples.push({
-                  japanese: example.content,
-                  vietnamese: example.mean
-                });
+            for (const example of meaning.examples) {
+              if (example.content) {
+                allJapaneseSentences.push(example.content);
               }
-            });
+            }
           }
+        }
+      }
+    }
+    
+    // Limit to maximum 3 examples that will be displayed
+    const limitedJapaneseSentences = allJapaneseSentences.slice(0, 3);
+    
+    // Translate these 3 examples with Google Translate
+    const translatedExamples = [];
+    for (const japaneseSentence of limitedJapaneseSentences) {
+      try {
+        // Always use Google Translate for Vietnamese translation
+        const vietnameseSentence = await translationService.googleTranslate(japaneseSentence);
+        console.log(`Translated "${japaneseSentence}" to "${vietnameseSentence}"`);
+        
+        translatedExamples.push({
+          japanese: japaneseSentence,
+          vietnamese: vietnameseSentence || "" // Fallback to empty string if translation fails
+        });
+      } catch (err) {
+        console.error("Error translating example:", err);
+        // Add with empty translation if it fails
+        translatedExamples.push({
+          japanese: japaneseSentence,
+          vietnamese: ""
         });
       }
-    });
+    }
     
-    console.log("Extracted examples:", examples);
-    return examples;
+    console.log("Final translated examples:", translatedExamples);
+    return translatedExamples;
   };
 
   const handleTranslate = async () => {
@@ -141,8 +171,8 @@ const TranslationWidget = () => {
       const translatedText = parseTranslation(result);
       setTranslation(translatedText);
       
-      // Get example sentences
-      const exampleSentences = getExampleSentences(result);
+      // Get example sentences - now with async/await to handle translations
+      const exampleSentences = await getExampleSentences(result);
       setExamples(exampleSentences);
       
       // For now, we'll leave romanji empty
@@ -191,14 +221,33 @@ const TranslationWidget = () => {
     }
   };
 
-  // Translation history component
+  // Add click outside handler
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target) && open) {
+        setOpen(false);
+      }
+    };
+    
+    document.addEventListener('mousedown', handleClickOutside);
+    
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
+  // Translation history component - updated for full height
   const TranslationHistory = ({ history, onSelect }) => {
     if (history.length === 0) {
       return <div className="text-center p-3">No translation history</div>;
     }
     
     return (
-      <div className="history-container" style={{ maxHeight: '200px', overflowY: 'auto' }}>
+      <div className="history-container" style={{ 
+        height: '100%', // Full height
+        overflowY: 'auto',
+        padding: '5px'
+      }}>
         {history.map((item, index) => (
           <div 
             key={index} 
@@ -221,7 +270,7 @@ const TranslationWidget = () => {
     );
   };
 
-  // Example sentences component
+  // Example sentences component - simplified to only show Japanese and Vietnamese
   const ExampleSentences = ({ examples }) => {
     if (!examples || examples.length === 0) return null;
     
@@ -231,8 +280,16 @@ const TranslationWidget = () => {
         <div>
           {examples.map((example, index) => (
             <div key={index} style={{ padding: '8px', backgroundColor: 'rgba(255,255,255,0.5)', borderRadius: '4px', marginBottom: '8px' }}>
-              <div style={{ fontWeight: 'bold' }}>{example.japanese}</div>
-              <div style={{ fontSize: '14px' }}>{example.vietnamese}</div>
+              <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>{example.japanese}</div>
+              <div style={{ 
+                fontSize: '14px',
+                color: '#006400',
+                fontWeight: '500',
+                borderTop: '1px solid rgba(0,100,0,0.2)',
+                paddingTop: '4px'
+              }}>
+                {example.vietnamese}
+              </div>
             </div>
           ))}
         </div>
@@ -273,6 +330,7 @@ const TranslationWidget = () => {
       <AnimatePresence>
         {open && (
           <motion.div 
+            ref={containerRef}
             initial="closed"
             animate="open"
             exit="closed"
@@ -283,9 +341,9 @@ const TranslationWidget = () => {
               top: 0,
               width: '300px',
               height: '100vh',
-              backgroundColor: 'white',
+              backgroundColor: '#ccefdc', // Updated background color
               boxShadow: '0 0 15px rgba(0,0,0,0.2)',
-              zIndex: 998,
+              zIndex: 1000, // Increased z-index to prevent being covered
               paddingTop: '60px', // Space for top menu
               display: 'flex',
               flexDirection: 'column',
@@ -299,7 +357,8 @@ const TranslationWidget = () => {
                 display: 'flex', 
                 flexDirection: 'column',
                 height: '100%',
-                overflow: 'auto'
+                overflow: 'auto',
+                backgroundColor: '#ccefdc' // Also set background color here
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', marginBottom: '15px' }}>
@@ -318,7 +377,13 @@ const TranslationWidget = () => {
               <div style={{ position: 'relative', marginBottom: '15px' }}>
                 <Input
                   ref={inputRef}
-                  style={{ width: '100%', padding: '10px' }}
+                  style={{ 
+                    width: '100%', 
+                    padding: '10px',
+                    backgroundColor: '#ccefdc', // Match container background
+                    border: '1px solid #4CAF50', // Green border
+                    borderRadius: '4px'
+                  }}
                   placeholder="日本語を入力"
                   value={inputText}
                   onChange={setInputText}
@@ -341,7 +406,7 @@ const TranslationWidget = () => {
                 />
               </div>
 
-              <div style={{ flex: 1, overflowY: 'auto' }}>
+              <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
                 {showHistory ? (
                   <TranslationHistory 
                     history={history} 

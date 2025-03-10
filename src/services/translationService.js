@@ -4,7 +4,13 @@ const translationService = {
   translateText: async (text) => {
     try {
       console.log("Sending translation request for:", text);
-      return  [
+      
+      // First get the Google translation directly
+      const googleTranslation = await translationService.googleTranslate(text);
+      console.log("Google translation result:", googleTranslation);
+      
+      // Mock response for dictionary data
+      const dictionaryResult = [
         {
             "phonetic": "わたし わたくし あっし わっち わっし わい わて わたい あたし あたくし あたい あて し",
             "synsets": null,
@@ -860,36 +866,56 @@ const translationService = {
             "_id": "26d3f37dd0e9b964508c1cb975fcf151",
             "_rev": ""
         }
-    ]
-    //   const response = await api.post("/api/translate", {
-    //     text: text
-    //   });
+      ];
 
-    //   console.log("Raw API response:", response);
-      
-    //   if (response.status === 200) {
-    //     if (response.data && response.data.data) {
-    //       console.log("Processed translation response:", response.data.data);
-    //       return response.data.data; // Return the data object that contains status, found, and the actual data array
-    //     } else {
-    //       console.error("Invalid response format:", response.data);
-    //       return null;
-    //     }
-    //   }
-    //   return null;
-    // } catch (error) {
-    //   console.error("Translation error:", error.message);
-      
-    //   if (error.response) {
-    //     console.error("Error response data:", error.response.data);
-    //   }
-      
-    //   return null;
-    }catch(error){
+      // Modify the dictionary result to include Google translation
+      // Make it more prominent by adding it as a separate property at the top level
+      if (googleTranslation && dictionaryResult.length > 0) {
+        dictionaryResult[0].googleTranslation = googleTranslation;
+      }
+
+      return dictionaryResult;
+    } catch(error) {
       console.log("Can not get translation ", error.message);
+      return null;
     }
-    
+  },
+
+  // Updated Google Translate function with better handling of response format
+  googleTranslate: async (text) => {
+    try {
+      const encodedText = encodeURIComponent(text);
+      const response = await fetch(
+        `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=vi&dt=t&q=${encodedText}`
+      );
+      
+      if (!response.ok) {
+        throw new Error(`Google translate API failed with status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      console.log("Raw Google API response:", data);
+      
+      // Format is [[["TÔI","私",null,null,10]],null,"ja",null,null,null,null,[]]
+      if (data && Array.isArray(data[0])) {
+        // Collect all translation segments (for multi-sentence translations)
+        let fullTranslation = '';
+        
+        data[0].forEach(segment => {
+          if (segment && segment[0]) {
+            fullTranslation += segment[0];
+          }
+        });
+        
+        return fullTranslation;
+      }
+      
+      return null;
+    } catch (error) {
+      console.error("Google Translate error:", error);
+      return null;
     }
+  }
 };
 
 export default translationService;
