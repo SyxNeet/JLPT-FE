@@ -17,6 +17,7 @@ function MultipleChoice({
   showCorrectAnswers = false,
   correctColor = "#28a745",
   incorrectColor = "#dc3545",
+  showFurigana = true, // Add this prop with a default
 }) {
   const GroupElement = question_type === 2 ? CheckboxGroup : RadioGroup;
   const OptionElement = question_type === 2 ? Checkbox : Radio;
@@ -136,6 +137,7 @@ function MultipleChoice({
                           color: '#0056b3',
                           fontSize: '10px'
                         }}
+                        showFurigana={showFurigana} // Pass the visibility prop
                       />
                     </div>
                   </div>

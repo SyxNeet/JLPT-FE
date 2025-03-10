@@ -61,14 +61,16 @@ const QuestionOverlay = React.forwardRef(({ style, onClose, children, ...rest },
 // Add a global set to track displayed groups
 const displayedGroups = new Set();
 
-function Question({ quiz, index, showResult, isPracticeMode }) {
+function Question({ quiz, index, showResult, isPracticeMode, showFurigana = false }) {
   const [localCheckedResult, setLocalCheckedResult] = useState(false);
   const [localIsCorrect, setLocalIsCorrect] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [shouldDisplayGroup, setShouldDisplayGroup] = useState(false);
   
   const whisperRef = useRef();
-
+  if (!isPracticeMode) {
+    showFurigana = false;
+  }
   const { t: tQuestion } = useLocale(localeItems.quizQuestion);
   const dispatch = useDispatch();
   const {
@@ -232,15 +234,16 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
               "d-flex justify-content-between align-items-center",
             )}
           >
-            <div>
-              <span className={clsx("fw-bold mb-0")} style={{ fontSize: "18px" }}>
+            <div style={{marginBottom: '20px'}}>
+              <span className={clsx("fw-bold")} style={{ fontSize: "18px"}}>
                 {/* Replace plain text with FuriganaHtmlText for group */}
                 <b>
                   <FuriganaHtmlText 
                     content={group}
                     furiganaMap={furi_group || {}} 
-                    textStyle={{ fontSize: '18px', fontWeight: 'bold' }}
+                    textStyle={{ fontSize: '18px', fontWeight: 'bold'  }}
                     furiganaStyle={{ color: '#0056b3' }}
+                    showFurigana={showFurigana} // Pass the visibility prop
                   />
                 </b>
               </span>
@@ -268,6 +271,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
                 furiganaMap={furi_pre_content || {}}
                 textStyle={{ marginBottom: "8px" }}
                 furiganaStyle={{ color: '#0056b3' }}
+                showFurigana={showFurigana} // Pass the visibility prop
               />
             )}
             <FuriganaHtmlText 
@@ -281,6 +285,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
                 color: '#0056b3',
                 fontWeight: 'normal'
               }}
+              showFurigana={showFurigana} // Pass the visibility prop
             />
           </div>
         </div>
@@ -365,6 +370,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
             furiganaMap={furi_general_feedback || {}}
             textStyle={{ fontSize: '1rem', marginTop: '8px' }}
             furiganaStyle={{ color: '#0056b3' }}
+            showFurigana={showFurigana} // Pass the visibility prop
           />
         </Message>
       )}

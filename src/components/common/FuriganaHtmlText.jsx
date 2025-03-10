@@ -9,16 +9,24 @@ import parse from 'html-react-parser';
  * @param {object} props.furiganaMap - Object mapping text to furigana readings
  * @param {object} props.textStyle - Style for the base text
  * @param {object} props.furiganaStyle - Style for the furigana text
+ * @param {boolean} props.showFurigana - Whether to display furigana
  */
-const FuriganaHtmlText = ({ content, furiganaMap = {}, textStyle = {}, furiganaStyle = {} }) => {
+const FuriganaHtmlText = ({ 
+  content, 
+  furiganaMap = {}, 
+  textStyle = {}, 
+  furiganaStyle = {},
+  showFurigana = true
+}) => {
   if (!content) return null;
+
+  // If furigana should be hidden or no mappings exist, just render the content
+  if (!showFurigana || Object.keys(furiganaMap).length === 0) {
+    return <div dangerouslySetInnerHTML={{ __html: content }} />;
+  }
 
   // Process text nodes to add furigana
   const processFurigana = (textContent) => {
-    if (!furiganaMap || Object.keys(furiganaMap).length === 0) {
-      return textContent;
-    }
-
     // Replace each key from furiganaMap with a span that has furigana
     let result = textContent;
     Object.entries(furiganaMap).forEach(([text, reading]) => {
@@ -42,13 +50,14 @@ const FuriganaHtmlText = ({ content, furiganaMap = {}, textStyle = {}, furiganaS
         domNode.attribs && 
         domNode.attribs['data-furigana'] && 
         domNode.children && 
-        domNode.children.length > 0
+        domNode.children.length > 0 &&
+        showFurigana // Only process furigana if it should be shown
       ) {
         const furigana = domNode.attribs['data-furigana'];
         const text = domNode.children[0].data || '';
 
         return (
-            <span style={{ position: "relative", display: "inline-block", marginRight: "8px", ...textStyle }}>
+          <span style={{ position: "relative", display: "inline-block", marginRight: "8px", ...textStyle }}>
             <span
               style={{
                 position: "absolute",
@@ -60,6 +69,7 @@ const FuriganaHtmlText = ({ content, furiganaMap = {}, textStyle = {}, furiganaS
                 fontSize: "0.7em",
                 lineHeight: "1",
                 whiteSpace: "nowrap", // Keep furigana in one row
+                ...furiganaStyle
               }}
             >
               {furigana}
@@ -74,7 +84,7 @@ const FuriganaHtmlText = ({ content, furiganaMap = {}, textStyle = {}, furiganaS
   };
 
   return (
-    <div className="furigana-html-text" style={{}}>
+    <div className="furigana-html-text">
       {parse(processedHtml, options)}
     </div>
   );
