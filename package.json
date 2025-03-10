@@ -21,6 +21,8 @@
     "eslint": "8.46.0",
     "eslint-config-next": "13.4.12",
     "framer-motion": "^12.4.10",
+    "furigana-react": "^1.0.0",
+    "html-react-parser": "^5.2.2",
     "html-to-text": "^9.0.5",
     "i18next": "^23.10.1",
     "lodash": "^4.17.21",

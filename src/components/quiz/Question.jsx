@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useRef, useEffect } from "react";
 import RichText from "../common/RichText";
+import FuriganaHtmlText from "../common/FuriganaHtmlText";
 import { IconButton, Message, Button, Whisper, Popover } from "rsuite";
 import {
   MdOutlinedFlag,
@@ -73,6 +74,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
   const {
     id,
     question_text,
+    furi_question, // Add this field to destructuring
     group,
     group_general_content, // New field
     pre_content, // New field
@@ -252,7 +254,18 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
             {pre_content && (
               <RichText content={pre_content} style={{ marginBottom: "8px" }} />
             )}
-            <RichText content={question_text} style={{ margin: 0 }} />
+            <FuriganaHtmlText 
+              content={question_text}
+              furiganaMap={furi_question || {}} 
+              textStyle={{ 
+                margin: 0,
+                fontSize: '1.1rem'
+              }}
+              furiganaStyle={{
+                color: '#0056b3',
+                fontWeight: 'normal'
+              }}
+            />
           </div>
         </div>
       </div>
