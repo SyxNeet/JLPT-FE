@@ -1,6 +1,7 @@
 import React from "react";
 import { Checkbox, CheckboxGroup, Form, Radio, RadioGroup, Row, Col } from "rsuite";
 import RichText from "../common/RichText";
+import FuriganaHtmlText from "../common/FuriganaHtmlText";
 import { getAnswerLetter } from "@/utils/stringUtils";
 
 /**
@@ -88,34 +89,56 @@ function MultipleChoice({
         value={value}
       >
         {answerRows.map((row, rowIndex) => (
-          <Row key={`row-${rowIndex}`}>
+          <Row key={`row-${rowIndex}`} style={{ marginBottom: '15px' }}>
             {row.map((item, colIndex) => {
               const index = rowIndex * 2 + colIndex;
               return (
-                <Col xs={12} key={`col-${index}`}>
-                  <OptionElement 
-                    value={index}
-
-                    color={(showCorrectAnswers) ? (isCorrectAnswer(index) ? "green" : "red") : "blue"} 
-                  >
-                    <span 
-                      className="fw-500 pe-1"
-                      style={getOrderNumberStyle(index)}
-                    >
-                      {index+1}.
-                    </span>
-                    <RichText 
-                      as="span" 
-                      content={item.choice} 
-                      style={{
-                        fontSize: "14px",
-                        ...getOptionStyle(index)
-                      }}
+                <Col xs={12} key={`col-${index}`} style={{ paddingBottom: '8px' }}>
+                  {/* Customize the radio/checkbox container */}
+                  <div style={{ 
+                    display: 'flex', 
+                    flexDirection: 'row'
+                  }}>
+                    {/* Radio/checkbox button only */}
+                    <OptionElement 
+                      value={index}
+                      color={(showCorrectAnswers) ? (isCorrectAnswer(index) ? "green" : "red") : "blue"}
+                      style={{ marginRight: '4px' }}
+                      children={null} // Remove default children rendering
                     />
-                    {/* {showCorrectAnswers && isCorrectAnswer(index) && (
-                      <span style={{ marginLeft: '5px', color: correctColor }}>✓</span>
-                    )} */}
-                  </OptionElement>
+                    
+                    {/* Order number and text content */}
+                    <div style={{ 
+                      display: 'flex', 
+                      alignItems: 'flex-start',
+                      paddingTop: '0.4em', // Space for furigana
+                      marginLeft: '4px'
+                    }}>
+                      <span 
+                        className="fw-500"
+                        style={{
+                          ...getOrderNumberStyle(index),
+                          marginRight: '8px'
+                        }}
+                      >
+                        {index+1}.
+                      </span>
+                      
+                      <FuriganaHtmlText
+                        content={item.choice}
+                        furiganaMap={item.furi_choice || {}}
+                        textStyle={{
+                          fontSize: "14px",
+                          display: "inline-block",
+                          ...getOptionStyle(index)
+                        }}
+                        furiganaStyle={{
+                          color: '#0056b3',
+                          fontSize: '10px'
+                        }}
+                      />
+                    </div>
+                  </div>
                 </Col>
               );
             })}

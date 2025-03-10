@@ -48,7 +48,7 @@ const FuriganaHtmlText = ({ content, furiganaMap = {}, textStyle = {}, furiganaS
         const text = domNode.children[0].data || '';
 
         return (
-            <span style={{ position: "relative", display: "inline-block", marginRight: "8px" }}>
+            <span style={{ position: "relative", display: "inline-block", marginRight: "8px", ...textStyle }}>
             <span
               style={{
                 position: "absolute",
@@ -74,7 +74,7 @@ const FuriganaHtmlText = ({ content, furiganaMap = {}, textStyle = {}, furiganaS
   };
 
   return (
-    <div className="furigana-html-text" style={{ lineHeight: '2.5', paddingTop: '0.8em' }}>
+    <div className="furigana-html-text" style={{}}>
       {parse(processedHtml, options)}
     </div>
   );

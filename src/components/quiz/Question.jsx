@@ -74,11 +74,14 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
   const {
     id,
     question_text,
-    furi_question, // Add this field to destructuring
+    furi_question,
+    pre_content,
+    furi_pre_content, // Add this field
     group,
-    group_general_content, // New field
-    pre_content, // New field
+    furi_group, // Add this field
+    group_general_content,
     general_feedback,
+    furi_general_feedback, // Add this field
     isFlagged,
     question_type,
     list_answer,
@@ -231,7 +234,15 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
           >
             <div>
               <span className={clsx("fw-bold mb-0")} style={{ fontSize: "18px" }}>
-                <b>{group}</b>
+                {/* Replace plain text with FuriganaHtmlText for group */}
+                <b>
+                  <FuriganaHtmlText 
+                    content={group}
+                    furiganaMap={furi_group || {}} 
+                    textStyle={{ fontSize: '18px', fontWeight: 'bold' }}
+                    furiganaStyle={{ color: '#0056b3' }}
+                  />
+                </b>
               </span>
             </div>
           </div>
@@ -249,10 +260,15 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
         <div className="d-flex align-items-start">
           <div style={{ marginRight: "8px" }}>{order + "."}</div>
           
-          {/* Display pre content and question text */}
           <div>
+            {/* Replace RichText with FuriganaHtmlText for pre_content */}
             {pre_content && (
-              <RichText content={pre_content} style={{ marginBottom: "8px" }} />
+              <FuriganaHtmlText
+                content={pre_content}
+                furiganaMap={furi_pre_content || {}}
+                textStyle={{ marginBottom: "8px" }}
+                furiganaStyle={{ color: '#0056b3' }}
+              />
             )}
             <FuriganaHtmlText 
               content={question_text}
@@ -343,7 +359,13 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
 
       { showExplanation && general_feedback && (
         <Message className="my-2" type="info" showIcon header={<span className="h6">{tQuestion("explaination")}:</span>}>
-          <RichText content={general_feedback} />
+          {/* Replace RichText with FuriganaHtmlText for general_feedback */}
+          <FuriganaHtmlText
+            content={general_feedback}
+            furiganaMap={furi_general_feedback || {}}
+            textStyle={{ fontSize: '1rem', marginTop: '8px' }}
+            furiganaStyle={{ color: '#0056b3' }}
+          />
         </Message>
       )}
     </div>
