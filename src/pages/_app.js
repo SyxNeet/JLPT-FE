@@ -33,6 +33,12 @@ const SketchCanvasWidget = dynamic(
   { ssr: false }
 );
 
+// Add the new dynamic import
+const TranslationWidget = dynamic(
+  () => import('@/components/translation/TranslationWidget'),
+  { ssr: false }
+);
+
 const emptyInitialI18NextConfig = {
   i18n: {
     locales: nextI18NextConfig.i18n.locales,
@@ -96,17 +102,30 @@ function App({ Component, ...rest }) {
           </IconContext.Provider>
         </CustomProvider>
         
-        <div style={{
-          position: 'fixed',
-          bottom: '20px',
-          left: '20px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '75px', // Increased gap to accommodate the fixed positions
-          zIndex: 998
-        }}>
-          <SketchCanvasWidget />
-          <FloatingNoteWidget />
+        {/* Widget container with improved structure to prevent overlap */}
+        <div 
+          style={{
+            position: 'fixed',
+            bottom: '20px',
+            left: '20px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '20px',
+            zIndex: 998
+          }}
+        >
+          {/* Each widget is wrapped in a div to isolate it and prevent overlapping */}
+          <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+            <TranslationWidget />
+          </div>
+          
+          <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+            <SketchCanvasWidget />
+          </div>
+          
+          <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+            <FloatingNoteWidget />
+          </div>
         </div>
       </ScreenSizeProvider>
       
