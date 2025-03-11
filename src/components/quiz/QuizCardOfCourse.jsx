@@ -15,17 +15,20 @@ function QuizCardOfCourse({
   description,
   quizzes,
   level,
-  type
+  type,
+  useExamMobile = false // Add this prop with default value false
 }) {
   const router = useRouter();
 
   const rawDescription = getRawText(description);
   const navigateToDetail = () => {
-    router.push(`/courses/${_id}/exam`);
+    // Redirect to different routes based on device type
+    router.push(`/courses/${_id}/${useExamMobile ? 'exam-mobile' : 'exam'}`);
   };
 
   const navigateToQuizDetail = (quizId) => {
-    router.push(`/quiz/${quizId}/exam`);
+    // Also apply the same conditional logic for quiz details
+    router.push(`/quiz/${quizId}/${useExamMobile ? 'exam-mobile' : 'exam'}`);
   };
 
   const renderPrice = ({is_free, price}) => {

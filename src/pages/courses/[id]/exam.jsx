@@ -29,7 +29,7 @@ import {
 import { getQuizList, submitExam, attendCourseQuiz } from "@/redux/exam/examThunk";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { connect, useDispatch, useSelector } from "react-redux";
-import { Button, Col, Divider, Drawer, Row, Tag, Content, Placeholder, Loader, Message, Input } from "rsuite";
+import { Button, Col, Divider, Drawer, Row, Tag, Content, Placeholder, Loader, Message, Input, Toggle } from "rsuite";
 
 import ArrowLeftLineIcon from "@rsuite/icons/ArrowLeftLine";
 import ArrowRightLineIcon from "@rsuite/icons/ArrowRightLine";
@@ -418,20 +418,49 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
     handleSubmit();
   };
 
+  const [showFurigana, setShowFurigana] = useState(true); // Add state for furigana visibility
+
   const renderExamContent = () => {
     return (
       <div className="mb-5">
-        <div className="d-flex justify-content-end mb-2">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          {/* Left side - empty or can be used for other controls */}
+          <div>
+            {/* This space can be used for other controls if needed */}
+          </div>
 
-
-          <NoSSR>
-            {!isDesktop && (
-              <Button className="ms-3" onClick={toggleShowQuizNavigation}>
-                {tExam("view_all_questions")}
-              </Button>
+          {/* Right side - furigana toggle and navigation button */}
+          <div className="d-flex align-items-center">
+            {/* Furigana toggle in practice mode - now on the right */}
+            {isPracticeMode && (
+              <div className="d-flex align-items-center me-3">
+                <label htmlFor="furigana-toggle" className="me-2" style={{ fontWeight: '500' }}>
+                  {showFurigana ? "Show Furigana" : "Hide Furigana"}
+                </label>
+                <Toggle 
+                  id="furigana-toggle"
+                  checked={showFurigana} 
+                  onChange={setShowFurigana}
+                  checkedChildren="ON"
+                  unCheckedChildren="OFF"
+                  size="sm"
+                  color="green"
+                />
+              </div>
             )}
-          </NoSSR>
+
+            <NoSSR>
+              {!isDesktop && (
+                <Button onClick={toggleShowQuizNavigation}>
+                  {tExam("view_all_questions")}
+                </Button>
+              )}
+            </NoSSR>
+          </div>
+          <div></div>
         </div>
+        
+        {/* ...rest of the content... */}
         <Row>
           <Col xs={24} xl={6}>
           </Col>
@@ -439,9 +468,14 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
             <div className="shadow-sm rounded-4 p-4 " style={{background: "#D9D9D92B"}}>
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
-                  <Question index={index} key={quiz.id} quiz={quiz} isPracticeMode={isPracticeMode}/>
+                  <Question 
+                    index={index} 
+                    key={quiz.id} 
+                    quiz={quiz} 
+                    isPracticeMode={isPracticeMode}
+                    showFurigana={showFurigana} // Pass down the furigana visibility
+                  />
                 ))}
-
             </div>
           </Col>
           <NoSSR>
@@ -543,8 +577,8 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                       </span>
                     </Button>
                     <Button
-                      appearance="primary"
-                      color="red"
+                      appearance="danger"
+                      color="white"
                       onClick={handlePreSubmitAll}
                        className="me-2 button-type-3"
                     >

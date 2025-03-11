@@ -1,7 +1,7 @@
 import "rsuite/dist/rsuite.min.css";
 import "@/styles/main.scss";
 import ReactGA from 'react-ga';
-import { CustomProvider } from "rsuite";
+import { CustomProvider, Nav, Container } from "rsuite";
 import { IconContext } from "react-icons";
 import { Provider } from "react-redux";
 import { appWithTranslation } from "next-i18next";
@@ -14,7 +14,7 @@ import { wrapper } from "@/redux";
 import { setAuthState } from "@/redux/auth/authSlice";
 import { useEffect } from "react";
 import { getToken, getUser } from "@/utils/storageUtils";
-import { ScreenSizeProvider } from "@/contexts/ScreenSizeContext";
+import { ScreenSizeProvider, useScreenSize } from "@/contexts/ScreenSizeContext";
 import Footer from "@/components/shared/Footer";
 // import FacebookChatPlugin from "@/components/social-media/FacebookChatPlugin';
 // import FacebookChatPlugin from "@/components/social-media/FacebookChatPlugin";
@@ -32,6 +32,103 @@ const SketchCanvasWidget = dynamic(
   () => import('@/components/draw/SketchCanvasWidget'),
   { ssr: false }
 );
+
+// Add the new dynamic import
+const TranslationWidget = dynamic(
+  () => import('@/components/translation/TranslationWidget'),
+  { ssr: false }
+);
+
+// Mobile Navigation Bar component with fixed tabs - updated for 2 buttons only
+const MobileBottomNav = () => {
+  return (
+    <Container 
+      style={{
+        backgroundColor: '#fff',
+        boxShadow: '0 -2px 10px rgba(0,0,0,0.1)',
+        zIndex: 999,
+        width: '100%'
+      }}
+    >
+      <Nav appearance="tabs" justified style={{ width: '100%' }}>
+        {/* Just two tabs now - Translation and Sketch */}
+        <Nav.Item style={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          alignItems: 'center', 
+          padding: '10px 0',
+          width: '50%' 
+        }}>
+          <TranslationWidget isMobile={true} />
+        </Nav.Item>
+        <Nav.Item style={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          alignItems: 'center', 
+          padding: '10px 0',
+          width: '50%' 
+        }}>
+          <SketchCanvasWidget isMobile={true} />
+        </Nav.Item>
+        <Nav.Item style={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          alignItems: 'center', 
+          padding: '10px 0',
+          width: '50%' 
+        }}>
+          <FloatingNoteWidget isMobile={true} />
+        </Nav.Item>
+      </Nav>
+    </Container>
+  );
+};
+
+// Widget container for desktop
+const DesktopWidgets = () => {
+  return (
+    <div 
+      style={{
+        position: 'fixed',
+        bottom: '20px',
+        left: '20px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '20px',
+        zIndex: 998
+      }}
+    >
+      <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+        <TranslationWidget />
+      </div>
+      
+      <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+        <SketchCanvasWidget />
+      </div>
+      
+      <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+        <FloatingNoteWidget />
+      </div>
+    </div>
+  );
+};
+
+// Responsive Widget Container - we need to handle FloatingNoteWidget separately now
+const ResponsiveWidgetContainer = () => {
+  const { isMobile } = useScreenSize();
+  
+  return (
+    <>
+      {isMobile ? (
+        <>
+          <MobileBottomNav />
+        </>
+      ) : (
+        <DesktopWidgets />
+      )}
+    </>
+  );
+};
 
 const emptyInitialI18NextConfig = {
   i18n: {
@@ -96,18 +193,8 @@ function App({ Component, ...rest }) {
           </IconContext.Provider>
         </CustomProvider>
         
-        <div style={{
-          position: 'fixed',
-          bottom: '20px',
-          left: '20px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '75px', // Increased gap to accommodate the fixed positions
-          zIndex: 998
-        }}>
-          <SketchCanvasWidget />
-          <FloatingNoteWidget />
-        </div>
+        {/* Responsive widgets that adapt to screen size */}
+        <ResponsiveWidgetContainer />
       </ScreenSizeProvider>
       
       <style jsx global>{`
@@ -120,6 +207,29 @@ function App({ Component, ...rest }) {
           display: flex;
           flex-direction: column;
           min-height: 100vh;
+          /* Add bottom padding on mobile to account for the nav bar */
+          padding-bottom: var(--bottom-nav-height, 0);
+        }
+        
+        @media (max-width: 768px) {
+          :root {
+            --bottom-nav-height: 60px;
+          }
+          
+          .content-container {
+            padding-bottom: var(--bottom-nav-height);
+          }
+          
+          /* Style adjustments for the tab navigation */
+          .rs-nav-tabs {
+            width: 100%;
+            display: flex;
+          }
+          
+          .rs-nav-item {
+            flex: 1;
+            text-align: center;
+          }
         }
         
         .app-container {

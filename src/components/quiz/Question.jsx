@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useRef, useEffect } from "react";
 import RichText from "../common/RichText";
+import FuriganaHtmlText from "../common/FuriganaHtmlText";
 import { IconButton, Message, Button, Whisper, Popover } from "rsuite";
 import {
   MdOutlinedFlag,
@@ -60,23 +61,29 @@ const QuestionOverlay = React.forwardRef(({ style, onClose, children, ...rest },
 // Add a global set to track displayed groups
 const displayedGroups = new Set();
 
-function Question({ quiz, index, showResult, isPracticeMode }) {
+function Question({ quiz, index, showResult, isPracticeMode, showFurigana = false, isMobile }) {
   const [localCheckedResult, setLocalCheckedResult] = useState(false);
   const [localIsCorrect, setLocalIsCorrect] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [shouldDisplayGroup, setShouldDisplayGroup] = useState(false);
   
   const whisperRef = useRef();
-
+  if (!isPracticeMode) {
+    showFurigana = false;
+  }
   const { t: tQuestion } = useLocale(localeItems.quizQuestion);
   const dispatch = useDispatch();
   const {
     id,
     question_text,
+    furi_question,
+    pre_content,
+    furi_pre_content, // Add this field
     group,
-    group_general_content, // New field
-    pre_content, // New field
+    furi_group, // Add this field
+    group_general_content,
     general_feedback,
+    furi_general_feedback, // Add this field
     isFlagged,
     question_type,
     list_answer,
@@ -140,6 +147,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
         showCorrectAnswers: isShowResult, // Show correct answers when showing results or in practice mode
         correctColor: "#28a745", // Green color for correct answers
         incorrectColor: "#dc3545", // Red color for incorrect answers
+        isMobile: isMobile, // Pass the isMobile prop to answer components
       };
       return <QuestionComponent {...questionProps} />;
     }
@@ -154,7 +162,7 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
         {tQuestion("unknown_format")}
       </Message>
     );
-  }, [order, quiz, isShowResult, isPracticeMode]);
+  }, [order, quiz, isShowResult, isPracticeMode, isMobile]); // Add isMobile to dependencies
 
   const checkAnswer = () => {
     let isCorrect = false;
@@ -218,8 +226,14 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
     </Popover>
   );
 
+  const mobileStyles = isMobile ? {
+    fontSize: "0.95rem",
+    padding: "8px",
+    margin: "0 0 8px 0"
+  } : {};
+
   return (
-    <div id={`quiz-question-${index}`} className="container py-3">
+    <div id={`quiz-question-${index}`} className="container py-3 question-container" style={mobileStyles}>
       {shouldDisplayGroup && group && (
         <>
           <div
@@ -227,9 +241,18 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
               "d-flex justify-content-between align-items-center",
             )}
           >
-            <div>
-              <span className={clsx("fw-bold mb-0")} style={{ fontSize: "18px" }}>
-                <b>{group}</b>
+            <div style={{marginBottom: '20px'}}>
+              <span className={clsx("fw-bold")} style={{ fontSize: "18px"}}>
+                {/* Replace plain text with FuriganaHtmlText for group */}
+                <b>
+                  <FuriganaHtmlText 
+                    content={group}
+                    furiganaMap={furi_group || {}} 
+                    textStyle={{ fontSize: '18px', fontWeight: 'bold'  }}
+                    furiganaStyle={{ color: '#0056b3' }}
+                    showFurigana={showFurigana} // Pass the visibility prop
+                  />
+                </b>
               </span>
             </div>
           </div>
@@ -247,12 +270,30 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
         <div className="d-flex align-items-start">
           <div style={{ marginRight: "8px" }}>{order + "."}</div>
           
-          {/* Display pre content and question text */}
           <div>
+            {/* Replace RichText with FuriganaHtmlText for pre_content */}
             {pre_content && (
-              <RichText content={pre_content} style={{ marginBottom: "8px" }} />
+              <FuriganaHtmlText
+                content={pre_content}
+                furiganaMap={furi_pre_content || {}}
+                textStyle={{ marginBottom: "8px" }}
+                furiganaStyle={{ color: '#0056b3' }}
+                showFurigana={showFurigana} // Pass the visibility prop
+              />
             )}
-            <RichText content={question_text} style={{ margin: 0 }} />
+            <FuriganaHtmlText 
+              content={question_text}
+              furiganaMap={furi_question || {}} 
+              textStyle={{ 
+                margin: 0,
+                fontSize: '1.1rem'
+              }}
+              furiganaStyle={{
+                color: '#0056b3',
+                fontWeight: 'normal'
+              }}
+              showFurigana={showFurigana} // Pass the visibility prop
+            />
           </div>
         </div>
       </div>
@@ -330,7 +371,14 @@ function Question({ quiz, index, showResult, isPracticeMode }) {
 
       { showExplanation && general_feedback && (
         <Message className="my-2" type="info" showIcon header={<span className="h6">{tQuestion("explaination")}:</span>}>
-          <RichText content={general_feedback} />
+          {/* Replace RichText with FuriganaHtmlText for general_feedback */}
+          <FuriganaHtmlText
+            content={general_feedback}
+            furiganaMap={furi_general_feedback || {}}
+            textStyle={{ fontSize: '1rem', marginTop: '8px' }}
+            furiganaStyle={{ color: '#0056b3' }}
+            showFurigana={showFurigana} // Pass the visibility prop
+          />
         </Message>
       )}
     </div>

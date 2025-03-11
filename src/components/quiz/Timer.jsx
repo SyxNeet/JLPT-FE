@@ -19,6 +19,7 @@ function Timer(
     showTimeOnly = false,
     concise = false,
     timeUpContent,
+    isMobile = false, // Add new prop for mobile display
     onStart = () => {},
     onFinish = () => {},
   },
@@ -93,6 +94,29 @@ function Timer(
   const displayMinutes = formatTime(minutes);
   const displaySeconds = formatTime(seconds);
 
+  // Mobile optimized display
+  if (isMobile) {
+    return (
+      <div 
+        className={clsx(
+          "d-flex align-items-center justify-content-center",
+          className
+        )}
+      >
+        <div 
+          style={{
+            color: "white",
+            fontSize: "14px",
+            fontWeight: "bold",
+            letterSpacing: "2px"
+          }}
+        >
+          {displayHours} : {displayMinutes} : {displaySeconds}
+        </div>
+      </div>
+    );
+  }
+
   if (timeLeft <= 0 && timeUpContent) {
     return <span className={className}>{timeUpContent}</span>;
   }
@@ -114,10 +138,9 @@ function Timer(
       )}
       style={{
         borderRadius: "8px",
-        width: "fit-content",
       }}
     >
-      <div className="fw-bold mb-2" style={{ fontSize: "16px", fontWeight: "bold" }}>
+      <div className="fw-bold mb-2" style={{ fontSize: isMobile ? "10px" : "16px", fontWeight: "bold", color: isMobile ? "white!important" : "" }}>
         {tQuestion("time_left")}
       </div>
       {/* Dòng dưới đây: 3 ô cho giờ : phút : giây */}
@@ -136,14 +159,14 @@ function Timer(
               height: "50px",
             }}
           >
-            <div style={{ fontSize: "20px", fontWeight: "bold", color: "white" }}>
+            <div style={{fontSize: isMobile ? "10px" : "20px", fontWeight: "bold", color: "white" }}>
               {displayHours}
             </div>
           </div>
           <div style={{ fontSize: "13px" }}>Giờ</div>
         </div>
 
-        <div style={{ fontSize: "20px", fontWeight: "bold", marginBottom: '1.5rem' }}>:</div>
+        <div style={{fontSize: isMobile ? "10px" : "20px", fontWeight: "bold", marginBottom: '1.5rem' }}>:</div>
 
         {/* Box Minutes */}
         <div className="d-flex flex-column align-items-center justify-content-center mx-1">
@@ -160,7 +183,7 @@ function Timer(
               height: "50px",
             }}
           >
-            <div style={{ fontSize: "20px", fontWeight: "bold" , color: "white"}}>
+            <div style={{ fontSize: isMobile ? "10px" : "20px", fontWeight: "bold" , color: "white"}}>
               {displayMinutes}
             </div>
           </div>
@@ -184,7 +207,7 @@ function Timer(
               height: "50px",
             }}
           >
-            <div style={{ fontSize: "20px", fontWeight: "bold" , color: "white"}}>
+            <div style={{ fontSize: isMobile ? "10px" : "20px", fontWeight: "bold" , color: "white"}}>
               {displaySeconds}
             </div>
           </div>
