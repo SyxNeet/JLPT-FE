@@ -114,7 +114,6 @@ function Timer(
       )}
       style={{
         borderRadius: "8px",
-        width: "fit-content",
       }}
     >
       <div className="fw-bold mb-2" style={{ fontSize: "16px", fontWeight: "bold" }}>

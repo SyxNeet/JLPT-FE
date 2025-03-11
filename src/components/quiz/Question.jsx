@@ -61,7 +61,7 @@ const QuestionOverlay = React.forwardRef(({ style, onClose, children, ...rest },
 // Add a global set to track displayed groups
 const displayedGroups = new Set();
 
-function Question({ quiz, index, showResult, isPracticeMode, showFurigana = false }) {
+function Question({ quiz, index, showResult, isPracticeMode, showFurigana = false, isMobile }) {
   const [localCheckedResult, setLocalCheckedResult] = useState(false);
   const [localIsCorrect, setLocalIsCorrect] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
@@ -147,6 +147,7 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
         showCorrectAnswers: isShowResult, // Show correct answers when showing results or in practice mode
         correctColor: "#28a745", // Green color for correct answers
         incorrectColor: "#dc3545", // Red color for incorrect answers
+        isMobile: isMobile, // Pass the isMobile prop to answer components
       };
       return <QuestionComponent {...questionProps} />;
     }
@@ -161,7 +162,7 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
         {tQuestion("unknown_format")}
       </Message>
     );
-  }, [order, quiz, isShowResult, isPracticeMode]);
+  }, [order, quiz, isShowResult, isPracticeMode, isMobile]); // Add isMobile to dependencies
 
   const checkAnswer = () => {
     let isCorrect = false;
@@ -225,8 +226,14 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
     </Popover>
   );
 
+  const mobileStyles = isMobile ? {
+    fontSize: "0.95rem",
+    padding: "8px",
+    margin: "0 0 8px 0"
+  } : {};
+
   return (
-    <div id={`quiz-question-${index}`} className="container py-3">
+    <div id={`quiz-question-${index}`} className="container py-3 question-container" style={mobileStyles}>
       {shouldDisplayGroup && group && (
         <>
           <div
