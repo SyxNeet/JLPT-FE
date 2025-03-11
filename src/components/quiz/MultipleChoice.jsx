@@ -17,7 +17,7 @@ function MultipleChoice({
   showCorrectAnswers = false,
   correctColor = "#28a745",
   incorrectColor = "#dc3545",
-  showFurigana = true, // Add this prop with a default
+  showFurigana = false, // Add this prop with a default
   isMobile = false, // Make sure we have the isMobile prop
 }) {
   const GroupElement = question_type === 2 ? CheckboxGroup : RadioGroup;

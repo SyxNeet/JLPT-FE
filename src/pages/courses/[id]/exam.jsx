@@ -418,47 +418,12 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
     handleSubmit();
   };
 
-  const [showFurigana, setShowFurigana] = useState(true); // Add state for furigana visibility
+  const [showFurigana, setShowFurigana] = useState(false); // Add state for furigana visibility
 
   const renderExamContent = () => {
     return (
       <div className="mb-5">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          {/* Left side - empty or can be used for other controls */}
-          <div>
-            {/* This space can be used for other controls if needed */}
-          </div>
-
-          {/* Right side - furigana toggle and navigation button */}
-          <div className="d-flex align-items-center">
-            {/* Furigana toggle in practice mode - now on the right */}
-            {isPracticeMode && (
-              <div className="d-flex align-items-center me-3">
-                <label htmlFor="furigana-toggle" className="me-2" style={{ fontWeight: '500' }}>
-                  {showFurigana ? "Show Furigana" : "Hide Furigana"}
-                </label>
-                <Toggle 
-                  id="furigana-toggle"
-                  checked={showFurigana} 
-                  onChange={setShowFurigana}
-                  checkedChildren="ON"
-                  unCheckedChildren="OFF"
-                  size="sm"
-                  color="green"
-                />
-              </div>
-            )}
-
-            <NoSSR>
-              {!isDesktop && (
-                <Button onClick={toggleShowQuizNavigation}>
-                  {tExam("view_all_questions")}
-                </Button>
-              )}
-            </NoSSR>
-          </div>
-          <div></div>
-        </div>
+       
         
         {/* ...rest of the content... */}
         <Row>
@@ -513,7 +478,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                             color: activeSection === idx ? "#00B14F" : "#FF0000",
                           }}
                         >
-                          <b>{activeSection === idx ? "Đang làm" : "Chưa làm"}</b>
+                          <b>{(activeSection === idx) ? "Đang làm" : (activeSection > idx) ? "Đã làm" : "Chưa làm"}</b>
                         </p>
                       </div>
                     ))}

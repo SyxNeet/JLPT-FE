@@ -305,7 +305,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
                 <span className="font-semibold">Họ và tên:</span> <b>{fullQuiz.user_info.name}</b>
               </div>
               <div className="text-gray-700">
-                <span className="font-semibold">Ngày tham gia:</span> <b>{date}</b>
+                <span className="font-semibold">Ngày tham gia:</span> <b>{fullQuiz.created_at}</b>
               </div>
             </div>
 
