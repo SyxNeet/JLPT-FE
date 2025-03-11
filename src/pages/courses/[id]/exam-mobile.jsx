@@ -307,16 +307,17 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
         <Row className="mb-3">
           {/* Timer at the top - now full width */}
           <Col xs={24}>
-            <Panel bordered className="text-center mb-3">
+            <Panel className="text-center" style={{backgroundColor: "#02B150"}}>
               {!isPracticeMode ? (
                 <div>
-                  <div className="my-2">
+                    <span className="" style={{color: "white"}}>Thời gian còn lại</span>
+                  <div className="">
                     <Timer
                       ref={timerRef}
                       key={`timer-section-${activeSection}`}
                       duration={quizInfo.time_minute * 60}
                       onFinish={handleTimeUp}
-                      style={{fontSize: "1.5rem", fontWeight: "bold", color: "green"}}
+                      isMobile={true} // Add this prop to use mobile display
                     />
                   </div>
                 </div>
@@ -338,38 +339,26 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                   </div>
                 </div>
               )}
-            </Panel>
-          </Col>
 
-          {/* Quiz Sections */}
-          <Col xs={24} className="mb-3">
-            <Panel bordered className="w-100">
               <Row>
                 {quizSection.map((section, idx) => (
                   <Col key={section.id} xs={Math.floor(24 / quizSection.length)}>
                     <div
                       className={`text-center p-2 ${activeSection === idx ? "active-section" : ""}`}
                       style={{
-                        backgroundColor: activeSection === idx ? "#ccefdc" : "#FFF",
-                        borderBottom: activeSection === idx ? "3px solid #00B14F" : "",
+                        color: "white",
+                        border: activeSection === idx ? "2px solid white" : "2px solid grey",
+                        borderRadius: "8px",
                       }}
                     >
                       <div>{section.title}</div>
-                      <div
-                        style={{
-                          color: activeSection === idx ? "#00B14F" : "#FF0000",
-                          fontSize: "0.8em",
-                          fontWeight: "bold"
-                        }}
-                      >
-                        {activeSection === idx ? "Đang làm" : "Chưa làm"}
-                      </div>
                     </div>
                   </Col>
                 ))}
               </Row>
             </Panel>
           </Col>
+
 
           {/* Horizontal scrollable quiz navigation */}
           <Col xs={24} className="mb-3">
