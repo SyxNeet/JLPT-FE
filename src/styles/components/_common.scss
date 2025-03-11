@@ -35,6 +35,24 @@ a.breadcrumb-light {
   }
 }
 
+.navigation-drawer-container-right {
+  width: 50% !important;
+  min-width: 200px;
+  max-width: 300px;
+  box-shadow: none;
+
+  .rs-drawer-body {
+    width: 100%;
+    float: right;
+    padding: 0;
+    padding-top: $nav-height;
+    button{
+      left: unset;
+      right: 15px;
+    }
+  }
+}
+
 .brand-name {
   position: relative;
 

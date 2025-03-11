@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Navbar, Nav, Avatar, Drawer, Sidenav } from "rsuite";
+import { Navbar, Nav, Avatar, Drawer, Sidenav, Tag } from "rsuite";
 import {
   MdDriveFileMoveOutline,
   MdLogin,
@@ -10,6 +10,14 @@ import {
 } from "react-icons/md";
 import SearchIcon from "@rsuite/icons/Search";
 import NoticeIcon from '@rsuite/icons/Notice';
+import PhoneIcon from '@rsuite/icons/Phone';
+import StarIcon from '@rsuite/icons/Star';
+import AdminIcon from '@rsuite/icons/Admin';
+import BarLineChartIcon from '@rsuite/icons/BarLineChart';
+import EditIcon from '@rsuite/icons/Edit';
+import HistoryIcon from '@rsuite/icons/History';
+import GlobalIcon from '@rsuite/icons/Global';
+import { BiSolidDollarCircle } from "react-icons/bi";
 
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "next-i18next";
@@ -20,12 +28,10 @@ import useToggle from "@/hooks/useToggle";
 import { getAvatarCharacter } from "@/utils/stringUtils";
 import { logout } from "@/redux/auth/authThunk";
 import MenuIcon from "@rsuite/icons/Menu";
-import AdminIcon from '@rsuite/icons/Admin';
 import Image from "next/image";
 import NavLink from "./NavLink";
 import LanguageSwitch from "./LanguageSwitch";
 import { localeItems } from "@/config/localeConfig";
-
 function NavigationBar() {
   const { t: tCommon } = useTranslation(localeItems.common);
   const { t: tHeader } = useTranslation(localeItems.header);
@@ -39,12 +45,13 @@ function NavigationBar() {
     {
       label: tHeader("Diễn đàn"),
       path: "/posts",
-      // icon: <SearchIcon />,
+      icon: <GlobalIcon style={{color: "#00B14F", width: "25px", height: "25px"}} />,
       prominent: true,
     },
     {
       label: tHeader("Nâng cấp"),
       path: "/payment",
+      icon: <StarIcon style={{color: "#00B14F", width: "25px", height: "25px"}}/>,
       prominent: true,
     },
     {
@@ -55,10 +62,32 @@ function NavigationBar() {
     },
     
   ];
+  const navItemsMobile = [
+    {
+      label: tHeader("home"),
+      path: "/",
+      icon: <MdOutlineHome style={{color: "#00B14F", width: "25px", height: "25px"}} />,
+      prominent: true,
+    },
+    {
+      label: tHeader("Diễn đàn"),
+      path: "/posts",
+      icon: <GlobalIcon style={{color: "#00B14F", width: "25px", height: "25px"}} />,
+      prominent: true,
+    },
+    {
+      label: tHeader("Nâng cấp"),
+      path: "/payment",
+      icon: <StarIcon style={{color: "#00B14F", width: "25px", height: "25px"}}/>,
+      prominent: true,
+    },
+    
+  ];
 
   const [pageLoaded, setPageLoaded] = useState(false);
   const { isLoggedIn, user } = useSelector((state) => state.auth);
-  const [showMobileMenu, toggleShowMobileMenu] = useToggle(false);
+  const [showMobileMenuLeft, toggleShowMobileMenuLeft] = useToggle(false);
+  const [showMobileMenuRight, toggleShowMobileMenuRight] = useToggle(false);
   const [isScrolled, setIsScrolled] = useState(false);
   useEffect(() => {
     const handleScroll = () => {
@@ -100,47 +129,170 @@ function NavigationBar() {
     ) : null;
   }, [isLoggedIn, user]);
 
-  const renderNavItems = (showIcon) => {
+  const renderNavItemsLeft = (showIcon) => {
     return (
       <>
-        <Nav activeKey={pathname}>
-          {navItems.map((item, index) => (
-            <Nav.Item
-              key={index}
+      {isLoggedIn ? (
+        isMobile ? (
+          <Nav 
+            activeKey={pathname}>
+            {navItemsMobile.map((item, index) => (
+              <Nav.Item
+                key={index}
+                as={NavLink}
+                href={item.path}
+                eventKey={item.path}
+                icon={(showIcon || item.prominent) && item.icon}
+                onClick={toggleShowMobileMenuLeft}
+                className="nav-item-custom"
+              >
+                <span className="text-sidenav">{item.label}</span>
+              </Nav.Item>
+            ))}
+
+            <Nav.Menu eventKey="3" title={<span className="text-sidenav">Tài khoản của tôi</span>} icon={<AdminIcon style={{color: "#00B14F", width: "25px", height: "25px"}}/>}>
+              <Nav.Item eventKey="3-1" icon={<EditIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Thống kê</span></Nav.Item>
+              <Nav.Item eventKey="3-2" icon={<HistoryIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Ghi chú của tôi</span></Nav.Item>
+              <Nav.Item eventKey="3-3" icon={<GlobalIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Lịch sử làm bài</span></Nav.Item>
+              <Nav.Item eventKey="3-3" icon={<BiSolidDollarCircle style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Voucher kích hoạt</span></Nav.Item>
+            </Nav.Menu>
+            <Nav.Item 
               as={NavLink}
-              href={item.path}
-              eventKey={item.path}
-              icon={(showIcon || item.prominent) && item.icon}
-              onClick={toggleShowMobileMenu}
-              className="text-white nav-item-custom"
-              style={{fontSize: 'x-large' }}
-            >
-              {item.label}
+              className="nav-item-custom"
+              href="/about-us" 
+              eventKey="/about-us" 
+              icon={<PhoneIcon style={{color: "#00B14F", width: "25px", height: "25px"}}/>}>
+                <span className="text-sidenav">Liên hệ</span>
             </Nav.Item>
-          ))}
+          </Nav>
+        ):(
+          <Nav 
+            activeKey={pathname}>
+            {navItems.map((item, index) => (
+              <Nav.Item
+                key={index}
+                as={NavLink}
+                href={item.path}
+                eventKey={item.path}
+                icon={(showIcon || item.prominent) && item.icon}
+                onClick={toggleShowMobileMenuLeft}
+                className="nav-item-custom"
+              >
+                <span className="text-sidenav">{item.label}</span>
+              </Nav.Item>
+            ))}
+          </Nav>
+        )): (
+          <Nav 
+            activeKey={pathname}>
+            {navItems.map((item, index) => (
+              <Nav.Item
+                key={index}
+                as={NavLink}
+                href={item.path}
+                eventKey={item.path}
+                icon={(showIcon || item.prominent) && item.icon}
+                onClick={toggleShowMobileMenuLeft}
+                className="nav-item-custom"
+              >
+                <span className="text-sidenav">{item.label}</span>
+              </Nav.Item>
+            ))}
+          </Nav>
+        )}
+      </>
+    );
+  };
+  const renderNavItemsRight = () => {
+    return (
+      <>
+      {isLoggedIn ? (
+        <Nav className="nav-right"
+          activeKey={pathname}>
+          <Nav.Item as={NavLink} onClick={toggleShowMobileMenuRight} className="d-flex flex-column gap-2 align-items-center" style={{padding: "0"}} href="/profile">
+              <span 
+              style={{fontSize: "24px", fontWeight: "700", color: "#00B14F"}}>{user?.name ?? "Guest"}</span>
+              <Tag
+                className=""
+                style={{
+                  background:
+                    user?.type === "free" || (user?.expiredAt && new Date(user?.expiredAt) < new Date())
+                      ? "#10B981"
+                      : "linear-gradient(to bottom right, #f6d365 0%, #fda085 100%)",
+                  color: "white",
+                  borderRadius: "20px",
+                  padding: "0 10px 0 10px",
+                }}
+              >
+                {user?.type === "free" || (user?.expiredAt && new Date(user?.expiredAt) < new Date()) ? "free" : user?.type}
+              </Tag>
+          </Nav.Item>
+          <Nav.Item
+            icon={<MdLogout className="rs-icon" />}
+            onClick={handleLogout}
+          >
+            {tHeader("sign_out")}
+          </Nav.Item>
         </Nav>
+      ):null}
       </>
     );
   };
 
-  const renderMobileDrawer = () => {
+  const renderMobileDrawerLeft = () => {
     return (
       <Drawer
-        open={showMobileMenu}
-        onClose={toggleShowMobileMenu}
+        open={showMobileMenuLeft}
+        onClose={toggleShowMobileMenuLeft}
         size="xs"
         className="navigation-drawer-container"
         backdropClassName="navigation-drawer-backdrop"
         placement="left"
+
       >
-        <Drawer.Body className="bg-light">
+        <Drawer.Body className="" 
+        >
           <div>
-            <Sidenav defaultOpenKeys={["3", "4"]}>
-              <Sidenav.Body>{renderNavItems(true)}</Sidenav.Body>
+            <Sidenav 
+              style={{borderRadius: "0 0 20px 0"}}
+              defaultOpenKeys={["3", "4"]}>
+              <Sidenav.Body
+                className="side-nav-left"
+                >{renderNavItemsLeft(true)}</Sidenav.Body>
             </Sidenav>
           </div>
         </Drawer.Body>
       </Drawer>
+    );
+  };
+  const renderMobileDrawerRight = () => {
+    return (
+      <>
+      {isLoggedIn ? (
+        <Drawer
+          open={showMobileMenuRight}
+          onClose={toggleShowMobileMenuRight}
+          size="xs"
+          className="navigation-drawer-container-right"
+          backdropClassName="navigation-drawer-backdrop"
+          placement="right"
+
+        >
+          <Drawer.Body className="" 
+          >
+            <div>
+              <Sidenav 
+                style={{borderRadius: "0 0 0 20px"}}
+                defaultOpenKeys={["3", "4"]}>
+                <Sidenav.Body
+                  className="side-nav-right"
+                  >{renderNavItemsRight(true)}</Sidenav.Body>
+              </Sidenav>
+            </div>
+          </Drawer.Body>
+        </Drawer>
+      ):null}
+      </>
     );
   };
 
@@ -161,12 +313,12 @@ function NavigationBar() {
         <div className="container d-flex justify-between">
           {isMobile && (
             <Nav className="d-inline d-lg-none">
-              <Nav.Item onClick={toggleShowMobileMenu}>
+              <Nav.Item onClick={toggleShowMobileMenuLeft}>
                 <MenuIcon style={{ top: "2px", position: "relative" }} />
               </Nav.Item>
             </Nav>
           )}
-          <div className="container d-flex" style={{gap: '100px'}}>
+          <div className="container d-flex container-nav" style={{gap: '100px'}}>
             <Navbar.Brand
               as={NavLink}
               href="/"
@@ -181,48 +333,72 @@ function NavigationBar() {
               />
 
             </Navbar.Brand>
-            {!isMobile && renderNavItems()}
+            {!isMobile && renderNavItemsLeft()}
           </div>
 
 
           <Nav pullRight>
-            {/* <NoticeIcon style={{ color: 'white', fontSize: '30px' }} /> */}
-
             {pageLoaded && (
               <>
                 {isLoggedIn ? (
-                  <Nav.Menu icon={profileElement} className="nav-item-login">
-                    <Nav>
-                      <Nav.Item as={NavLink} href="/profile">
-                        {tHeader("my_profile")}
-                      </Nav.Item>
-                      <Nav.Item
-                        icon={<MdLogout className="rs-icon" />}
-                        onClick={handleLogout}
-                      >
-                        {tHeader("sign_out")}
+                  isMobile ? (
+                    <Nav className="d-inline d-lg-none">
+                      <Nav.Item onClick={toggleShowMobileMenuRight}>
+                        <Avatar
+                          circle
+                          style={{ background: "#111", width: "3em", height: "3em" , border: "2px solid #fff", borderRadius: "50%"}}
+                        >
+                          {user.profile_pic ? (
+                            <img
+                              src={user.profile_pic}
+                              alt="avatar"
+                              style={{ width: "100%", height: "100%", borderRadius: "50%" }}
+                            />
+                          ) : (
+                            getAvatarCharacter(user.profile_pic)
+                          )}
+                        </Avatar>
                       </Nav.Item>
                     </Nav>
-                  </Nav.Menu>
+                  ) : (
+                    <Nav.Menu icon={profileElement} className="nav-item-login">
+                      <Nav>
+                        <Nav.Item as={NavLink} href="/profile">
+                          {tHeader("my_profile")}
+                        </Nav.Item>
+                        <Nav.Item
+                          icon={<MdLogout className="rs-icon" />}
+                          onClick={handleLogout}
+                        >
+                          {tHeader("sign_out")}
+                        </Nav.Item>
+                      </Nav>
+                    </Nav.Menu>
+                  )
                 ) : (
                   <Nav.Item
                     as={NavLink}
+                    onClick={toggleShowMobileMenuRight}
                     href={`/authen/sign-in?redirectUrl=${pathname}`}
-                    // icon={<MdLogin />}
                     className="nav-item-login"
                   >
-                    <div className="bg-white d-flex align-items-center justify-content-center" style={{ width: '50px', height: '50px', borderRadius: '50%'}}>
-                      <AdminIcon style={{ color: 'black', width:'50px', height: '30px' }} />
+                    <div
+                      className="bg-white d-flex align-items-center justify-content-center avatar"
+                      style={{ width: "50px", height: "50px", borderRadius: "50%" }}
+                    >
+                      <AdminIcon className="avatar-icon" style={{ width: "50px", height: "30px" }} />
                     </div>
-                    {/* {tHeader("sign_in")} */}
                   </Nav.Item>
                 )}
               </>
             )}
           </Nav>
+
         </div>
       </Navbar>
-      {isMobile && renderMobileDrawer()}
+      {isMobile && renderMobileDrawerLeft()}
+      {isMobile && renderMobileDrawerRight()}
+
     </>
   );
 }

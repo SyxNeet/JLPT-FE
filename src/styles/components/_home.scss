@@ -1,3 +1,66 @@
+@media (min-width: 992px){
+  .rs-navbar-item{
+    font-size: 32px !important;
+    font-weight: 500 !important;
+    color: #fff !important;
+  }
+  .rs-navbar-item svg{
+    display: none;
+  }
+  .rs-navbar-item .avatar .avatar-icon {
+    display: block;
+    color: #00B14F !important;
+  }
+}
+
+
+@media (max-width: 992px){
+  .container-nav{
+    justify-content: center;
+  }
+  .rs-drawer-content {
+    background-color: #CCEFDCE5;
+    height: auto;
+    border-radius: 0 0 20px 20px;
+  }
+  .side-nav-left{
+    background-color: #CCEFDCE5 !important;
+    border-radius: 0 0 20px 0;
+  }
+
+  .side-nav-right{
+    background-color: #CCEFDCE5 !important;
+    border-radius: 0 0 0 20px;
+  }
+  
+  .rs-navbar-item svg{
+    display: block;
+    color: #CCEFDCE5 !important;
+  }
+  .rs-navbar-item .avatar .avatar-icon {
+    display: block;
+    color: #00B14F !important;
+  }
+  .rs-sidenav-item .text-sidenav{
+    display: flex;
+    font-size: 24px !important;
+    font-weight: 500 !important;
+    color: #000000 !important;
+  }
+  .rs-dropdown-item .text-sidenav-item{
+    font-size: 24px !important;
+    font-weight: 400 !important;
+    color: #000000 !important;
+  }
+  .rs-sidenav-item{
+    background-color: #CCEFDCE5 !important;
+  }
+}
+
+.rs-navbar-brand{
+  padding: 18px 40px;
+}
+
 .footer-homepage {
   background: linear-gradient(90.06deg, #00B14F 0.05%, rgba(0, 177, 79, 0.5) 99.95%);
   color: #fff;
@@ -277,11 +340,51 @@
   } 
 }
 
+.button-type-3{
+  background: #FF3939 !important; 
+  margin-top: 20px;
+  width: 180px;
+  height: 50px;
+  border-radius: 30px;
+  border: 2px solid #FF3939;
+  span{
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 29.05px;
+    letter-spacing: 0%;
+    text-align: center;
+    color: white;
+  } 
+}
+
+.button-type-4{
+  background: rgb(204, 239, 220) !important; 
+  margin-top: 20px;
+  width: 180px;
+  height: 50px;
+  border-radius: 30px;
+  border: 2px solid rgba(0, 177, 79, 1);
+  span{
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 29.05px;
+    letter-spacing: 0%;
+    text-align: center;
+    color: rgba(0, 177, 79, 1);
+  } 
+}
+
 .button-type-1:hover{
   background: rgb(201, 233, 215) !important; 
 }
 .button-type-2:hover{
   background: rgb(10, 147, 71) !important; 
+}
+.button-type-3:hover{
+  background: #ed5050 !important; 
+}
+.button-type-4:hover{
+  background: #00B14F33 !important; 
 }
 
 .button-exam-1{

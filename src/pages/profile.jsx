@@ -21,6 +21,7 @@ import useSelectData from "@/hooks/useSelectData";
 import StudentProgressReport from "@/components/profile/StudentProgressReport";
 import { event } from "react-ga";
 import { logout } from "@/redux/auth/authThunk";
+
 const { StringType } = Schema.Types;
 
 const { Column, HeaderCell, Cell } = Table;
@@ -576,6 +577,10 @@ function ProfilePage({ user, order_user}) {
     }, undefined, { shallow: true });
   };
 
+  const openResultPreview = (courseId) => { // Thay đổi hàm
+    router.push(`/courses/${courseId}/result`);
+  };
+
   const renderExamHistoryForm = () => {
     console.log("orders", orders);
     return(
@@ -609,7 +614,11 @@ function ProfilePage({ user, order_user}) {
             <Column align="left"  flexGrow={1}>
               <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Tên Đề thi</HeaderCell>
               <Cell>
-                {rowData => rowData.course_info?.title || rowData.quiz_name || rowData.items?.[0]?.product_name || "N/A"}
+                {(rowData) => (
+                  <span type="button" onClick={() => openResultPreview(rowData?.id)}>
+                    {rowData.course_info?.title || rowData.quiz_name || rowData.items?.[0]?.product_name || "N/A"}
+                  </span>
+                )}
               </Cell>
             </Column>
             <Column align="center" width={300}>
