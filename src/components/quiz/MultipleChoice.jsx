@@ -18,6 +18,7 @@ function MultipleChoice({
   correctColor = "#28a745",
   incorrectColor = "#dc3545",
   showFurigana = true, // Add this prop with a default
+  isMobile = false, // Make sure we have the isMobile prop
 }) {
   const GroupElement = question_type === 2 ? CheckboxGroup : RadioGroup;
   const OptionElement = question_type === 2 ? Checkbox : Radio;
@@ -45,11 +46,15 @@ function MultipleChoice({
   console.log("order",order)
   console.log("value", value)
 
-  // Create chunks of answer options for 2x2 grid
+  // Create chunks of answer options - updated for mobile view
   const createRows = (items) => {
     const rows = [];
-    for (let i = 0; i < items.length; i += 2) {
-      rows.push(items.slice(i, i + 2));
+    // For mobile, we put 1 option per row
+    // For desktop, we keep the 2 options per row
+    const itemsPerRow = isMobile ? 1 : 2;
+    
+    for (let i = 0; i < items.length; i += itemsPerRow) {
+      rows.push(items.slice(i, i + itemsPerRow));
     }
     return rows;
   };
@@ -92,9 +97,15 @@ function MultipleChoice({
         {answerRows.map((row, rowIndex) => (
           <Row key={`row-${rowIndex}`} style={{ marginBottom: '15px' }}>
             {row.map((item, colIndex) => {
-              const index = rowIndex * 2 + colIndex;
+              const index = isMobile ? 
+                // For mobile: index is just the row index
+                rowIndex : 
+                // For desktop: calculate index based on 2 columns
+                rowIndex * 2 + colIndex;
+                
               return (
-                <Col xs={12} key={`col-${index}`} style={{ paddingBottom: '8px' }}>
+                // Full width on mobile (xs=24), half width on desktop (xs=12)
+                <Col xs={isMobile ? 24 : 12} key={`col-${index}`} style={{ paddingBottom: '8px' }}>
                   {/* Customize the radio/checkbox container */}
                   <div style={{ 
                     display: 'flex', 

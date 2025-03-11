@@ -305,42 +305,74 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
       <div className="mb-5">
         {/* Mobile Optimized Layout - using Row/Col instead of FlexboxGrid */}
         <Row className="mb-3">
-          {/* Timer at the top - now full width */}
+          {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
-            <Panel className="text-center" style={{backgroundColor: "#02B150"}}>
-              {!isPracticeMode ? (
-                <div>
-                    <span className="" style={{color: "white"}}>Thời gian còn lại</span>
-                  <div className="">
-                    <Timer
-                      ref={timerRef}
-                      key={`timer-section-${activeSection}`}
-                      duration={quizInfo.time_minute * 60}
-                      onFinish={handleTimeUp}
-                      isMobile={true} // Add this prop to use mobile display
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="d-flex justify-content-between align-items-center">
-                  <h6>Chế độ luyện tập</h6>
-                  <div className="d-flex align-items-center">
-                    <label htmlFor="furigana-toggle-mobile" className="me-2">
-                      {showFurigana ? "Show Furigana" : "Hide Furigana"}
-                    </label>
-                    <Toggle 
-                      id="furigana-toggle-mobile"
-                      checked={showFurigana} 
-                      onChange={setShowFurigana}
-                      checkedChildren="ON"
-                      unCheckedChildren="OFF"
-                      size="sm"
-                    />
-                  </div>
-                </div>
-              )}
-
+            <Panel className="p-2" style={{backgroundColor: "#02B150"}}>
               <Row>
+                {/* Left button - "Phần tiếp theo" - Updated to blue background with white text */}
+                <Col xs={8} className="d-flex align-items-center justify-content-center">
+                  <Button
+                    onClick={handlePreSubmit}
+                    style={{
+                      backgroundColor: '#1675e0', // Changed to blue
+                      color: 'white',            // Changed to white
+                      border: 'none',
+                      borderRadius: '20px',
+                      fontSize: '0.8rem',
+                      padding: '4px 8px',
+                      whiteSpace: 'nowrap'
+                    }}
+                    size="xs"
+                  >
+                    Phần tiếp
+                  </Button>
+                </Col>
+                
+                {/* Center - Timer */}
+                <Col xs={8} className="text-center">
+                  {!isPracticeMode ? (
+                    <div>
+                      <span className="" style={{color: "white"}}>Thời gian</span>
+                      <div className="">
+                        <Timer
+                          ref={timerRef}
+                          key={`timer-section-${activeSection}`}
+                          duration={quizInfo.time_minute * 60}
+                          onFinish={handleTimeUp}
+                          isMobile={true}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="d-flex justify-content-center align-items-center h-100">
+                      <span style={{color: "white", fontWeight: "bold"}}>Luyện tập</span>
+                    </div>
+                  )}
+                </Col>
+                
+                {/* Right button - "Nộp bài" - Updated to red background with white text */}
+                <Col xs={8} className="d-flex align-items-center justify-content-center">
+                  <Button
+                    appearance="primary"
+                    color="red"
+                    onClick={handlePreSubmitAll}
+                    style={{
+                      borderRadius: '20px',
+                      backgroundColor: '#f44336', // Changed to red
+                      color: 'white',            // Changed to white
+                      border: 'none',
+                      fontSize: '0.8rem',
+                      padding: '4px 8px'
+                    }}
+                    size="xs"
+                  >
+                    NỘP BÀI
+                  </Button>
+                </Col>
+              </Row>
+
+              {/* Quiz Sections in the same panel */}
+              <Row className="mt-2">
                 {quizSection.map((section, idx) => (
                   <Col key={section.id} xs={Math.floor(24 / quizSection.length)}>
                     <div
@@ -359,12 +391,18 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
             </Panel>
           </Col>
 
-
           {/* Horizontal scrollable quiz navigation */}
           <Col xs={24} className="mb-3">
-            <Panel bordered className="w-100">
+            <div 
+              bordered 
+              className="w-100" 
+              style={{
+                backgroundColor: "#02B150",
+                padding: 0  // Remove padding from Panel
+              }}
+            >
               <div className="d-flex flex-column">
-                <h6 className="text-center mb-3">Câu hỏi {activeQuizIndex + 1}/{quizList.length}</h6>
+                {/* Hide the heading "Câu hỏi x/y" */}
                 
                 {/* Horizontal scrollable navigation */}
                 <div 
@@ -372,12 +410,13 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     display: "flex", 
                     overflowX: "auto", 
                     whiteSpace: "nowrap",
-                    padding: "5px 0",
+                    padding: 0,  // Remove padding
+                    margin: 0,   // Remove margin
                     WebkitOverflowScrolling: "touch",
                     scrollbarWidth: "none",
                     msOverflowStyle: "none"
                   }}
-                  className="mb-3"
+                  className="mb-0"  // Remove bottom margin
                 >
                   {/* Hide scrollbar for Chrome/Safari */}
                   <style jsx>{`
@@ -390,18 +429,23 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     <div 
                       key={index} 
                       onClick={() => updateActiveQuizIndex(index)} 
-                      className={`mx-1 text-center`}
+                      className="text-center"  // Remove margin classes
                       style={{
                         display: "inline-block",
                         minWidth: "40px",
                         height: "40px",
                         lineHeight: "40px",
                         borderRadius: "50%",
-                        backgroundColor: activeQuizIndex === index ? "#00B14F" : "#f5f5f5",
-                        color: activeQuizIndex === index ? "#fff" : "#000",
+                        margin: "4px",   // Add a small margin between buttons instead of padding
+                        backgroundColor: activeQuizIndex === index ? "white" : "transparent",
+                        color: activeQuizIndex === index ? "#02B150" : "white",
                         cursor: "pointer",
                         fontWeight: "bold",
-                        border: quiz.selected_answer !== undefined ? "2px solid #00B14F" : "1px solid #ccc"
+                        border: quiz.selected_answer !== undefined 
+                          ? "2px solid white" 
+                          : activeQuizIndex === index 
+                            ? "2px solid white" 
+                            : "1px solid rgba(255, 255, 255, 0.6)"
                       }}
                     >
                       {index + 1}
@@ -410,19 +454,19 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 </div>
 
                 {quizInfo?.audio && (
-                  <audio controls className="w-100 mt-2" key={`audio-${activeSection}-${quizInfo.id}`}>
+                  <audio controls className="w-100" key={`audio-${activeSection}-${quizInfo.id}`}>  {/* Remove top margin */}
                     <source src={quizInfo.audio} type="audio/mpeg" />
                     Your browser does not support the audio element.
                   </audio>
                 )}
               </div>
-            </Panel>
+            </div>
           </Col>
 
-          {/* Questions and Answers - Now showing only one question */}
+          {/* Questions and Answers */}
           <Col xs={24}>
             <div 
-              className="shadow-sm rounded-4 p-2 mb-5 pb-5"
+              className="shadow-sm rounded-4 p-2 mb-3" // Reduced bottom margin since we removed fixed buttons
               style={{
                 width: "100%",
                 maxWidth: "100%",
@@ -481,48 +525,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
             </div>
           </Col>
 
-          {/* Fixed bottom navigation bar for submitting */}
-          <Col xs={24}>
-            <div 
-              style={{
-                position: "fixed",
-                bottom: 0,
-                left: 0,
-                right: 0,
-                backgroundColor: "#fff",
-                borderTop: "1px solid #e5e5e5",
-                padding: "10px 15px",
-                zIndex: 1000,
-                display: "flex",
-                justifyContent: "space-between"
-              }}
-            >
-              <Button
-                onClick={handlePreSubmit}
-                className="me-2"
-                style={{
-                  backgroundColor: '#ccefdc',
-                  color: 'green',
-                  border: '1px solid green',
-                  borderRadius: '20px',
-                  flex: 1
-                }}
-              >
-                Phần tiếp theo
-              </Button>
-              <Button
-                appearance="primary"
-                color="red"
-                onClick={handlePreSubmitAll}
-                style={{
-                  borderRadius: '20px',
-                  flex: 1
-                }}
-              >
-                NỘP BÀI
-              </Button>
-            </div>
-          </Col>
+          {/* Remove the fixed bottom navigation bar */}
         </Row>
 
         {/* Drawer for Quiz Navigation - unchanged */}

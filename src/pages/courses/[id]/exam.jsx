@@ -576,8 +576,8 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                       Phần tiếp theo
                     </Button>
                     <Button
-                      appearance="primary"
-                      color="red"
+                      appearance="danger"
+                      color="white"
                       onClick={handlePreSubmitAll}
                        className="me-2"
                       style={{
