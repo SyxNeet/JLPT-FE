@@ -32,6 +32,7 @@
   z-index: 1; /* Chỉ số thấp hơn nội dung */
 
   @media (max-width: 768px){
+    left: unset;
     height: 569px;
     background: linear-gradient(360deg, #00B14F 50.61%, rgba(0, 177, 79, 0.5) 60.43%, rgba(0, 177, 79, 0) 91.96%);
   }
@@ -56,6 +57,7 @@
   background: linear-gradient(268deg, #00B14F 37.61%, rgba(0, 177, 79, 0.5) 76.43%, rgba(0, 177, 79, 0) 91.96%);
   z-index: 1;
   @media (max-width: 768px){
+    right: unset;
     height: 569px;
     background: linear-gradient(360deg, #00B14F 50.61%, rgba(0, 177, 79, 0.5) 60.43%, rgba(0, 177, 79, 0) 91.96%);
   }
@@ -79,6 +81,7 @@
   background: linear-gradient(90.18deg, #00B14F 37.61%, rgba(0, 177, 79, 0.5) 76.43%, rgba(0, 177, 79, 0) 91.96%);
   z-index: 1; /* Chỉ số thấp hơn nội dung */
   @media (max-width: 768px){
+    left: unset;
     height: 569px;
     background: linear-gradient(360deg, #00B14F 50.61%, rgba(0, 177, 79, 0.5) 60.43%, rgba(0, 177, 79, 0) 91.96%);
   }
@@ -101,6 +104,7 @@
   background: linear-gradient(268deg, #00B14F 37.61%, rgba(0, 177, 79, 0.5) 76.43%, rgba(0, 177, 79, 0) 91.96%);
   z-index: 1;
   @media (max-width: 768px){
+    right: unset;
     height: 569px;
     background: linear-gradient(360deg, #00B14F 50.61%, rgba(0, 177, 79, 0.5) 60.43%, rgba(0, 177, 79, 0) 91.96%);
   }
@@ -121,7 +125,6 @@
   display: flex;
   align-items: center;
   @media (max-width: 768px){
-    width: 538.67px;
     height: 569px;
     align-items: flex-end;
   }

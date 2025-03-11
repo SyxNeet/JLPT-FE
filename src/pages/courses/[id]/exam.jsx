@@ -255,7 +255,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   //   );
   // };
   //------------------------------------------------------------------------------
-
+  
   const [showModal, toggleShowModal] = useToggle(false);
   const [showQuizNavigation, toggleShowQuizNavigation] = useToggle(false);
   const [modalData, setModalData] = useState({
@@ -427,8 +427,10 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
         
         {/* ...rest of the content... */}
         <Row>
-          <Col xs={24} xl={18}>
-            <div className="shadow-sm rounded-4 p-4">
+          <Col xs={24} xl={6}>
+          </Col>
+          <Col xs={24} xl={12}>
+            <div className="shadow-sm rounded-4 p-4 " style={{background: "#D9D9D92B"}}>
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
                   <Question 
@@ -530,26 +532,24 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                     <Button
                       onClick={handlePreSubmit}
                     
-                      className="me-2"
+                      className="me-2 button-type-4"
                       style={{
-                        backgroundColor: '#ccefdc',
-                        color: 'green',
-                        border: '1px solid green',
-                        borderRadius: '20px'
+                        background: 'rgb(204, 239, 220) !important',
                       }}
                     >
-                      Phần tiếp theo
+                      <span>
+                        Phần tiếp theo
+                      </span>
                     </Button>
                     <Button
                       appearance="danger"
                       color="white"
                       onClick={handlePreSubmitAll}
-                       className="me-2"
-                      style={{
-                        borderRadius: '20px'
-                      }}
+                       className="me-2 button-type-3"
                     >
+                    <span>
                       NỘP BÀI
+                    </span>
                     </Button>
                   </div>
                 </div>
