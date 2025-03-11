@@ -131,6 +131,7 @@ function SourcesPage({ query }) {
   const [filterBoxMetric, setFilterBoxMetric] = useState({ width: "0px" });
 
   const screenSize = useScreenSize();
+  const isMobile = screenSize.isSmallerThan.md; // Determine if user is on mobile
 
   const maxPageButtons = useMemo(() => {
     // default in mobile
@@ -241,7 +242,11 @@ function SourcesPage({ query }) {
     return (
       <div className="source-list-grid" style={{gap: "100px"}}>
         {limitedSourceList.map((item) => (
-          <QuizCardOfCourse key={item.id} {...item} />
+          <QuizCardOfCourse 
+            key={item.id} 
+            {...item} 
+            useExamMobile={isMobile} // Pass flag to use mobile URL when on mobile
+          />
         ))}
       </div>
     );
@@ -270,7 +275,11 @@ function SourcesPage({ query }) {
     return (
       <div className="source-list-grid">
         {sourceList.map((item) => (
-          <QuizCard key={item.id} {...item} />
+          <QuizCard 
+            key={item.id} 
+            {...item} 
+            useExamMobile={isMobile} // Pass flag to use mobile URL when on mobile
+          />
         ))}
       </div>
     );

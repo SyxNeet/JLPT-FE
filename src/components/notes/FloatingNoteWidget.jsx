@@ -23,7 +23,8 @@ import {
   MdArrowBack, 
   MdSearch, 
   MdCheck, 
-  MdDragHandle 
+  MdDragHandle,
+  MdNoteAlt 
 } from 'react-icons/md';
 import noteService from '@/services/noteService';
 import ClientOnly from '@/components/ClientOnly';
@@ -34,7 +35,7 @@ const noteModel = Schema.Model({
   content: StringType().isRequired('Content is required')
 });
 
-const FloatingNoteWidget = () => {
+const FloatingNoteWidget = ({ isMobile = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [notes, setNotes] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -68,26 +69,30 @@ const FloatingNoteWidget = () => {
 
   // Load saved panel positions from localStorage on component mount
   useEffect(() => {
-    try {
-      const savedListPosition = localStorage.getItem('noteListPanelPosition');
-      const savedDetailPosition = localStorage.getItem('noteDetailPanelPosition');
-      
-      if (savedListPosition) {
-        setListPanelPosition(JSON.parse(savedListPosition));
+    // Only load positions for desktop view
+    if (!isMobile) {
+      try {
+        const savedListPosition = localStorage.getItem('noteListPanelPosition');
+        const savedDetailPosition = localStorage.getItem('noteDetailPanelPosition');
+        
+        if (savedListPosition) {
+          setListPanelPosition(JSON.parse(savedListPosition));
+        }
+        
+        if (savedDetailPosition) {
+          setDetailPanelPosition(JSON.parse(savedDetailPosition));
+        }
+      } catch (error) {
+        console.error("Error loading panel positions:", error);
       }
-      
-      if (savedDetailPosition) {
-        setDetailPanelPosition(JSON.parse(savedDetailPosition));
-      }
-    } catch (error) {
-      console.error("Error loading panel positions:", error);
     }
-  }, []);
+  }, [isMobile]);
 
   // Add click outside handler
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (widgetRef.current && !widgetRef.current.contains(event.target) && isOpen && !isDragging) {
+      // When in mobile mode, we want different behavior - don't close when clicking outside
+      if (!isMobile && widgetRef.current && !widgetRef.current.contains(event.target) && isOpen && !isDragging) {
         if (editField) {
           // If we're editing a field, save before closing
           handleSaveNote();
@@ -105,7 +110,7 @@ const FloatingNoteWidget = () => {
         clearTimeout(saveTimeoutRef.current);
       }
     };
-  }, [isOpen, editField, isDragging]);
+  }, [isOpen, editField, isDragging, isMobile]);
 
   // Drag event handlers
   const handlePanelDragStart = (e, panelType) => {
@@ -378,42 +383,78 @@ const FloatingNoteWidget = () => {
         note.title.toLowerCase().includes(searchTerm.toLowerCase())
       );
 
+  // Get panel styles based on mobile or desktop mode
+  const getPanelStyles = (panelType) => {
+    const baseStyles = {
+      width: isMobile ? '100%' : '380px',
+      height: isMobile ? '100%' : '400px',
+      border: panelType === 'list' ? '4px solid #00B14F' : '1px solid #02B150',
+      backgroundColor: '#ccefdc',
+      boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+      zIndex: 1000,
+      display: 'flex',
+      flexDirection: 'column'
+    };
+    
+    // Add positioning for desktop or mobile
+    if (isMobile) {
+      return {
+        ...baseStyles,
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: '60px', // Leave space for the bottom navigation bar
+        borderRadius: 0
+      };
+    } else {
+      return {
+        ...baseStyles,
+        position: 'fixed',
+        top: panelType === 'list' 
+          ? `${listPanelPosition.y}px` 
+          : `${detailPanelPosition.y}px`,
+        left: panelType === 'list' 
+          ? `${listPanelPosition.x}px` 
+          : `${detailPanelPosition.x}px`,
+      };
+    }
+  };
+
+  // Adjust drag handle visibility for mobile
+  const renderDragHandle = (panelType) => {
+    if (isMobile) return null; // Don't show drag handles on mobile
+    
+    return (
+      <div 
+        className="note-panel-drag-handle"
+        style={{ 
+          cursor: 'move',
+          display: 'flex',
+          alignItems: 'center',
+          color: '#02B150',
+          marginRight: panelType === 'detail' ? '8px' : '0'
+        }}
+        onMouseDown={(e) => handlePanelDragStart(e, panelType)}
+      >
+        <MdDragHandle size={20} />
+      </div>
+    );
+  };
+
   const renderNoteList = () => (
     <Panel
       ref={listPanelRef}
       bordered
-      style={{
-        position: 'fixed',
-        top: `${listPanelPosition.y}px`,
-        left: `${listPanelPosition.x}px`,
-        width: '380px',
-        height: '400px',
-        border: '4px solid #00B14F',
-        backgroundColor: '#ccefdc',
-        boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-        zIndex: 1000,
-        display: 'flex',
-        flexDirection: 'column'
-      }}
+      style={getPanelStyles('list')}
       header={
         <FlexboxGrid justify="space-between" align="middle">
-          <FlexboxGrid.Item colspan={4}>
-            {/* Drag handle */}
-            <div 
-              className="note-panel-drag-handle"
-              style={{ 
-                cursor: 'move',
-                display: 'flex',
-                alignItems: 'center',
-                color: '#02B150'
-              }}
-              onMouseDown={(e) => handlePanelDragStart(e, 'list')}
-            >
-              <MdDragHandle size={20} />
-            </div>
+          <FlexboxGrid.Item colspan={isMobile ? 0 : 4}>
+            {/* Drag handle - only shown on desktop */}
+            {renderDragHandle('list')}
           </FlexboxGrid.Item>
           
-          <FlexboxGrid.Item colspan={12}>
+          <FlexboxGrid.Item colspan={isMobile ? 16 : 12}>
             {/* search note here*/}
             <InputGroup inside style={{ width: '100%', color: "#02B150"}}>
               <Input 
@@ -421,7 +462,7 @@ const FloatingNoteWidget = () => {
                 color= "#02B150"
                 background-color= "#02B150"
                 style={{ 
-                  width: '200px', 
+                  width: isMobile ? '100%' : '200px', 
                   display: 'inline-block', 
                   backgroundColor: '#ccefdc',
                   border: '1px solid #02B150'
@@ -437,7 +478,7 @@ const FloatingNoteWidget = () => {
               )}
             </InputGroup>
           </FlexboxGrid.Item>
-          <FlexboxGrid.Item colspan={8} style={{ textAlign: 'right' }}>
+          <FlexboxGrid.Item colspan={isMobile ? 8 : 8} style={{ textAlign: 'right' }}>
             <IconButton
               appearance="primary"
               color="green"
@@ -520,37 +561,13 @@ const FloatingNoteWidget = () => {
     <Panel
       ref={detailPanelRef}
       bordered
-      style={{
-        position: 'fixed',
-        top: `${detailPanelPosition.y}px`,
-        left: `${detailPanelPosition.x}px`,
-        width: '380px',
-        height: '400px',
-        backgroundColor: '#ccefdc',
-        border: '1px solid #02B150',
-        boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-        zIndex: 1000,
-        display: 'flex',
-        flexDirection: 'column'
-      }}
+      style={getPanelStyles('detail')}
       header={
         <FlexboxGrid justify="space-between" align="middle">
           <FlexboxGrid.Item>
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              {/* Drag handle */}
-              <div 
-                className="note-panel-drag-handle"
-                style={{ 
-                  cursor: 'move',
-                  display: 'flex',
-                  alignItems: 'center',
-                  color: '#02B150',
-                  marginRight: '8px'
-                }}
-                onMouseDown={(e) => handlePanelDragStart(e, 'detail')}
-              >
-                <MdDragHandle size={20} />
-              </div>
+              {/* Drag handle - only shown on desktop */}
+              {renderDragHandle('detail')}
               
               <IconButton
                 appearance="subtle"
@@ -567,7 +584,7 @@ const FloatingNoteWidget = () => {
                     onBlur={handleSaveNote}
                     onPressEnter={handleSaveNote}
                     style={{ 
-                      width: '200px', 
+                      width: isMobile ? '100%' : '200px', 
                       display: 'inline-block', 
                       marginLeft: '8px',
                       backgroundColor: '#ccefdc',
@@ -626,7 +643,7 @@ const FloatingNoteWidget = () => {
             </Form.Group>
             <Form.Group>
               <Form.Control 
-                rows={12} 
+                rows={isMobile ? 10 : 12} 
                 name="content" 
                 accepter={Textarea} 
                 value={formValue.content}
@@ -650,7 +667,7 @@ const FloatingNoteWidget = () => {
                   accepter={Textarea}
                   componentClass="textarea"
                   ref={contentInputRef}
-                  rows={14}
+                  rows={isMobile ? 12 : 14}
                   value={formValue.content}
                   onChange={(value) => handleFieldChange(value, 'content')}
                   onBlur={handleSaveNote}
@@ -703,20 +720,31 @@ const FloatingNoteWidget = () => {
         className="floating-widget"
         ref={widgetRef}
         style={{
-          position: 'fixed',
-          left: '20px',
-          bottom: '20px',
-          zIndex: 1000
+          position: isMobile ? 'static' : 'fixed',
+          left: isMobile ? 'auto' : '20px',
+          bottom: isMobile ? 'auto' : '20px',
+          zIndex: 1000,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center'
         }}
       >
-        <IconButton
-          appearance="primary"
-          color="yellow"
-          circle
-          icon={<MdEditNote />}
-          style={{width: "50px", height: "50px"}}
-          onClick={handleTogglePanel}
-        />
+        {/* Adjust icon button for mobile display */}
+        {isMobile ? (
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+            <MdNoteAlt size={24} color="#02B150" onClick={handleTogglePanel} />
+            <span style={{ marginLeft: '5px', fontSize: '12px', color: '#02B150' }}>Notes</span>
+          </div>
+        ) : (
+          <IconButton
+            appearance="primary"
+            color="yellow"
+            circle
+            icon={<MdEditNote />}
+            style={{width: "50px", height: "50px"}}
+            onClick={handleTogglePanel}
+          />
+        )}
 
         {isOpen && activePanel === 'list' && renderNoteList()}
         {isOpen && activePanel === 'detail' && renderNoteDetail()}
