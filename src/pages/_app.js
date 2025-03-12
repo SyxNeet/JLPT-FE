@@ -39,47 +39,79 @@ const TranslationWidget = dynamic(
   { ssr: false }
 );
 
+
 // Mobile Navigation Bar component with fixed tabs - updated for 2 buttons only
 const MobileBottomNav = () => {
+  const screenSize = useScreenSize();
+  const isMobile = screenSize.isSmallerThan.md;
   return (
     <Container 
-      style={{
-        backgroundColor: '#fff',
-        boxShadow: '0 -2px 10px rgba(0,0,0,0.1)',
-        zIndex: 999,
-        width: '100%'
-      }}
+      className="container-nav-bottom"
+      
     >
-      <Nav appearance="tabs" justified style={{ width: '100%' }}>
-        {/* Just two tabs now - Translation and Sketch */}
-        <Nav.Item style={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          alignItems: 'center', 
-          padding: '10px 0',
-          width: '50%' 
-        }}>
-          <TranslationWidget isMobile={true} />
-        </Nav.Item>
-        <Nav.Item style={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          alignItems: 'center', 
-          padding: '10px 0',
-          width: '50%' 
-        }}>
-          <SketchCanvasWidget isMobile={true} />
-        </Nav.Item>
-        <Nav.Item style={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          alignItems: 'center', 
-          padding: '10px 0',
-          width: '50%' 
-        }}>
-          <FloatingNoteWidget isMobile={true} />
-        </Nav.Item>
-      </Nav>
+      {isMobile ? (
+        <Nav appearance="tabs" justified style={{ width: '100%' }}>
+          {/* Just two tabs now - Translation and Sketch */}
+          <Nav.Item style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            padding: '10px 0',
+            width: '50%' 
+          }}>
+            <SketchCanvasWidget  isMobile={true}/>
+          </Nav.Item>
+          {/* <Nav.Item style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            padding: '10px 0',
+            width: '50%' 
+          }}>
+            <TranslationWidget isMobile={true}/>
+          </Nav.Item> */}
+          <Nav.Item style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            padding: '10px 0',
+            width: '50%' 
+          }}>
+            <FloatingNoteWidget  isMobile={true}/>
+          </Nav.Item>
+        </Nav>
+      ):(
+        <Nav appearance="tabs" justified style={{ width: '100%' }}>
+          {/* Just two tabs now - Translation and Sketch */}
+          {/* <Nav.Item style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            padding: '10px 0',
+            width: '50%' 
+          }}>
+            <TranslationWidget isMobile={true} />
+          </Nav.Item> */}
+          <Nav.Item style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            padding: '10px 0',
+            width: '50%' 
+          }}>
+            <SketchCanvasWidget isMobile={true} />
+          </Nav.Item>
+          <Nav.Item style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            padding: '10px 0',
+            width: '50%' 
+          }}>
+            <FloatingNoteWidget isMobile={true} />
+          </Nav.Item>
+        </Nav>
+      )}
     </Container>
   );
 };
@@ -98,9 +130,9 @@ const DesktopWidgets = () => {
         zIndex: 998
       }}
     >
-      <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+      {/* <div style={{ position: 'relative', height: '50px', width: '50px' }}>
         <TranslationWidget />
-      </div>
+      </div> */}
       
       <div style={{ position: 'relative', height: '50px', width: '50px' }}>
         <SketchCanvasWidget />

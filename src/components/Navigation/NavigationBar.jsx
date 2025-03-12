@@ -151,7 +151,7 @@ function NavigationBar() {
             ))}
 
             <Nav.Menu eventKey="3" title={<span className="text-sidenav">Tài khoản của tôi</span>} icon={<AdminIcon style={{color: "#00B14F", width: "25px", height: "25px"}}/>}>
-              <Nav.Item eventKey="3-1" icon={<EditIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Thống kê</span></Nav.Item>
+              <Nav.Item eventKey="3-1" icon={<EditIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>} href="/"><span className="text-sidenav-item">Thống kê</span></Nav.Item>
               <Nav.Item eventKey="3-2" icon={<HistoryIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Ghi chú của tôi</span></Nav.Item>
               <Nav.Item eventKey="3-3" icon={<GlobalIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Lịch sử làm bài</span></Nav.Item>
               <Nav.Item eventKey="3-3" icon={<BiSolidDollarCircle style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Voucher kích hoạt</span></Nav.Item>

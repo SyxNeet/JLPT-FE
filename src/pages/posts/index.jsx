@@ -116,7 +116,7 @@ function PostList({ query }) {
     }
 
     return (
-      <div className="source-list-grid" style={{gap: "100px"}}>
+      <div className="source-list-grid" style={{gap: "50px"}}>
         {postList.map((item) => (
           <PostCard key={item.id} {...item} />
         ))}
