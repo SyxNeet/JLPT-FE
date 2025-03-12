@@ -25,7 +25,7 @@ const SoundIcon = () => (
 // Translation history type
 // { japanese: string, vietnamese: string, timestamp: Date }
 
-const TranslationWidget = () => {
+const TranslationWidget = ({ isMobile = false }) => {
   const [open, setOpen] = useState(false);
   const [inputText, setInputText] = useState("");
   const [translation, setTranslation] = useState("");
@@ -317,23 +317,30 @@ const TranslationWidget = () => {
   return (
     <div className="translation-widget-container">
       {/* Static button as part of vertical widget stack - removed marginBottom */}
-      <Button 
-        appearance="primary"
-        color="red"
-        style={{
-          borderRadius: '50%',
-          width: '50px',
-          height: '50px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'relative', // Use relative position instead of fixed
-          zIndex: 999
-        }}
-        onClick={toggleOpen}
-      >
-        {open ? <MdClose size={24} /> : <MdTranslate size={24} />}
-      </Button>
+      {isMobile ? (
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' , border: "5px solid #fff", borderRadius: "12px" }} onClick={toggleOpen}>
+          {/* <BiEdit size={24} color="#fff" onClick={handleTogglePanel} /> */}
+          <span className='item-nav-bottom d-flex align-items-center gap-1' style={{padding: "5px"}}>文 <span style={{fontSize: "22px"}}>あ</span> <span style={{fontSize: "24px"}}>A</span></span>
+        </div>
+      ) : (
+        <Button 
+          appearance="primary"
+          color="red"
+          style={{
+            borderRadius: '50%',
+            width: '50px',
+            height: '50px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            position: 'relative', // Use relative position instead of fixed
+            zIndex: 999
+          }}
+          onClick={toggleOpen}
+        >
+          {open ? <MdClose size={24} /> : <MdTranslate size={24} />}
+        </Button>
+      )}
       
       {/* Translation sidebar panel */}
       <AnimatePresence>
