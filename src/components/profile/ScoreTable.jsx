@@ -45,30 +45,30 @@ const ScoreTable = ({ data = [], selectedLevel }) => {
       {/* Render columns based on level */}
       {isAdvancedLevel ? (
         // For N1,N2: Combined column for vocabulary and grammar
-        <Column width={200} align="center">
+        <Column width={100} align="center">
           <HeaderCell>Từ vựng - Kanji Ngữ pháp - Đọc hiểu</HeaderCell>
           <Cell dataKey="vocabGrammarScore" />
         </Column>
       ) : (
         // For N3,N4,N5: Separate columns
         <>
-          <Column width={150} align="center">
+          <Column width={100} align="center">
             <HeaderCell>Từ vựng - Kanji</HeaderCell>
             <Cell dataKey="vocabScore" />
           </Column>
-          <Column width={150} align="center">
+          <Column width={100} align="center">
             <HeaderCell>Ngữ pháp - Đọc hiểu</HeaderCell>
             <Cell dataKey="grammarScore" />
           </Column>
         </>
       )}
 
-      <Column width={150} align="center">
+      <Column width={100} align="center">
         <HeaderCell>Nghe hiểu</HeaderCell>
         <Cell dataKey="listeningScore" />
       </Column>
 
-      <Column width={150} align="center">
+      <Column width={100} align="center">
         <HeaderCell>Tổng cộng</HeaderCell>
         <Cell dataKey="totalScore" />
       </Column>

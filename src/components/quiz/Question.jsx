@@ -268,7 +268,7 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
       
       <div className="d-flex justify-content-between align-items-start">
         <div className="d-flex align-items-start">
-          <div style={{ marginRight: "8px" }}>{order + "."}</div>
+         
           
           <div>
             {/* Replace RichText with FuriganaHtmlText for pre_content */}
@@ -281,6 +281,8 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
                 showFurigana={showFurigana} // Pass the visibility prop
               />
             )}
+            <div className="d-flex align-items-start gap-2">
+              <div>{order}. </div>
             <FuriganaHtmlText 
               content={question_text}
               furiganaMap={furi_question || {}} 
@@ -294,6 +296,7 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
               }}
               showFurigana={showFurigana} // Pass the visibility prop
             />
+            </div>
           </div>
         </div>
       </div>

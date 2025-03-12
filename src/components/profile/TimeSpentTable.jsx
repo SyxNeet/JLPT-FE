@@ -30,7 +30,7 @@ const TimeSpentTable = ({ data, selectedLevel }) => {
       showHeader={true}
       style={{ marginTop: '10px' }}
     >
-      <Column width={150}>
+      <Column width={50}>
         <HeaderCell>STT</HeaderCell>
         <Cell>
           {rowData => rowData.id}
@@ -42,7 +42,7 @@ const TimeSpentTable = ({ data, selectedLevel }) => {
         <Cell dataKey="courseTitle" />
       </Column>
 
-      <Column width={300} align="center">
+      <Column width={200} align="center">
         <HeaderCell>Thời gian</HeaderCell>
         <Cell dataKey="createdAt" />
       </Column>

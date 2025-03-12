@@ -16,7 +16,7 @@ const FuriganaHtmlText = ({
   furiganaMap = {}, 
   textStyle = {}, 
   furiganaStyle = {},
-  showFurigana = true
+  showFurigana = false
 }) => {
   if (!content) return null;
 

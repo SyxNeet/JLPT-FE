@@ -628,7 +628,7 @@ function ProfilePage({ user, order_user}) {
               </Cell>
             </Column>
 
-            <Column align="center" width={200}>
+            <Column align="center" width={100}>
               <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Cấp độ</HeaderCell>
               <Cell>
                 {rowData => {
@@ -646,7 +646,7 @@ function ProfilePage({ user, order_user}) {
               </Cell>
             </Column>
 
-            <Column align="center" width={200}>
+            <Column align="center" width={100}>
               <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Tổng điểm</HeaderCell>
               <Cell>
                 {rowData => {

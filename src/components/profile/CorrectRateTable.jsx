@@ -24,7 +24,7 @@ const CorrectRateTable = ({ data, selectedLevel }) => {
       style={{ marginTop: '10px' }}
     >
       <Column>
-        <HeaderCell>STT</HeaderCell>
+        <HeaderCell width={50}>STT</HeaderCell>
         <Cell dataKey="id" />
       </Column>
       
@@ -33,7 +33,7 @@ const CorrectRateTable = ({ data, selectedLevel }) => {
         <Cell dataKey="courseTitle" />
       </Column>
       
-      <Column width={300} align="center">
+      <Column width={200} align="center">
         <HeaderCell>Thời gian</HeaderCell>
         <Cell dataKey="createdAt" />
       </Column>
@@ -41,7 +41,7 @@ const CorrectRateTable = ({ data, selectedLevel }) => {
       {/* Render columns based on level */}
       {isAdvancedLevel ? (
         // For N1: Combined column for vocabulary and grammar
-        <Column width={200}>
+        <Column width={150}>
           <HeaderCell>Từ vựng - Kanji Ngữ pháp - Đọc hiểu (%)</HeaderCell>
           <Cell>
             {rowData => `${(rowData.vocabGrammarRate || 0).toFixed(0)}%`}
@@ -50,14 +50,14 @@ const CorrectRateTable = ({ data, selectedLevel }) => {
       ) : (
         // For N3: Separate columns
         <>
-          <Column width={150}>
+          <Column width={120}>
             <HeaderCell>Từ vựng - Kanji (%)</HeaderCell>
             <Cell>
               {rowData => `${(rowData.vocabRate || 0).toFixed(0)}%`}
             </Cell>
           </Column>
 
-          <Column width={150}>
+          <Column width={120}>
             <HeaderCell>Ngữ pháp - Đọc hiểu (%)</HeaderCell>
             <Cell>
               {rowData => `${(rowData.grammarRate || 0).toFixed(0)}%`}
