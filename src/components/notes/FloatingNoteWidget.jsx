@@ -26,6 +26,7 @@ import {
   MdDragHandle,
   MdNoteAlt 
 } from 'react-icons/md';
+import { BiEdit } from "react-icons/bi";
 import noteService from '@/services/noteService';
 import ClientOnly from '@/components/ClientOnly';
 const { StringType } = Schema.Types;
@@ -732,8 +733,8 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         {/* Adjust icon button for mobile display */}
         {isMobile ? (
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <MdNoteAlt size={24} color="#02B150" onClick={handleTogglePanel} />
-            <span style={{ marginLeft: '5px', fontSize: '12px', color: '#02B150' }}>Notes</span>
+            <BiEdit size={30} color="#fff" onClick={handleTogglePanel} />
+            <span className='item-nav-bottom'>Memo</span>
           </div>
         ) : (
           <IconButton

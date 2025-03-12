@@ -240,7 +240,7 @@ function SourcesPage({ query }) {
     const limitedSourceList = courceList;
 
     return (
-      <div className="source-list-grid" style={{gap: "100px"}}>
+      <div className="source-list-grid" style={{gap: "50px"}}>
         {limitedSourceList.map((item) => (
           <QuizCardOfCourse 
             key={item.id} 

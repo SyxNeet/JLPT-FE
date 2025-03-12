@@ -25,11 +25,12 @@ import {
   MdCheck
 } from 'react-icons/md';
 import { BiRectangle, BiCircle, BiPencil, BiText, BiHighlight } from 'react-icons/bi';
+import { BiEditAlt } from "react-icons/bi";
 import { FaRegSquare } from 'react-icons/fa';
 import { TbLine } from 'react-icons/tb';
 import ClientOnly from '@/components/ClientOnly';
 
-const SketchCanvasWidget = () => {
+const SketchCanvasWidget = ({ isMobile = false }) => {
   const [active, setActive] = useState(false);
   const [strokeWidth, setStrokeWidth] = useState(4);
   const [strokeColor, setStrokeColor] = useState("#000000");
@@ -759,14 +760,21 @@ const SketchCanvasWidget = () => {
     <ClientOnly>
       <div className="floating-widget">
         <Whisper placement="left" trigger="hover" speaker={<Tooltip>Toggle Drawing Mode</Tooltip>}>
-          <IconButton 
-            appearance="primary" 
-            color={active ? "red" : "blue"} 
-            circle 
-            icon={<MdBrush />} 
-            style={{width: '50px', height: '50px'}}
-            onClick={toggleDrawMode}
-          />
+          {isMobile ? (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+              <BiEditAlt size={30} color="#fff" onClick={toggleDrawMode} />
+              <span className='item-nav-bottom'>Draw</span>
+            </div>
+          ) : (
+            <IconButton 
+              appearance="primary" 
+              color={active ? "red" : "blue"} 
+              circle 
+              icon={<MdBrush />} 
+              style={{width: '50px', height: '50px'}}
+              onClick={toggleDrawMode}
+            />
+          )}
         </Whisper>
         
         {active && (

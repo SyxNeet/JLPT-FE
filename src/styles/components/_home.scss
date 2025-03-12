@@ -604,3 +604,21 @@
   background: rgb(10, 147, 71) !important;
   ;
 };
+
+// ---------------------------------------------NAV BOTTOM
+
+.container-nav-bottom{
+    position: fixed;
+    bottom: 0;
+    background: #00B14F;
+    z-index: 999;
+    width: 100%;
+    border-radius: 15px 15px 0 0;
+}
+
+.item-nav-bottom{
+  margin-left: 5px;
+  font-size: 20px; 
+  font-weight: 700;
+  color: #fff
+}
