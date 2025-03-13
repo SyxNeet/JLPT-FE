@@ -15,17 +15,18 @@ function QuizCardOfCourse({
   description,
   quizzes,
   level,
-  type
+  type,
+  useExamMobile = false
 }) {
   const router = useRouter();
 
   const rawDescription = getRawText(description);
   const navigateToDetail = () => {
-    router.push(`/courses/${_id}/exam`);
+    router.push(`/courses/${_id}/${useExamMobile ? 'exam-mobile' : 'exam'}`);
   };
 
   const navigateToQuizDetail = (quizId) => {
-    router.push(`/quiz/${quizId}`);
+    router.push(`/quiz/${quizId}/${useExamMobile ? 'exam-mobile' : 'exam'}`);
   };
 
   const renderPrice = ({is_free, price}) => {
@@ -74,15 +75,23 @@ function QuizCardOfCourse({
         </div>
       </div>
       {/*3 cái quiz hình tròn */}
-      <div className="d-flex justify-content-between gap-4 ">
-
+      <div className="d-flex justify-content-between ">
+        <div
+          className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
+          style={{ width: "80px", height: "80px" }}
+          onClick={navigateToDetail}
+        >
+          <TextTruncated lines={2} className="text-center small" >
+            <span style={{color: "#00B14F", fontWeight: "700", fontSize: "24px"}}>Full</span> 
+          </TextTruncated>
+        </div>
       {Array.isArray(quizzes) && quizzes.length > 0 ? (
           quizzes.slice(0, 3).map((quiz) => (
             <div
               key={quiz._id}
               className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
               style={{ width: "80px", height: "80px" }}
-              // onClick={() => navigateToQuizDetail(quiz._id)}
+              onClick={() => navigateToQuizDetail(quiz._id)}
             >
               <TextTruncated lines={2} className="text-center small" >
                 <span style={{color: "#00B14F", fontWeight: "700", fontSize: "24px"}}>{quiz.title}</span> 

@@ -162,15 +162,17 @@ const SignUp = () => {
   return (
     <PageContainer metaData={{ title: tSignUp("meta_title") }}>
       <Row className="d-flex flex-wrap align-items-center my-4 flex-column-reverse flex-md-row full-height">
-        <Col xs={24} md={12}>
-          <img
-            className="img-fluid rounded"
-            loading="lazy"
-            src="/images/about-us/key-success.svg"
-            alt="About Us"
-          />
+        <Col xs={24} md={12} className="d-flex justify-content-center align-items-center">
+          <div className="border-logo">
+            <img
+              className="img-fluid rounded"
+              loading="lazy"
+              src="/images/Logo-jlpt.png"
+              alt="About Us"
+            />
+          </div>
         </Col>
-        <Col xs={24} md={12}>
+        <Col xs={24} md={12} className="pb-3">
           <div className="d-flex justify-content-center align-items-center">
             <Form
               className="form"
@@ -307,7 +309,7 @@ const SignUp = () => {
               </p>
 
               {/* Social Login */}
-              <p className="p line">{tSignUp("or_with")}</p>
+              {/* <p className="p line">{tSignUp("or_with")}</p>
               <div className="flex-row">
                 <button className="btn google" type="button">
                   <svg xmlSpace="preserve" style={{ enableBackground: 'new 0 0 512 512' }} viewBox="0 0 512 512" y="0px" x="0px" xmlnsXlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" id="Layer_1" width={20} version="1.1">
@@ -318,7 +320,7 @@ const SignUp = () => {
                   </svg>
                   Google
                 </button>
-              </div>
+              </div> */}
             </Form>
           </div>
         </Col>

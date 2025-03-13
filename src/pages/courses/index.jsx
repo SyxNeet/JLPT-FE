@@ -126,6 +126,13 @@ function SourcesPage({ query }) {
     quizService.searchQuiz(formatQuery(sourceListQuery))
   );
 
+  const {
+    data: { data: sourceListLevel, totalPageLevel } = {},
+    error: sourseListLevelError,
+    isLoading: sourceListLevelIsLoading,
+  } = useSWR(["sourceListLevel"], () =>
+    courseService.getCoursesByUserLevel(formatQuery())
+  );
 
   const [showFilter, toggleShowFilter] = useToggle(false);
   const [filterBoxMetric, setFilterBoxMetric] = useState({ width: "0px" });
@@ -285,6 +292,39 @@ function SourcesPage({ query }) {
     );
   };
 
+  const renderSourceListForLevel = () => {
+    if (sourceListLevelIsLoading) {
+      // TODO: Improve loading card placeholder
+      return (
+        <div>
+          <Placeholder.Paragraph rows={8} />
+          <Loader backdrop content="loading..." vertical />
+        </div>
+      );
+    }
+
+    if (!sourceListLevel?.length) {
+      return (
+        <Message showIcon type="info" header="No Results Found">
+          Sorry, no results match your selected search/filter criteria. Please
+          try again with different criteria.
+        </Message>
+      );
+    }
+
+    return (
+      <div className="source-list-grid">
+        {sourceListLevel.map((item) => (
+          <QuizCardOfCourse 
+            key={item.id} 
+            {...item} 
+            useExamMobile={isMobile} // Pass flag to use mobile URL when on mobile
+          />
+        ))}
+      </div>
+    );
+  };
+
   const handleChangePage = (page) => {
     const newQuery = {
       ...sourceListQuery,
@@ -364,9 +404,9 @@ function SourcesPage({ query }) {
         title: "Search sources",
         isFollow: true,
         canonicalUrl: `https://xmentor.vn/vi/sources`,
-     }}
+      }}
     >
-      <div className="pt-4 pb-5" style={{background: '#3E67D6'}}>
+      <div className="pt-4 pb-5" style={{ background: "#3E67D6" }}>
         <Content className="container source-list-grid-fillter ">
           {/* <Breadcrumb items={breadcrumbs} /> */}
           {/* <Stack justifyContent="center">
@@ -382,44 +422,66 @@ function SourcesPage({ query }) {
               </InputGroup.Button>
             </InputGroup>
           </Stack> */}
-            <SelectPicker
-              data={levelOptions}
-              value={selectedLevel}
-              onChange={handleChangeLevel}
-              placeholder="Chọn cấp độ"
-              style={{ width: 300 }}
-            />
-            <SelectPicker
-              data={yearOptions}
-              value={selectedYear}
-              onChange={handleChangeYear}
-              placeholder="Chọn năm thi"
-              style={{ width: 300 }}
-            />
-            <Button onClick={handleSearchButtonClick} disabled={isSearchButtonDisabled} style={{width: "300px", background: "#FF3939", color: "white", maxWidth: "100%" }}>Tìm kiếm</Button>
+          <SelectPicker
+            data={levelOptions}
+            value={selectedLevel}
+            onChange={handleChangeLevel}
+            placeholder="Chọn cấp độ"
+            style={{ width: 300 }}
+          />
+          <SelectPicker
+            data={yearOptions}
+            value={selectedYear}
+            onChange={handleChangeYear}
+            placeholder="Chọn năm thi"
+            style={{ width: 300 }}
+          />
+          <Button
+            onClick={handleSearchButtonClick}
+            disabled={isSearchButtonDisabled}
+            style={{
+              width: "300px",
+              background: "#FF3939",
+              color: "white",
+              maxWidth: "100%",
+            }}
+          >
+            Tìm kiếm
+          </Button>
         </Content>
       </div>
-      
-      <Content className="container mt-3 mb-5">
-        <Row className="d-flex justify-content-center" >
+
+      <Content className="container">
+        <Row
+          className="d-flex justify-content-center align-items-center"
+          style={{ minHeight: "624px" }}
+        >
           <Col xs={24} md={24} lg={18}>
-            <div className="ps-lg-3">{renderTrendingCourceList()}</div>
+            <div className="ps-lg-3">
+              {showSourceList ? renderSourceList() : renderTrendingCourceList()}
+            </div>
           </Col>
         </Row>
       </Content>
-      
-      <div className="pt-4 pb-3 bg-white d-flex justify-content-center align-items-center" style={{height: '150px'}}>
-        <p style={{fontSize: 'xx-large', fontWeight: 'bold'}}>Kho đề thi JLPT Các Năm</p>
+
+      <div
+        className="pt-4 pb-3 bg-white d-flex justify-content-center align-items-center"
+        style={{ height: "150px" }}
+      >
+        <p style={{ fontSize: "xx-large", fontWeight: "bold" }}>
+          Kho đề thi JLPT Các Năm
+        </p>
       </div>
 
       <Content className="container mt-3 mb-5">
-        <Row className="d-flex justify-content-center" >
+        <Row className="d-flex justify-content-center">
           <Col xs={24} md={24} lg={18}>
-            <div className="ps-lg-3">{ showSourceList && renderSourceList()}</div>
+            <div className="ps-lg-3">
+              {renderSourceListForLevel()}
+            </div>
           </Col>
         </Row>
       </Content>
-
     </PageContainer>
   );
 }

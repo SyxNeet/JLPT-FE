@@ -113,6 +113,10 @@
 .content-container {
   position: relative;
   z-index: 2; /* Đảm bảo nội dung luôn trên lớp phủ */
+
+  // @media (max-width: 768px){
+  //   padding-bottom: unset;
+  // }
 }
 
 .section {
@@ -135,7 +139,7 @@
   font-size: 33px;
   line-height: 100%;
   letter-spacing: 0%;
-  width: 506px;
+  // width: 506px;
   @media (max-width: 768px){
     width: 451px;
     font-size: 24px;
@@ -148,7 +152,7 @@
   line-height: 115%;
   letter-spacing: 0%;
   text-align: justify;
-  width: 500px;
+  // width: 500px;
   @media (max-width: 768px){
     font-size: 16px;
     width: 450px;
