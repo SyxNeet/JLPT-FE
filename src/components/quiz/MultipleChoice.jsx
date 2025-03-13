@@ -59,11 +59,13 @@ function MultipleChoice({
     return rows;
   };
 
-  const answerRows = createRows(list_answer);
+  // Filter out empty options
+  const filteredAnswers = list_answer.filter(item => item.choice.trim() !== "");
+  const answerRows = createRows(filteredAnswers);
 
   // Determine if an answer is correct
   const isCorrectAnswer = (index) => {
-    return list_answer[index] && list_answer[index].correct === true;
+    return filteredAnswers[index] && filteredAnswers[index].correct === true;
   };
 
   // Get style for answer option text based on correctness
