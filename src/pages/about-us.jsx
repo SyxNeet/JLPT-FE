@@ -26,11 +26,9 @@ function ContentSectionLeft({ title, content, backgroundClass, id }) {
       id={id} 
       className={`section ${backgroundClass}`}
       style={{ 
-        height: "100vh", 
         width: "100%", 
         scrollSnapAlign: "start",
         display: "flex",
-        alignItems: "center" 
       }}
     >
       <Row className="d-flex flex-wrap align-items-center flex-column-reverse flex-md-row container">
@@ -51,11 +49,9 @@ function ContentSectionRight({ title, content, backgroundClass, id }) {
       id={id} 
       className={`section ${backgroundClass}`}
       style={{ 
-        height: "100vh", 
         width: "100%", 
         scrollSnapAlign: "start",
         display: "flex",
-        alignItems: "center" 
       }}
     >
       <Row className="d-flex flex-wrap align-items-center flex-column-reverse flex-md-row container">
@@ -170,7 +166,6 @@ function AboutUsPage() {
       <div 
         ref={containerRef}
         style={{
-          height: "100vh", 
           overflow: "hidden",
           position: "relative"
         }}

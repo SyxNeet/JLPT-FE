@@ -57,7 +57,7 @@ function NavigationBar() {
     {
       label: tHeader("Liên hệ"),
       path: "/about-us",
-      // icon: <SearchIcon />,
+      icon: <PhoneIcon style={{color: "#00B14F", width: "25px", height: "25px"}}/>,
       prominent: true,
     },
     

@@ -30,6 +30,8 @@ import useLocale from "@/hooks/useLocale";
 import ArrowLeftLineIcon from "@rsuite/icons/ArrowLeftLine";
 import ArrowRightLineIcon from "@rsuite/icons/ArrowRightLine";
 
+import { authService } from "@/services";
+
 const breadcrumbs = [
   {
     name: breadcrumbItems.home,
@@ -46,6 +48,21 @@ const breadcrumbs = [
 export const getServerSideProps = wrapper.getServerSideProps(
   (store) =>
     async ({ params, req, locale }) => {
+      // Check if user is logged in
+      const user = await authService.getUserInfo({
+        headers: req.headers,
+      });
+
+      if (!user) {
+        return {
+          redirect: {
+            destination: "/authen/sign-in",
+            permanent: false,
+          },
+        };
+      }
+
+      // Fetch the course and quiz data
       await store.dispatch(
         getQuizListOne({
           id: params.id,
@@ -56,11 +73,25 @@ export const getServerSideProps = wrapper.getServerSideProps(
       );
 
       const quizData = store.getState()?.exam?.quizData;
+      const courseType = quizData?.course_info?.type;
 
       // return 404 page if quizData
       if (!quizData) {
         return {
           notFound: true,
+        };
+      }
+
+      // Check if the user has access to the course
+      if (
+        courseType === "premium" &&
+        (user.type !== "premium" || (user.expiredAt && new Date(user.expiredAt) < new Date()))
+      ) {
+        return {
+          redirect: {
+            destination: "/payment",
+            permanent: false,
+          },
         };
       }
 

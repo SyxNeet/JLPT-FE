@@ -3,6 +3,7 @@ import { Form, Button, Panel, Stack, Schema, Row, Col } from "rsuite";
 import Link from "next/link";
 import Brand from "@/components/Brand";
 import useInput from "@/hooks/useInput";
+import { useBodyClass } from "@/hooks/useBodyClass";
 
 // redux
 import { login } from "@/redux/auth/authThunk";
@@ -16,7 +17,6 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import LanguageSwitch from "@/components/Navigation/LanguageSwitch";
 import useLocale from "@/hooks/useLocale";
-import { useBodyClass } from "@/hooks/useBodyClass";
 
 const { StringType } = Schema.Types;
 
@@ -109,15 +109,17 @@ const SignIn = () => {
   return (
     <PageContainer metaData={{ title: tSignIn("meta_title") }}>
       <Row className="d-flex flex-wrap align-items-center my-4 flex-column-reverse flex-md-row full-height">
-        <Col xs={24} md={12}>
-          <img
-            className="img-fluid rounded"
-            loading="lazy"
-            src="/images/about-us/key-success.svg"
-            alt="About Us"
-          />
+        <Col xs={24} md={12} className="d-flex justify-content-center align-items-center">
+          <div className="border-logo">
+            <img
+              className="img-fluid rounded"
+              loading="lazy"
+              src="/images/Logo-jlpt.png"
+              alt="About Us"
+            />
+          </div>
         </Col>
-        <Col xs={24} md={12}>
+        <Col xs={24} md={12} className="pb-3">
           <div className="d-flex justify-content-center align-items-center">
             <Form className="form" onSubmit={handleLogin} model={formModel}>
               {/* Email Field */}
@@ -206,7 +208,7 @@ const SignIn = () => {
               </p>
 
               {/* Social Login */}
-              <p className="p line">{tSignIn("or_with")}</p>
+              {/* <p className="p line">{tSignIn("or_with")}</p>
               <div className="flex-row">
                 <button className="btn google" type="button">
                   <svg xmlSpace="preserve" style={{ enableBackground: 'new 0 0 512 512' }} viewBox="0 0 512 512" y="0px" x="0px" xmlnsXlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" id="Layer_1" width={20} version="1.1">
@@ -217,7 +219,7 @@ const SignIn = () => {
                   </svg>
                   Google
                 </button>
-                {/* <button className="btn apple" type="button">
+                <button className="btn apple" type="button">
                   <img
                     loading="lazy"
                     src="https://ucarecdn.com/6f56c0f1-c9c0-4d72-b44d-51a79ff38ea9/"
@@ -225,8 +227,8 @@ const SignIn = () => {
                     style={{ width: "28px", height: "28px" }}
                   />
                   Facebook
-                </button> */}
-              </div>
+                </button>
+              </div> */}
             </Form>
           </div>
         </Col>

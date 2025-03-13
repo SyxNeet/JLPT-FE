@@ -78,13 +78,21 @@ function QuizCardOfCourse({
       </div>
       {/*3 cái quiz hình tròn */}
       <div className="d-flex justify-content-between ">
-
+          <div
+            className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
+            style={{ width: "80px", height: "80px" }}
+            onClick={navigateToDetail}
+          >
+            <TextTruncated lines={2} className="text-center small" >
+              <span style={{color: "#00B14F", fontWeight: "700", fontSize: "24px"}}>Full</span> 
+            </TextTruncated>
+          </div>
       {Array.isArray(quizzes) && quizzes.length > 0 ? (
           quizzes.slice(0, 3).map((quiz) => (
             <div
               key={quiz._id}
               className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
-              style={{ width: "100px", height: "100px" }}
+              style={{ width: "80px", height: "80px" }}
               onClick={() => navigateToQuizDetail(quiz._id)}
             >
               <TextTruncated lines={2} className="text-center small" >

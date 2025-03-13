@@ -169,7 +169,24 @@ const courseService = {
     }
 
     return {
-      trendingCourses: [],
+      trendingCourses: []
+    };
+  },
+
+  getCoursesByUserLevel: async () => {
+    try {
+      const response = await api.get(`/api/exam/courses/level-course`);
+
+      if (response.success && response.data?.data?.length) {
+        return response.data;
+      }
+
+    } catch (error) {
+      console.log("Can not get courses by user level ", error.message);
+    }
+
+    return {
+      data: [],
     };
   },
 
