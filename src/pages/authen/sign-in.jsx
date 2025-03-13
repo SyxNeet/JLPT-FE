@@ -114,7 +114,7 @@ const SignIn = () => {
             <img
               className="img-fluid rounded"
               loading="lazy"
-              src="/images/Logo-jlpt.png"
+              src="/images/logo-jlpt.png"
               alt="About Us"
             />
           </div>
