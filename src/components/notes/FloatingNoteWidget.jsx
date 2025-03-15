@@ -450,39 +450,45 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
     >
       {renderDragHandle('list')}
       
-      <div style={{ padding: '10px 20px', borderBottom: '1px solid #02B15080' }}>
+      <div style={{ padding: '10px 20px' }}>
         <FlexboxGrid justify="space-between" align="middle">
-          <FlexboxGrid.Item colspan={isMobile ? 16 : 16}>
-            {/* search note here*/}
-            <InputGroup inside style={{ width: '100%', color: "#02B150"}}>
+          <FlexboxGrid.Item colspan={isMobile ? 18 : 18}>
+            {/* search note here - enlarged */}
+            <InputGroup inside style={{ width: '100%', color: "#02B150" }}>
               <Input 
                 placeholder="Tìm kiếm ghi chú"
                 color= "#02B150"
                 background-color= "#02B150"
                 style={{ 
-                  width: isMobile ? '100%' : '200px', 
+                  width: '100%', 
                   display: 'inline-block', 
                   backgroundColor: '#ccefdc',
-                  border: '1px solid #02B150'
+                  border: '1px solid #02B150',
+                  height: '36px',
+                  fontSize: '16px',
+                  paddingLeft: '10px'
                 }}
                 value={searchTerm}
                 onChange={handleSearchChange}
-                size="sm"
+                size="md"
               />
               {searchTerm && (
-                <InputGroup.Button onClick={handleClearSearch}>
-                  <MdClose />
+                <InputGroup.Button 
+                  onClick={handleClearSearch}
+                  style={{ height: '36px' }}
+                >
+                  <MdClose size={18} />
                 </InputGroup.Button>
               )}
             </InputGroup>
           </FlexboxGrid.Item>
-          <FlexboxGrid.Item colspan={isMobile ? 8 : 8} style={{ textAlign: 'right' }}>
+          <FlexboxGrid.Item colspan={isMobile ? 6 : 6} style={{ textAlign: 'right' }}>
             <IconButton
               appearance="primary"
               color="green"
               circle
               icon={<MdAdd />}
-              size="xs"
+              size="sm" // Increased from xs to sm
               onClick={handleAddNote}
             />
           </FlexboxGrid.Item>
@@ -491,9 +497,14 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
       
       <div style={{
         overflowY: 'auto',
+        overflowX: 'hidden',
         flex: 1,
         padding: '0 10px 10px 10px',
-        height: 'calc(100% - 80px)' // Adjust for header and drag handle
+        height: 'calc(100% - 90px)', // Adjusted for header and drag handle
+        maxHeight: isMobile ? 'calc(100vh - 140px)' : '300px',
+        msOverflowStyle: 'scrollbar',
+        scrollbarWidth: 'thin',
+        display: 'block'
       }}>
         {isLoading ? (
           <div style={{ textAlign: 'center', padding: '20px' }}>
@@ -504,7 +515,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
             {error}
           </div>
         ) : filteredNotes.length > 0 ? (
-          <List hover>
+          <List hover style={{ overflow: 'visible' }}>
             {filteredNotes.map((note) => (
               <List.Item
                 key={note.id}
@@ -565,8 +576,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
     >
       {renderDragHandle('detail')}
       
-      <div style={{ padding: '10px 20px', 
-        borderBottom: '1px solid #02B15080' }}>
+      <div style={{ padding: '10px 20px'}}>
         <FlexboxGrid justify="space-between" align="middle">
           <FlexboxGrid.Item>
             <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -589,20 +599,21 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
                       display: 'inline-block', 
                       marginLeft: '8px',
                       backgroundColor: '#ccefdc',
-
+                      height: '32px',
+                      fontSize: '15px'
                     }}
                     size="sm"
                   />
                 ) : (
                   <span 
-                    style={{color: "#02B150", fontWeight: 'bold', marginLeft: '8px', cursor: 'pointer'}}
+                    style={{color: "#02B150", fontWeight: 'bold', marginLeft: '8px', cursor: 'pointer', fontSize: '16px'}}
                     onClick={() => handleFieldEdit('title')}
                   >
                     {currentNote.title}
                   </span>
                 )
               ) : (
-                <span style={{color: "#02B150", marginLeft: '8px'}}>Tạo ghi chú</span>
+                <span style={{color: "#02B150", marginLeft: '8px', fontSize: '16px'}}>Tạo ghi chú</span>
               )}
             </div>
           </FlexboxGrid.Item>
@@ -610,7 +621,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
             {isEditing && (
               <Button
                 appearance="primary"
-                size="xs"
+                size="sm"
                 color="green"
                 onClick={handleCreateNote}
               >
@@ -621,11 +632,14 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         </FlexboxGrid>
       </div>
       
+      {/* Improved content area that always fits modal height */}
       <div style={{ 
         overflowY: 'auto', 
-        flex: 1, 
-        padding: '10px',
-        height: 'calc(100% - 80px)' // Adjust for header and drag handle
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        padding: '8px 10px',
+        height: 'calc(100% - 70px)' // Better calculation for header height
       }}>
         {/* Creating a new note */}
         {isEditing && !currentNote && (
@@ -634,8 +648,9 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
             model={noteModel}
             formValue={formValue}
             onChange={setFormValue}
+            style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
           >
-            <Form.Group>
+            <Form.Group style={{ marginBottom: '10px' }}>
               <Form.Control 
                 name="title" 
                 value={formValue.title} 
@@ -643,21 +658,26 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
                 style={{
                   backgroundColor: '#ccefdc',
                   border: '1px solid #02B150',
+                  height: '36px',
+                  fontSize: '16px'
                 }}
               />
             </Form.Group>
-            <Form.Group>
+            <Form.Group style={{ flex: 1, display: 'flex', flexDirection: 'column', marginBottom: '0' }}>
               <Form.Control 
-                rows={isMobile ? 8 : 10} 
+                style={{
+                  backgroundColor: '#ccefdc',
+                  border: '1px solid #02B150',
+                  flex: 1,
+                  minHeight: '200px',
+                  height: '100%',
+                  fontSize: '15px'
+                }}
                 name="content" 
                 accepter={Textarea} 
                 value={formValue.content}
                 placeholder="Nội dung"
                 onBlur={handleCreateNoteBlur}
-                style={{
-                  backgroundColor: '#ccefdc',
-                  border: '1px solid #02B150',
-                }}
               />
             </Form.Group>
           </Form>
@@ -665,21 +685,23 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
 
         {/* Viewing/Editing an existing note */}
         {!isEditing && currentNote && (
-          <div style={{ padding: '5px' }}>
+          <div style={{ padding: '0', height: '100%' }}>
             {editField === 'content' ? (
-              <Form>
+              <Form style={{ height: '100%' }}>
                 <Form.Control
                   accepter={Textarea}
                   componentClass="textarea"
                   ref={contentInputRef}
-                  rows={isMobile ? 12 : 14}
                   value={formValue.content}
                   onChange={(value) => handleFieldChange(value, 'content')}
                   onBlur={handleSaveNote}
                   style={{ 
                     width: '100%',
                     backgroundColor: '#ccefdc',
-                    border: '1px solid #02B150' 
+                    border: '1px solid #02B150',
+                    height: '100%',
+                    minHeight: '250px',
+                    fontSize: '15px'
                   }}
                 />
               </Form>
@@ -687,15 +709,15 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
               <div 
                 onClick={() => handleFieldEdit('content')}
                 style={{ 
-                  fontSize: '14px',
+                  fontSize: '15px',
                   whiteSpace: 'pre-wrap',
-                  minHeight: '100px',
                   wordBreak: 'break-word',
                   cursor: 'pointer',
-                  padding: '8px',
+                  padding: '10px',
                   border: '1px dashed #02B15080',
                   borderRadius: '4px',
-                  height: '100%'
+                  height: '100%',
+                  overflowY: 'auto'
                 }}
               >
                 {currentNote.content}
@@ -764,6 +786,21 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         
         .note-panel-drag-handle:active {
           cursor: grabbing;
+        }
+        
+        /* Custom scrollbar styles */
+        div::-webkit-scrollbar {
+          width: 8px;
+          background-color: rgba(2, 177, 80, 0.05);
+        }
+        
+        div::-webkit-scrollbar-thumb {
+          background-color: rgba(2, 177, 80, 0.3);
+          border-radius: 4px;
+        }
+        
+        div::-webkit-scrollbar-thumb:hover {
+          background-color: rgba(2, 177, 80, 0.5);
         }
       `}</style>
     </ClientOnly>
