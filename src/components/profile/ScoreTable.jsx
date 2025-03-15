@@ -1,12 +1,56 @@
-import { Table, Column, HeaderCell, Cell } from 'rsuite-table';
+import React, { useState, useEffect } from 'react';
+import { Table, IconButton, Message } from 'rsuite';
+import { MdDelete } from 'react-icons/md';
+import { courseService } from '@/services';
+import useMessage from '@/hooks/useMessage';
 
-const ScoreTable = ({ data = [], selectedLevel }) => {
+const { Column, HeaderCell, Cell } = Table;
+
+const ScoreTable = ({ data = [], selectedLevel, onDataUpdated }) => {
+  const { showToast } = useMessage();
+  // Add local state to manage the table data
+  const [localData, setLocalData] = useState([]);
+  
+  // Update local data when props change
+  useEffect(() => {
+    setLocalData(data);
+  }, [data]);
+  
   // Determine if we're showing N1,N2 (advanced) or N3,N4,N5 (basic)
   const isAdvancedLevel = selectedLevel === 'N1';
   
+  // Handle exam history deletion
+  const handleDelete = async (recordId) => {
+    if (!recordId) return;
+    
+    if (window.confirm('Bạn có chắc chắn muốn xóa lịch sử thi này?')) {
+      try {
+        const response = await courseService.deleteExamHistory(recordId);
+        
+        if (response.success) {
+          showToast('Xóa lịch sử thi thành công!');
+          
+          // Immediately remove the deleted item from the local data
+          setLocalData(prevData => prevData.filter(item => item.id !== recordId));
+          
+          // Notify parent component to refresh data
+          if (typeof onDataUpdated === 'function') {
+            onDataUpdated();
+          }
+        } else {
+          showToast(response.message || 'Không thể xóa lịch sử thi này.', { type: 'error' });
+        }
+      } catch (error) {
+        console.error("Error deleting exam history:", error);
+        showToast('Đã xảy ra lỗi khi xóa lịch sử thi.', { type: 'error' });
+      }
+    }
+  };
+  
   // Ensure data is mapped correctly and does not include extra properties
-  const dataTable = data.map((i, idx) => ({
-    id: idx+1,
+  const dataTable = localData.map((i, idx) => ({
+    id: i.id,  // Make sure we have the record ID for deletion
+    index: idx+1,
     courseTitle: i.courseTitle || '',
     // For N1,N2, use vocab_grammar_score if available
     vocabGrammarScore: i.vocabGrammarScore || 0,
@@ -29,7 +73,7 @@ const ScoreTable = ({ data = [], selectedLevel }) => {
     >
       <Column width={50} align="center">
         <HeaderCell>STT</HeaderCell>
-        <Cell dataKey="id" />
+        <Cell dataKey="index" />
       </Column>
       
       <Column flexGrow={1} align="center">
@@ -71,6 +115,23 @@ const ScoreTable = ({ data = [], selectedLevel }) => {
       <Column width={100} align="center">
         <HeaderCell>Tổng cộng</HeaderCell>
         <Cell dataKey="totalScore" />
+      </Column>
+
+      {/* New column for delete button */}
+      <Column width={80} align="center">
+        <HeaderCell>Thao tác</HeaderCell>
+        <Cell>
+          {rowData => (
+            <IconButton
+              appearance="subtle"
+              color="red"
+              icon={<MdDelete />}
+              size="sm"
+              title="Xóa lịch sử thi"
+              onClick={() => handleDelete(rowData.id)}
+            />
+          )}
+        </Cell>
       </Column>
     </Table>
   );

@@ -210,6 +210,7 @@ const courseService = {
         // Process the data to ensure we have consistent structure for table and chart
         const processedData = response.data.map(course => {
           return {
+            id: course.id,
             courseId: course.course_id,
             courseTitle: course.course_title,
             examDate: new Date(course.created_at).toLocaleDateString('vi-VN'),
@@ -263,8 +264,30 @@ const courseService = {
     }
 
     return null;
-  }
+  },
+  
+  // Add new function to delete exam history
+  deleteExamHistory: async (id) => {
+    if (!id) {
+      return { success: false, message: "Invalid exam history ID" };
+    }
 
+    try {
+      const response = await api.delete(`/api/exam/course-answer-histories/${id}`);
+      
+      // Return the response directly to handle in the component
+      return {
+        success: response.success || response.status === 200,
+        message: response.message || "Exam history deleted successfully"
+      };
+    } catch (error) {
+      console.error("Cannot delete exam history:", error.message);
+      return { 
+        success: false, 
+        message: error.response?.data?.message || "Failed to delete exam history" 
+      };
+    }
+  }
 };
 
 export default courseService;

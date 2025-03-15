@@ -1,14 +1,14 @@
 import PageContainer from "@/components/common/PageContainer";
 import React, { useState, useRef, useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid, SelectPicker, List, Loader, Message, Input, Tag } from "rsuite";
+import { Button, Col, Form, InputGroup, Nav, Row, Schema, Table, DatePicker, Pagination, FlexboxGrid, Divider, Avatar, Grid, SelectPicker, List, Loader, Message, Input, Tag, IconButton } from "rsuite";
 import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
 import ImageIcon from '@rsuite/icons/Image';
 import { MdVpnKey, MdPerson, MdLogout, MdArrowRight, MdShoppingCart, MdPallet, MdCode, MdDiscount, MdCollections, MdHistory, MdNotes, MdAdd, MdVisibility, MdEdit, MdDelete, MdArrowBack, MdInsertChart } from "react-icons/md";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { getAvatarCharacter } from "@/utils/stringUtils";
-import { authService, noteService } from "@/services";
+import { authService, noteService, courseService } from "@/services";
 import useMessage from "@/hooks/useMessage";
 import useToggle from "@/hooks/useToggle";
 import { useScreenSize } from "@/contexts/ScreenSizeContext";
@@ -581,6 +581,40 @@ function ProfilePage({ user, order_user}) {
     router.push(`/courses/${courseId}/result`);
   };
 
+  // Add a function to handle exam history deletion
+  const handleDeleteExamHistory = async (id) => {
+    if (!id) return;
+    
+    try {
+      // Use the courseService to delete the exam history
+      const response = await courseService.deleteExamHistory(id);
+      
+      if (response.success) {
+        showToast("Xóa lịch sử thi thành công!");
+        
+        // Refresh the exam history list
+        const updatedResponse = await authService.getUserExamHistory({
+          headers: {},
+        }, activePage, 10);
+        
+        if (updatedResponse && updatedResponse.success) {
+          setOrders(updatedResponse.data);
+          setPagination(updatedResponse.pagination || {
+            total: 0,
+            page: activePage,
+            limit: 10,
+            pages: 0
+          });
+        }
+      } else {
+        showToast(response.message || "Không thể xóa lịch sử thi. Vui lòng thử lại.", { type: "error" });
+      }
+    } catch (error) {
+      console.error("Error deleting exam history:", error);
+      showToast("Đã xảy ra lỗi khi xóa lịch sử thi.", { type: "error" });
+    }
+  };
+
   const renderExamHistoryForm = () => {
     console.log("orders", orders);
     return(
@@ -610,7 +644,6 @@ function ProfilePage({ user, order_user}) {
             style={{ width: '100%' }}
           >
           
-
             <Column align="left"  flexGrow={1}>
               <HeaderCell style={{ fontSize: 16, fontWeight: 500}}>Tên Đề thi</HeaderCell>
               <Cell>
@@ -653,6 +686,27 @@ function ProfilePage({ user, order_user}) {
                   const score = rowData.score || rowData.total_score || 0;
                   return `${score}`;
                 }}
+              </Cell>
+            </Column>
+
+            {/* New column for delete button */}
+            <Column align="center" width={80}>
+              <HeaderCell style={{ fontSize: 16, fontWeight: 500}}></HeaderCell>
+              <Cell>
+                {rowData => (
+                  <IconButton
+                    appearance="subtle"
+                    color="red"
+                    icon={<MdDelete />}
+                    size="sm"
+                    title="Xóa lịch sử thi"
+                    onClick={() => {
+                      if (window.confirm('Bạn có chắc chắn muốn xóa lịch sử thi này?')) {
+                        handleDeleteExamHistory(rowData.id);
+                      }
+                    }}
+                  />
+                )}
               </Cell>
             </Column>
           </Table>
