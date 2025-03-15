@@ -41,6 +41,7 @@ import { combineListLocales } from "@/config/localeConfig";
 import { useBodyClass } from "@/hooks/useBodyClass";
 import { useHeaderClass } from "@/hooks/useHeaderClass";
 import QuizCardOfCourse from "@/components/quiz/QuizCardOfCourse";
+import { authService } from "@/services";
 
 const FILTER_BOX_CLASS_NAME = "source-filter-container";
 
@@ -189,11 +190,15 @@ function SourcesPage({ query }) {
     setSelectedYear(value);
   };
   
-  const handleSearchButtonClick = () => {
-    if (!selectedLevel) {
-      alert("Vui lòng chọn level trước khi tìm kiếm.");
+  const handleSearchButtonClick = async () => {
+      // Check if user is logged in
+    const user = await authService.getUserInfo();
+
+    if (!user) {
+      router.push('/authen/sign-in');
       return;
     }
+
     setShowSourceList(true);
     setCourseListQuery((query) => {
       const newQuery = { ...query, level: selectedLevel, page: 1 };

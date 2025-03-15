@@ -52,8 +52,8 @@ const userInfoFormModel = Schema.Model({
     .maxLength(30, "The maximum is only 30 characters.")
     .isRequired("This field is required."),
   phone: StringType().pattern(
-    /^[\+]?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{4,6}$/im,
-    "Must be a valid phone number"
+    /^(?:\+84|0)(?:3[2-9]|5[6|8|9]|7[0|6-9]|8[1-9]|9[0-9])[0-9]{7}$/,
+    "Must be a valid Vietnamese phone number"
   ),
   job_title: StringType().maxLength(50, "The maximum is only 50 characters."),
   address: StringType().maxLength(200, "The maximum is only 200 characters."),

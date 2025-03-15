@@ -118,7 +118,9 @@ const SignUp = () => {
 
   useEffect(() => {
     if (isRegistered) {
-      showToast(tSignUp("registered_success_message"), { type: "success" });
+      showToast(tSignUp("Chúc mừng! Bạn đã trở thành viên của chúng tôi."), {
+        type: "success",
+      });
       dispatch(
         login({
           email:formValue.email,
@@ -171,12 +173,14 @@ const SignUp = () => {
       <Row className="d-flex flex-wrap align-items-center my-4 flex-column-reverse flex-md-row full-height">
         <Col xs={24} md={12} className="d-flex justify-content-center align-items-center">
           <div className="border-logo">
-            <img
-              className="img-fluid rounded"
-              loading="lazy"
-              src="/images/logo-jlpt.png"
-              alt="About Us"
-            />
+            <a href="/">
+              <img
+                className="img-fluid rounded"
+                loading="lazy"
+                src="/images/logo-jlpt.png"
+                alt="About Us"
+              />
+            </a>
           </div>
         </Col>
         <Col xs={24} md={12} className="pb-3">
