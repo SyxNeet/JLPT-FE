@@ -723,7 +723,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         style={{
           position: isMobile ? 'static' : 'fixed',
           left: isMobile ? 'auto' : '20px',
-          bottom: isMobile ? 'auto' : '20px',
+          bottom: isMobile ? 'auto' : '112px',
           zIndex: 1000,
           display: 'flex',
           justifyContent: 'center',
@@ -739,12 +739,13 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         ) : (
           <IconButton
             appearance="primary"
-            color="yellow"
-            circle
+            circle={false}
             icon={<MdEditNote />}
-            style={{width: "50px", height: "50px"}}
             onClick={handleTogglePanel}
-          />
+            className='button-tool notes'
+          >
+          Memo
+          </IconButton>
         )}
 
         {isOpen && activePanel === 'list' && renderNoteList()}

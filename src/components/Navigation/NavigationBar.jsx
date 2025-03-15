@@ -307,9 +307,28 @@ function NavigationBar() {
 
   const isMobile = screenSize.isSmallerThan.md;
 
+  // Xử lý sự kiện cuộn trang
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    // Thêm sự kiện lắng nghe cuộn trang
+    window.addEventListener("scroll", handleScroll);
+
+    // Dọn dẹp sự kiện khi component bị hủy
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
   return (
     <>
-      <Navbar className="navbar shadow-sm h-8">
+      <Navbar className={`navbar ${isScrolled ? "scrolled" : ""} shadow-sm h-8`}>
         <div className="container d-flex justify-between">
           {isMobile && (
             <Nav className="d-inline d-lg-none">

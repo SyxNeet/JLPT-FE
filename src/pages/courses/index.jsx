@@ -206,7 +206,7 @@ function SourcesPage({ query }) {
     });
   
     // Reset state after search
-    setSelectedYear(null);
+    // setSelectedYear(null);
   };
 
   const filterBoxFooter = () => {
@@ -406,7 +406,7 @@ function SourcesPage({ query }) {
         canonicalUrl: `https://xmentor.vn/vi/sources`,
       }}
     >
-      <div className="pt-4 pb-5" style={{ background: "#3E67D6" }}>
+      <div className="pt-2 pb-4" style={{ background: "#3E67D6" }}>
         <Content className="container source-list-grid-fillter ">
           {/* <Breadcrumb items={breadcrumbs} /> */}
           {/* <Stack justifyContent="center">
@@ -473,7 +473,7 @@ function SourcesPage({ query }) {
         </p>
       </div>
 
-      <Content className="container mt-3 mb-5">
+      <Content className="container mt-3 " style={{paddingBottom: "5rem"}}>
         <Row className="d-flex justify-content-center">
           <Col xs={24} md={24} lg={18}>
             <div className="ps-lg-3">

@@ -12,7 +12,7 @@ import EyeIcon from "@rsuite/icons/legacy/Eye";
 import EyeSlashIcon from "@rsuite/icons/legacy/EyeSlash";
 import Link from "next/link";
 import { resetAuthState } from "@/redux/auth/authSlice";
-import { register } from "@/redux/auth/authThunk";
+import { register, login } from "@/redux/auth/authThunk";
 import { useDispatch, useSelector } from "react-redux";
 import useMessage from "@/hooks/useMessage";
 import { useRouter } from "next/router";
@@ -119,13 +119,20 @@ const SignUp = () => {
   useEffect(() => {
     if (isRegistered) {
       showToast(tSignUp("registered_success_message"), { type: "success" });
+      dispatch(
+        login({
+          email:formValue.email,
+          password: formValue.password,
+        })
+      );
+      
       dispatch(resetAuthState());
-
       // navigate to sign-in page after registering successfully
-      router.push("/authen/sign-in");
+      const redirectUrl = router.query.redirectUrl || "/";
+      router.replace(redirectUrl);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRegistered]);
+  }, [isRegistered, router]);
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -183,6 +190,7 @@ const SignUp = () => {
               formValue={formValue}
               onSubmit={handleRegister} // Add onSubmit handler here
             >
+              <h2 className="form-title-login">Đăng ký</h2>
               {/* name Field */}
               <div className="flex-column">
                 <label>Name</label>

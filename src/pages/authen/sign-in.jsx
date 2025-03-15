@@ -111,17 +111,21 @@ const SignIn = () => {
       <Row className="d-flex flex-wrap align-items-center my-4 flex-column-reverse flex-md-row full-height">
         <Col xs={24} md={12} className="d-flex justify-content-center align-items-center">
           <div className="border-logo">
-            <img
-              className="img-fluid rounded"
-              loading="lazy"
-              src="/images/logo-jlpt.png"
-              alt="About Us"
-            />
+            <a href="/">
+              <img
+                className="img-fluid rounded"
+                loading="lazy"
+                src="/images/logo-jlpt.png"
+                alt="About Us"
+              />
+            </a>
           </div>
         </Col>
         <Col xs={24} md={12} className="pb-3">
           <div className="d-flex justify-content-center align-items-center">
             <Form className="form" onSubmit={handleLogin} model={formModel}>
+              {/* Title */}
+              <h2 className="form-title-login">Đăng nhập</h2>
               {/* Email Field */}
               <div className="flex-column">
                 <label>{tSignIn("email_address")}</label>

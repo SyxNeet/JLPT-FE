@@ -42,29 +42,33 @@ function QuizCardOfCourse({
   const totalQuestions = quizzes.reduce((sum, quiz) => sum + (quiz.duration || 0), 0);
 
   return (
-    <div className="d-flex flex-column gap-3 source-card-container-course p-2">
+    <div className="d-flex flex-column gap-3 source-card-container-course p-2 main-card">
       <div
-        className="quiz-card-container cursor-pointer "
-        onClick={navigateToDetail}
+        className="quiz-card-container cursor-pointer card-course"
+        // onClick={navigateToDetail}
       >
         <div className="d-flex flex-column justify-content-between p-3 h-100 ">
           <div className="d-flex flex-column justify-content-center align-items-center">
-            <NavLink
+            <span
               className="h5 fw-500 text-color-inherit text-decoration-none"
-              href={`/quiz/${_id}`}
+              // href={`/quiz/${_id}`}
             >
-              <TextTruncated lines={3}>{title}</TextTruncated>
-            </NavLink>
+              <TextTruncated lines={1} className="text-center" >
+                <span lines={1} style={{color: "rgba(0, 0, 0, 1)", fontWeight: "600", fontSize: "26px"}}>{title}</span>
+              </TextTruncated>
+            </span>
             {/* <div class="d-flex">
               <span class="mx-2" style={{ fontWeight: 'bold'}}>{description}</span>
             </div> */}
             <div class="d-flex">
-              <span class="mx-2" style={{ fontWeight: 'bold'}}>文字．語彙ー読解ー聴解</span>
+              <span class="mx-2" style={{color: "rgba(0, 0, 0, 1)", fontWeight: "400", fontSize: "24px"}}>文字．語彙ー読解ー聴解</span>
+
             </div>
           </div>
           <div class="d-flex justify-content-between mt-2 flex-column gap-2" style={{ color: 'gray'}}>
             <div class="d-flex justify-content-center">
-              <span className="mx-2">Thời gian: {totalQuestions} phút</span>
+              <span className="mx-2" style={{color: "rgba(0, 0, 0, 1)", fontWeight: "400", fontSize: "24px"}}>Thời gian: {totalQuestions} phút</span>
+
             </div>
           </div>
           <div class="d-flex justify-content-center pt-1">
@@ -75,14 +79,14 @@ function QuizCardOfCourse({
         </div>
       </div>
       {/*3 cái quiz hình tròn */}
-      <div className="d-flex justify-content-between ">
+      <div className="d-flex justify-content-between quiz-card">
         <div
           className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
-          style={{ width: "80px", height: "80px" }}
+          style={{ width: "90px", height: "90px" }}
           onClick={navigateToDetail}
         >
-          <TextTruncated lines={2} className="text-center small" >
-            <span style={{color: "#00B14F", fontWeight: "700", fontSize: "24px"}}>Full</span> 
+          <TextTruncated lines={1} className="text-center small" >
+            <span style={{color: "#00B14F", fontWeight: "700", fontSize: "36px"}}>Full</span> 
           </TextTruncated>
         </div>
       {Array.isArray(quizzes) && quizzes.length > 0 ? (
@@ -90,12 +94,12 @@ function QuizCardOfCourse({
             <div
               key={quiz._id}
               className="quiz-card-container cursor-pointer d-flex justify-content-center align-items-center rounded-circle"
-              style={{ width: "80px", height: "80px" }}
+              style={{ width: "90px", height: "90px" }}
               onClick={() => navigateToQuizDetail(quiz._id)}
             >
-              <TextTruncated lines={2} className="text-center small" >
-                <span style={{color: "#00B14F", fontWeight: "700", fontSize: "24px"}}>{quiz.title}</span> 
-              </TextTruncated>
+                <span lines={2} className="text-center" style={{color: "#00B14F", fontWeight: "700", fontSize: "27px"}}>
+                {quiz.title}
+              </span>
             </div>
           ))
         ) : (

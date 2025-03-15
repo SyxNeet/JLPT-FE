@@ -70,7 +70,7 @@
   .text-price-1{
     font-weight: 700;
     font-size: 31px;
-    line-height: 84.88px;
+    line-height: 57.88px;
     letter-spacing: 0%;
     text-align: center;
     color: #3E67D6;
@@ -78,6 +78,12 @@
 
     @media (max-width: 768px){
       line-height: 54.88px;
+    }
+  }
+  .text-date{
+    line-height: 71px;
+    @media (max-width: 768px){
+      line-height: unset;
     }
   }
 
@@ -94,7 +100,7 @@
   .text-price-2{
     font-weight: 700;
     font-size: 31px;
-    line-height: 108.88px;
+    line-height: 87.88px;
     letter-spacing: 0%;
     text-align: center;
     color: rgba(0, 177, 79, 1);
@@ -102,6 +108,12 @@
 
     @media (max-width: 768px){
       line-height: 54.88px;
+    }
+  }
+  .text-date{
+    line-height: 71px;
+    @media (max-width: 768px){
+      line-height: unset;
     }
   }
 }
@@ -118,7 +130,7 @@
   .text-price-3{
     font-weight: 700;
     font-size: 31px;
-    line-height: 84.88px;
+    line-height: 57.88px;
     letter-spacing: 0%;
     text-align: center;
     color: rgba(255, 190, 0, 1);
@@ -126,6 +138,12 @@
 
     @media (max-width: 768px){
       line-height: 54.88px;
+    }
+  }
+  .text-date{
+    line-height: 71px;
+    @media (max-width: 768px){
+      line-height: unset;
     }
   }
 }

@@ -19,7 +19,7 @@
 
 .quiz-card-container {
   width: 100%;
-  height: 100%;
+  height: auto;
   justify-self: center;
   display: flex;
   flex-flow: column;
@@ -28,7 +28,7 @@
   // box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
   border: 2px solid #00B14F;
   border-radius: 20px;
-  transition: all 0.3s ease 0s;
+  transition: all 0.1s ease-in-out;
   cursor: pointer;
   outline: none;
 }
@@ -43,7 +43,7 @@
 }
 
 .source-card-container-course{
-  width: 360px;
+  width: 400px;
   height: 100%;
   justify-self: center;
   display: flex;
@@ -68,7 +68,7 @@
 
   .source-list-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
     grid-gap: 16px;
     width: 100%;
     margin-top: 20px;

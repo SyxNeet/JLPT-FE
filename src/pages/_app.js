@@ -122,7 +122,7 @@ const DesktopWidgets = () => {
     <div 
       style={{
         position: 'fixed',
-        bottom: '20px',
+        bottom: '50px',
         left: '20px',
         display: 'flex',
         flexDirection: 'column',
@@ -134,12 +134,12 @@ const DesktopWidgets = () => {
         <TranslationWidget />
       </div> */}
       
-      <div style={{ position: 'relative', height: '50px', width: '50px' }}>
-        <SketchCanvasWidget />
-      </div>
       
       <div style={{ position: 'relative', height: '50px', width: '50px' }}>
         <FloatingNoteWidget />
+      </div>
+      <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+        <SketchCanvasWidget />
       </div>
     </div>
   );
@@ -180,6 +180,10 @@ const showNav = (pathName) => {
   ].includes(pathName);
 };
 
+const showWidgets = (pathName) => {
+  return !["/authen/sign-in", "/authen/sign-up"].includes(pathName);
+};
+
 function App({ Component, ...rest }) {
   const { store, props } = wrapper.useWrappedStore(rest);
   const router = useRouter();
@@ -214,19 +218,19 @@ function App({ Component, ...rest }) {
               <PrivateRoute condition={showNav}>
                 <NavigationBar />
               </PrivateRoute>
-              <main className="content-container">
+              <main className="content-container" style={{top: "55px"}}>
                 <Component {...props.pageProps} />
-              </main>
-              <PrivateRoute condition={showNav}>
                 <Footer isHomePage={isHomePage} />
+              </main>
+              {/* <PrivateRoute condition={showNav}> */}
                 {/* <FacebookChatPlugin /> */}
-              </PrivateRoute>
+              {/* </PrivateRoute> */}
             </div>
           </IconContext.Provider>
         </CustomProvider>
         
         {/* Responsive widgets that adapt to screen size */}
-        <ResponsiveWidgetContainer />
+        {showWidgets(router.pathname) && <ResponsiveWidgetContainer />}
       </ScreenSizeProvider>
       
       <style jsx global>{`

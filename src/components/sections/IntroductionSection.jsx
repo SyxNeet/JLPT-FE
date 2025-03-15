@@ -11,10 +11,10 @@ function IntroductionSection() {
   const { t: tHome } = useTranslation(localeItems.home);
 
   return (
-    <section className="intro-section" style={{ marginTop: "100px" }}>
+    <section className="intro-section">
       <div
-        className="container d-flex py-3 py-md-4"
-        style={{ maxWidth: "1200px" }}
+        className="container d-flex"
+        style={{ maxWidth: "1256px" }}
       >
         <Row>
           <Col className="d-flex flex-column text-muted h-100 justify-content-center">
@@ -32,7 +32,7 @@ function IntroductionSection() {
             <span className="intro-text-large">Giải đề và Ôn tập thi JLPT</span>
             <span className="intro-text-medium">
               <span style={{ fontWeight: "700" }}>100+</span> đề thi chuẩn{" "}
-              <span style={{ fontWeight: "700" }}>JESS</span> các năm từ{" "}
+              <span style={{ fontWeight: "700" }}>JEES</span> các năm từ{" "}
               <b>N5-N1</b>
             </span>
             <span className="intro-text-small">
