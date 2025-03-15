@@ -144,12 +144,14 @@ const KnowledgeAnalysisTable = ({ data }) => {
   
   // Process the data to create flat structure with rowspan information
   data.forEach(section => {
+    console.log("section", section);
     if (section.analyzeReport && section.analyzeReport.length > 0) {
       const rowspan = section.analyzeReport.length;
       
       section.analyzeReport.forEach((report, idx) => {
         tableData.push({
           ...report,
+          totalQuestion: section.quiz.questionCount,
           quizTitle: section.quiz.title,
           isFirstInSection: idx === 0,
           rowspan: idx === 0 ? rowspan : 0, // Only first row gets rowspan
@@ -166,7 +168,8 @@ const KnowledgeAnalysisTable = ({ data }) => {
         group: "-",
         score: 0,
         totalCorrectAnswer: 0,
-        totalSkipAnswer: 0
+        totalSkipAnswer: 0,
+        totalQuestion: section.quiz.questionCount,
       });
       
       totalRows += 1;
@@ -197,7 +200,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
                 )}
                 <td>{row.group}</td>
                 <td className="text-center">{row.score}</td>
-                <td className="text-center">{row.totalCorrectAnswer}</td>
+                <td className="text-center">{row.totalCorrectAnswer}/{row.totalQuestion}</td>
                 <td className="text-center">{row.totalSkipAnswer}</td>
               </tr>
             ))}
@@ -224,7 +227,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
           .analysis-table td {
             border: 1px solid #ddd;
             padding: 10px;
-            text-align: left;
+            text-align: center;
           }
           .analysis-table th {
             background-color: #f2f2f2;

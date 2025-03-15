@@ -1,6 +1,7 @@
-import React from 'react';
-import { Table } from 'rsuite';
-
+import React, { useState } from 'react';
+import { Table, IconButton } from 'rsuite';
+import { MdDelete } from 'react-icons/md';
+import { courseService } from '@/services';
 const { Column, HeaderCell, Cell } = Table;
 
 // Format time function to display in hh:mm:ss format
@@ -11,18 +12,52 @@ const formatTime = (minutes) => {
 };
 
 const TimeSpentTable = ({ data, selectedLevel }) => {
+  // Track deleted rows
+  const [deletedRowIds, setDeletedRowIds] = useState([]);
+  
   // Determine if we're showing N1 (advanced) or N3 (basic)
   const isAdvancedLevel = selectedLevel === 'N1';
   
   let dataTable = data.map((i, idx) => ({
-    id: idx+1,
+    stt: idx + 1,
     ...i,
   }));
+  
+  // Filter out deleted rows
+  const visibleData = dataTable.filter(row => !deletedRowIds.includes(row.id));
+  
+  // Handle deletion
+  const handleDelete = async (recordId) => {
+    if (!recordId) return;
+    
+    if (window.confirm('Bạn có chắc chắn muốn xóa lịch sử thi này?')) {
+      try {
+        const response = await courseService.deleteExamHistory(recordId);
+        
+        if (response.success) {
+          showToast('Xóa lịch sử thi thành công!');
+          
+          // Immediately remove the deleted item from the local data
+          setLocalData(prevData => prevData.filter(item => item.id !== recordId));
+          
+          // Notify parent component to refresh data
+          if (typeof onDataUpdated === 'function') {
+            onDataUpdated();
+          }
+        } else {
+          showToast(response.message || 'Không thể xóa lịch sử thi này.', { type: 'error' });
+        }
+      } catch (error) {
+        console.error("Error deleting exam history:", error);
+        showToast('Đã xảy ra lỗi khi xóa lịch sử thi.', { type: 'error' });
+      }
+    }
+  };
   
   return (
     <Table
       autoHeight
-      data={dataTable}
+      data={visibleData}
       bordered
       cellBordered
       hover
@@ -33,7 +68,7 @@ const TimeSpentTable = ({ data, selectedLevel }) => {
       <Column width={50}>
         <HeaderCell>STT</HeaderCell>
         <Cell>
-          {rowData => rowData.id}
+          {rowData => rowData.stt}
         </Cell>
       </Column>
 
@@ -80,6 +115,23 @@ const TimeSpentTable = ({ data, selectedLevel }) => {
         <Cell>
           {rowData => formatTime(rowData.listeningTime || 0)}
         </Cell>
+      </Column>
+      
+      {/* Add delete column */}
+      <Column width={80} align="center">
+        <HeaderCell>Xóa</HeaderCell>
+        <Cell>
+            {rowData => (
+              <IconButton
+                appearance="subtle"
+                color="red"
+                icon={<MdDelete />}
+                size="sm"
+                title="Xóa lịch sử thi"
+                onClick={() => handleDelete(rowData.id)}
+              />
+            )}
+          </Cell>
       </Column>
     </Table>
   );

@@ -57,8 +57,11 @@ const StudentProgressReport = () => {
           onChange={handleLevelChange}
           inline
         >
-          <Radio value="N1">N1, N2 (Nâng cao)</Radio>
-          <Radio value="N3">N3, N4, N5 (Cơ bản)</Radio>
+          <Radio value="N1">N1</Radio>
+          <Radio value="N2">N2</Radio>
+          <Radio value="N3">N3</Radio>
+          <Radio value="N4">N4</Radio>
+          <Radio value="N5">N5</Radio>
         </RadioGroup>
       </Panel>
       
