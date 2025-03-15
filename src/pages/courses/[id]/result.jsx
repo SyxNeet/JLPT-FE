@@ -310,7 +310,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
             </div>
 
             {/* Congratulations Message */}
-            <div className="my-4 italic text-center fw-700" style={{color: "#00B14F", fontSize: "24px", textIndent: "50px"}}>
+            <div className="my-4 italic text-justify fw-700" style={{color: "#00B14F", fontSize: "24px", textIndent: "50px"}}>
               "Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được những điều cao hơn."
             </div>
 
@@ -354,9 +354,9 @@ const KnowledgeAnalysisTable = ({ data }) => {
             </div>
 
             {/* Motivation Message */}
-            <div className="mt-4 text-center italic fw-300" style={{fontSize: "20px"}}>
+            {/* <div className="mt-4 text-justify italic fw-300" style={{fontSize: "20px"}}>
               "Điểm số chỉ là một phần nhỏ trong hành trình học tập; chính sự cố gắng và sự tiến bộ của bạn mới là điều đáng trân trọng nhất."
-            </div>
+            </div> */}
 
             {/* Footer */}
             <div className="mt-4 d-flex justify-content-end text-gray-700 font-semibold">

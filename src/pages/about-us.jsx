@@ -57,7 +57,7 @@ function ContentSectionRight({ title, content, backgroundClass, id }) {
       <Row className="d-flex flex-wrap align-items-center flex-column-reverse flex-md-row container">
         <Col xs={24} md={12}>
         </Col>
-        <Col xs={24} md={12} className="content-container">
+        <Col xs={24} md={12} className="content-container d-flex flex-column align-items-center justify-content-center" >
           <p className="text-uppercase py-3 title-section">{title}</p>
           <div className="text-justify text-section">{content}</div>
         </Col>
@@ -76,7 +76,16 @@ function AboutUsPage() {
   useEffect(() => {
     const container = containerRef.current;
     let touchStartY = 0;
-    
+
+    // Add visible class to the first section's title and text elements on mount
+    const firstSectionElement = document.getElementById(sections[0]);
+    if (firstSectionElement) {
+      const firstTitleSection = firstSectionElement.querySelector('.title-section');
+      const firstTextSection = firstSectionElement.querySelector('.text-section');
+      firstTitleSection.classList.add('visible');
+      firstTextSection.classList.add('visible');
+    }
+
     const goToSection = (index) => {
       // Make sure we're staying within bounds
       if (index < 0) index = 0;
@@ -88,11 +97,29 @@ function AboutUsPage() {
         setCurrentSection(index);
         
         // Scroll to the section
-        document.getElementById(sections[index])?.scrollIntoView({
+        const sectionElement = document.getElementById(sections[index]);
+        sectionElement?.scrollIntoView({
           behavior: "smooth"
         });
         
-        // Reset scrolling lock after 3 seconds (long enough for animation)
+        // Add visible class to the title and text sections
+        const titleSection = sectionElement.querySelector('.title-section');
+        const textSection = sectionElement.querySelector('.text-section');
+        titleSection.classList.add('visible');
+        textSection.classList.add('visible');
+        
+        // Remove visible class from other sections
+        sections.forEach((sectionId, idx) => {
+          if (idx !== index) {
+            const otherSectionElement = document.getElementById(sectionId);
+            const otherTitleSection = otherSectionElement.querySelector('.title-section');
+            const otherTextSection = otherSectionElement.querySelector('.text-section');
+            otherTitleSection.classList.remove('visible');
+            otherTextSection.classList.remove('visible');
+          }
+        });
+
+        // Reset scrolling lock after 1 second (long enough for animation)
         setTimeout(() => {
           isScrollingRef.current = false;
         }, 1000);
@@ -163,11 +190,11 @@ function AboutUsPage() {
         title: tAboutUs("meta_title"),
       }}
     >
-      <div 
+      <div
         ref={containerRef}
         style={{
           overflow: "hidden",
-          position: "relative"
+          position: "relative",
         }}
       >
         <ContentSectionLeft
@@ -175,7 +202,14 @@ function AboutUsPage() {
           title="Chúng tôi là Khodethi JLPT"
           content={
             <>
-              <p style={{ textIndent: "50px" }}>Xuất phát từ những khó khăn thực tế trong quá trình <b>giải đề thi JLPT</b>, chúng tôi thấu hiểu những thách thức mà người học phải đối mặt. Với mong muốn mang đến một giải pháp tối ưu, trang web này được xây dựng để cung cấp nguồn đề thi phong phú, giúp bạn luyện tập một cách hiệu quả và tiết kiệm thời gian nhất.</p>
+              <p style={{ textIndent: "50px" }}>
+                Xuất phát từ những khó khăn thực tế trong quá trình{" "}
+                <b>giải đề thi JLPT</b>, chúng tôi thấu hiểu những thách thức mà
+                người học phải đối mặt. Với mong muốn mang đến một giải pháp tối
+                ưu, trang web này được xây dựng để cung cấp nguồn đề thi phong
+                phú, giúp bạn luyện tập một cách hiệu quả và tiết kiệm thời gian
+                nhất.
+              </p>
             </>
           }
           backgroundClass="background1"
@@ -186,34 +220,64 @@ function AboutUsPage() {
           title="Vì sao chọn Khodethi JLPT"
           content={
             <>
-              <p>📜 Kho đề thi phong phú – Cung cấp đề thi chính thức các năm từ năm 2010 với tất cả các cấp độ theo chuẩn JEES của Nhật Bản.</p>
-              <p>✏️ Memo ngay trên trang thi – Ghi chú nhanh, không cần mở ứng dụng khác.</p>
-              <p>📖 Tra từ điển nhanh chóng – Tra cứu ngay trong đề, tiết kiệm thời gian.</p>
-              <p>🖥️ Giao diện dễ sử dụng – Thiết kế thân thiện, giúp bạn tập trung ôn luyện.</p>
+              <p>
+                📜 <b>Kho đề thi phong phú</b> – Cung cấp đề thi chính thức các
+                năm từ năm 2010 với tất cả các cấp độ theo chuẩn JEES của Nhật
+                Bản.
+              </p>
+              <p>
+                ✏️ <b>Memo ngay trên trang thi</b> – Ghi chú nhanh, không cần mở
+                ứng dụng khác.
+              </p>
+              <p>
+                📖 <b>Tra từ điển nhanh chóng</b> – Tra cứu ngay trong đề, tiết
+                kiệm thời gian.
+              </p>
+              <p>
+                🖥️ <b>Giao diện dễ sử dụng</b> – Thiết kế thân thiện, giúp bạn
+                tập trung ôn luyện.
+              </p>
             </>
           }
           backgroundClass="background2"
         />
-        
+
         <ContentSectionLeft
           id="section3"
           title="Tầm nhìn tương lai"
           content={
             <>
-              <p style={{ textIndent: "50px" }}>Chúng tôi hướng đến trở thành nền tảng giải đề / ôn, luyện JLPT hàng đầu, nơi người học không chỉ có thể tự rèn luyện mà còn được kết nối với cộng đồng cùng chí hướng. </p>
-              <p style={{ textIndent: "50px" }}>Trong thời gian tới, chúng tôi sẽ ra mắt tính năng học nhóm trực tuyến, cho phép người dùng tham gia thảo luận, gọi điện, cùng nhau giải đáp thắc mắc và chia sẻ kinh nghiệm làm bài. Bên cạnh đó, chúng tôi cũng sẽ liên tục cập nhật các tài liệu bổ trợ hữu ích, giúp bạn có lộ trình ôn tập khoa học và đạt kết quả tốt nhất trong kỳ thi JLPT.</p>
+              <p style={{ textIndent: "50px" }}>
+                Chúng tôi hướng đến trở thành nền tảng giải đề / ôn, luyện JLPT
+                hàng đầu, nơi người học không chỉ có thể tự rèn luyện mà còn
+                được kết nối với cộng đồng cùng chí hướng.{" "}
+              </p>
+              <p style={{ textIndent: "50px" }}>
+                Trong thời gian tới, chúng tôi sẽ ra mắt tính năng học nhóm trực
+                tuyến, cho phép người dùng tham gia thảo luận, gọi điện, cùng
+                nhau giải đáp thắc mắc và chia sẻ kinh nghiệm làm bài. Bên cạnh
+                đó, chúng tôi cũng sẽ liên tục cập nhật các tài liệu bổ trợ hữu
+                ích, giúp bạn có lộ trình ôn tập khoa học và đạt kết quả tốt
+                nhất trong kỳ thi JLPT.
+              </p>
             </>
           }
           backgroundClass="background3"
         />
-        
+
         <ContentSectionRight
           id="section4"
           title="Liên hệ với chúng tôi"
           content={
             <>
-              <p style={{ textIndent: "50px" }}>Liên hệ với chúng tôi</p>
-              <p style={{ textIndent: "50px" }}>📌 <a className="text-white" href="/authen/sign-in">Đăng ký tài khoản</a> và trải nghiệm ngay hôm nay! giúp bạn chinh phục kỳ thi JLPT dễ dàng hơn. 🚀</p>
+              <p style={{ textIndent: "50px" }}>
+                📌{" "}
+                <a className="text-white" href="/authen/sign-in">
+                  Đăng ký tài khoản
+                </a>{" "}
+                và trải nghiệm ngay hôm nay! giúp bạn chinh phục kỳ thi JLPT dễ
+                dàng hơn. 🚀
+              </p>
               <p className="d-flex justify-content-center align-items-center gap-4">
                 <a href="#" target="_blank" rel="noopener noreferrer">
                   <img
@@ -231,7 +295,11 @@ function AboutUsPage() {
                     alt="Zalo"
                   />
                 </a>
-                <a href="https://m.me/553002184569664" target="_blank" rel="noopener noreferrer">
+                <a
+                  href="https://m.me/553002184569664"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <img
                     style={{ width: "70px" }}
                     loading="lazy"
@@ -239,7 +307,11 @@ function AboutUsPage() {
                     alt="Messenger"
                   />
                 </a>
-                <a href="mailto:khodethijlpt@gmail.com" target="_blank" rel="noopener noreferrer">
+                <a
+                  href="mailto:khodethijlpt@gmail.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <img
                     style={{ width: "70px" }}
                     loading="lazy"
@@ -252,26 +324,28 @@ function AboutUsPage() {
           }
           backgroundClass="background4"
         />
-        
-        <div style={{ 
-          position: "fixed", 
-          right: "20px", 
-          top: "50%", 
-          transform: "translateY(-50%)",
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          zIndex: 10
-        }}>
+
+        <div
+          style={{
+            position: "fixed",
+            right: "20px",
+            top: "50%",
+            transform: "translateY(-50%)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px",
+            zIndex: 10,
+          }}
+        >
           {sections.map((sectionId, index) => (
-            <div 
+            <div
               key={index}
               onClick={() => {
                 if (!isScrollingRef.current) {
                   isScrollingRef.current = true;
                   setCurrentSection(index);
                   document.getElementById(sections[index])?.scrollIntoView({
-                    behavior: "smooth"
+                    behavior: "smooth",
                   });
                   setTimeout(() => {
                     isScrollingRef.current = false;
@@ -282,8 +356,9 @@ function AboutUsPage() {
                 width: "10px",
                 height: "10px",
                 borderRadius: "50%",
-                background: currentSection === index ? "#fff" : "rgba(255,255,255,0.5)",
-                cursor: "pointer"
+                background:
+                  currentSection === index ? "#fff" : "rgba(255,255,255,0.5)",
+                cursor: "pointer",
               }}
             />
           ))}

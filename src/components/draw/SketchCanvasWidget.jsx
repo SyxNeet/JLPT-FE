@@ -768,12 +768,14 @@ const SketchCanvasWidget = ({ isMobile = false }) => {
           ) : (
             <IconButton 
               appearance="primary" 
-              color={active ? "red" : "blue"} 
-              circle 
+              // color={active ? "red" : "blue"} 
+              circle={false}
               icon={<MdBrush />} 
-              style={{width: '50px', height: '50px'}}
               onClick={toggleDrawMode}
-            />
+              className='button-tool draw'
+            >
+            Paint
+            </IconButton>
           )}
         </Whisper>
         

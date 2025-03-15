@@ -157,3 +157,72 @@
 .custom-modal .rs-modal-content{
   background-color: #ccefdc!important;
 }
+
+.button-tool{
+  width: 70px;
+  height: 70px;
+  box-shadow: 0px 0px 5px 5px rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba(255, 255, 255, 1);
+}
+
+.notes {
+  background: rgba(255, 190, 0, 1);
+}
+
+.notes:hover {
+  background: rgb(255, 214, 92) !important;
+}
+
+.draw {
+  background: rgba(255, 57, 57, 1);
+}
+
+.draw:hover {
+  background: rgb(233, 97, 97) !important;
+}
+
+.button-tool.notes {
+  font-size: 15px; /* Điều chỉnh kích thước chữ */
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: unset !important;
+  border-radius: 50%;
+}
+
+.button-tool.notes svg {
+  font-size: 20px; /* Điều chỉnh kích thước icon */
+}
+
+.button-tool.draw {
+  font-size: 15px; /* Điều chỉnh kích thước chữ */
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: unset !important;
+  border-radius: 50%;
+}
+
+.button-tool.draw svg {
+  font-size: 20px; /* Điều chỉnh kích thước icon */
+}
+
+.card-course{
+  position: relative;
+  transition: 2s ease-in-out;
+}
+
+.quiz-card{
+  opacity: 1;
+  transition: .3s ease-in-out;
+  margin-top: -7em;
+}
+
+.main-card:hover .quiz-card{
+  opacity: 1;
+  margin-top: unset;
+
+}
+
+
+

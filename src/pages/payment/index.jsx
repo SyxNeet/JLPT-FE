@@ -190,7 +190,7 @@ function PaymentPage() {
                   <div className="text-center text-run marquee" style={{ background: "rgba(0, 177, 79, 1)", borderRadius: "0 0 30px 30px"}}>
                     <span className="text-white" style={{
                       fontWeight: "700",
-                      fontSize: "30px",
+                      fontSize: "23px",
                       lineHeight: "35.16px",
                       letterSpacing: "0%",
                       textAlign: "center"
@@ -211,9 +211,9 @@ function PaymentPage() {
                   <p><strong>Chi tiết đơn hàng</strong></p>
                   <div className="d-flex" style={{justifyContent: "space-around", alignItems: "center"}}>
                     <div>
-                      <p><strong>Thành tiền:</strong></p>
                       <p><strong>Gói đăng ký:</strong></p>
-                      <strong>Hình thức thanh toán:</strong>
+                      <p><strong>Hình thức thanh toán:</strong></p>
+                      <strong>Thành tiền:</strong>
                     </div>
 
                     <div>

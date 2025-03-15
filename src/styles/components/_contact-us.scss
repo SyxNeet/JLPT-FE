@@ -166,3 +166,21 @@
 .section:nth-child(even) {
   background-color: rgba(255, 255, 255, 0.5); /* Màu nền cho section chẵn */
 }
+
+.title-section {
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.title-section.visible {
+  opacity: 1;
+}
+
+.text-section {
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+
+.text-section.visible {
+  opacity: 1;
+}
