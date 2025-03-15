@@ -357,9 +357,12 @@ const KnowledgeAnalysisTable = ({ data }) => {
             </div>
 
             {/* Motivation Message */}
-            {/* <div className="mt-4 text-justify italic fw-300" style={{fontSize: "20px"}}>
-              "Điểm số chỉ là một phần nhỏ trong hành trình học tập; chính sự cố gắng và sự tiến bộ của bạn mới là điều đáng trân trọng nhất."
-            </div> */}
+            <div className="mt-4 text-justify italic fw-600" style={{fontSize: "18px"}}>
+             Tương đương cấp độ: {fullQuiz.result}
+            </div>
+            <div className="text-justify italic fw-300" style={{fontSize: "18px"}}>
+              <i>Khung Tham Chiếu Ngôn Ngữ Châu Âu (CEFR)</i>
+            </div>
 
             {/* Footer */}
             <div className="mt-4 d-flex justify-content-end text-gray-700 font-semibold">
