@@ -188,7 +188,8 @@ function App({ Component, ...rest }) {
   const { store, props } = wrapper.useWrappedStore(rest);
   const router = useRouter();
   const isHomePage = router.pathname === '/';
-  
+  const isProfilePage = router.pathname === '/profile'; // Add this line
+
   useEffect(() => {
     // add Google Analytics
     ReactGA.initialize('G-4NYJ7TMFSP'); // Replace with your Measurement ID
@@ -218,10 +219,10 @@ function App({ Component, ...rest }) {
               <PrivateRoute condition={showNav}>
                 <NavigationBar />
               </PrivateRoute>
-              <main className="content-container" style={{top: "55px"}}>
+              <main className={`content-container ${isProfilePage ? 'profile-page' : ''}`} >
                 <Component {...props.pageProps} />
-                <Footer isHomePage={isHomePage} />
               </main>
+              <Footer isHomePage={isHomePage} />
               {/* <PrivateRoute condition={showNav}> */}
                 {/* <FacebookChatPlugin /> */}
               {/* </PrivateRoute> */}
@@ -280,6 +281,10 @@ function App({ Component, ...rest }) {
         
         .footer-container {
           flex-shrink: 0;
+        }
+
+        .profile-page {
+          margin-top: 55px;
         }
       `}</style>
     </Provider>
