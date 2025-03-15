@@ -759,7 +759,7 @@ const SketchCanvasWidget = ({ isMobile = false }) => {
   return (
     <ClientOnly>
       <div className="floating-widget">
-        <Whisper placement="left" trigger="hover" speaker={<Tooltip>Toggle Drawing Mode</Tooltip>}>
+        <Whisper placement="right" trigger="hover" speaker={<Tooltip>Toggle Drawing Mode</Tooltip>}>
           {isMobile ? (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
               <BiEditAlt size={30} color="#fff" onClick={toggleDrawMode} />
@@ -932,7 +932,7 @@ const SketchCanvasWidget = ({ isMobile = false }) => {
                 {tools.map((tool, index) => (
                   index % 2 === 0 && (
                     <div key={tools[index].id} className="tool-row">
-                      <Whisper placement="left" trigger="hover" speaker={<Tooltip>{tools[index].tooltip}</Tooltip>}>
+                      <Whisper placement="right" trigger="hover" speaker={<Tooltip>{tools[index].tooltip}</Tooltip>}>
                         <IconButton
                           icon={tools[index].icon}
                           active={selectedTool === tools[index].id}
@@ -947,7 +947,7 @@ const SketchCanvasWidget = ({ isMobile = false }) => {
                       
                       {/* Render second tool in pair if it exists */}
                       {tools[index + 1] && (
-                        <Whisper placement="left" trigger="hover" speaker={<Tooltip>{tools[index + 1].tooltip}</Tooltip>}>
+                        <Whisper placement="right" trigger="hover" speaker={<Tooltip>{tools[index + 1].tooltip}</Tooltip>}>
                           <IconButton
                             icon={tools[index + 1].icon}
                             active={selectedTool === tools[index + 1].id}
@@ -969,18 +969,22 @@ const SketchCanvasWidget = ({ isMobile = false }) => {
               
               {/* History actions with shortcut tooltips */}
               <div className="tool-row">
-                <Whisper placement="left" trigger="hover" speaker={<Tooltip>Undo (Ctrl+Z)</Tooltip>}>
+                <Whisper placement="right" trigger="hover" speaker={<Tooltip>Undo (Ctrl+Z)</Tooltip>}>
                   <IconButton icon={<MdUndo />} onClick={handleUndo} size="xs" style={{ width: '40px' }} />
                 </Whisper>
-                <Whisper placement="left" trigger="hover" speaker={<Tooltip>Redo (Ctrl+Y)</Tooltip>}>
+                <Whisper placement="right" trigger="hover" speaker={<Tooltip>Redo (Ctrl+Y)</Tooltip>}>
                   <IconButton icon={<MdRedo />} onClick={handleRedo} size="xs" style={{ width: '40px' }} />
                 </Whisper>
               </div>
               
               {/* File actions */}
               <div className="tool-row">
-                <IconButton icon={<MdDelete />} onClick={handleClear} size="xs" style={{ width: '40px' }} />
-                <IconButton icon={<MdDownload />} onClick={handleDownload} size="xs" style={{ width: '40px' }} />
+                <Whisper placement="right" trigger="hover" speaker={<Tooltip>Clear</Tooltip>}>
+                  <IconButton icon={<MdDelete />} onClick={handleClear} size="xs" style={{ width: '40px' }} />
+                </Whisper>
+                <Whisper placement="right" trigger="hover" speaker={<Tooltip>Download</Tooltip>}>
+                  <IconButton icon={<MdDownload />} onClick={handleDownload} size="xs" style={{ width: '40px' }} />
+                </Whisper>
               </div>
               
               {selectedTool === 'text' && (
