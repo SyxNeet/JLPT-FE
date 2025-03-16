@@ -60,7 +60,7 @@ const userInfoFormModel = Schema.Model({
 });
 
 // Update the TABS object to include NOTES
-const TABS = {
+export const TABS = {
   USER_INFO: "USER_INFO",
   EXAM_HISTORY: "EXAM_HISTORY",
   NOTES: "NOTES",
@@ -106,12 +106,14 @@ export async function getServerSideProps({ req, locale, query }) {
     };
   }
 
+  const activeTab = query.tab || TABS.USER_INFO;
+
   return {
-    props: { ...translation, user, order_user },
+    props: { ...translation, user, order_user, activeTab },
   };
 }
 
-function ProfilePage({ user, order_user}) {
+function ProfilePage({ user, order_user, activeTab: initialActiveTab }) {
   const { genderData, levelData, countryData } = useSelectData();
 
   const { t: tProfile } = useLocale(localeItems.profile);
@@ -119,7 +121,7 @@ function ProfilePage({ user, order_user}) {
     useToggle(false);
   const [visibleNewPassword, toggleVisibleNewPassword] = useToggle(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState(TABS.USER_INFO);
+  const [activeTab, setActiveTab] = useState(initialActiveTab);
 
   const formRef = useRef(null);
   const passwordformRef = useRef(null);
@@ -1223,6 +1225,14 @@ function ProfilePage({ user, order_user}) {
     }
   };
 
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    router.push({
+      pathname: router.pathname,
+      query: { ...router.query, tab },
+    }, undefined, { shallow: true });
+  };
+
   return (
     <PageContainer
       className="bg-light"
@@ -1292,7 +1302,7 @@ function ProfilePage({ user, order_user}) {
 
           <Nav
             activeKey={activeTab}
-            onSelect={setActiveTab}
+            onSelect={handleTabChange}
             appearance="subtle"
             vertical={true}
             reversed

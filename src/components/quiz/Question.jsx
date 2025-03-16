@@ -149,7 +149,17 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
         incorrectColor: "#dc3545", // Red color for incorrect answers
         isMobile: isMobile, // Pass the isMobile prop to answer components
       };
-      return <QuestionComponent {...questionProps} />;
+
+      const textStyle = {
+        color: isShowResult ? (isCorrect ? "#28a745" : "#dc3545") : "inherit",
+        fontWeight: isShowResult && isCorrect ? "bold" : "normal",
+      };
+
+      return (
+        <div style={textStyle}>
+          <QuestionComponent {...questionProps} />
+        </div>
+      );
     }
 
     return (
@@ -162,7 +172,7 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
         {tQuestion("unknown_format")}
       </Message>
     );
-  }, [order, quiz, isShowResult, isPracticeMode, isMobile]); // Add isMobile to dependencies
+  }, [order, quiz, isShowResult, isPracticeMode, isMobile, isCorrect]); // Add isCorrect to dependencies
 
   const checkAnswer = () => {
     let isCorrect = false;

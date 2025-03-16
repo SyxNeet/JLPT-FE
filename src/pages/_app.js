@@ -50,7 +50,7 @@ const MobileBottomNav = () => {
       
     >
       {isMobile ? (
-        <Nav appearance="tabs" justified style={{ width: '100%' }}>
+        <Nav justified style={{ width: '100%' }}>
           {/* Just two tabs now - Translation and Sketch */}
           <Nav.Item style={{ 
             display: 'flex', 
@@ -81,7 +81,7 @@ const MobileBottomNav = () => {
           </Nav.Item>
         </Nav>
       ):(
-        <Nav appearance="tabs" justified style={{ width: '100%' }}>
+        <Nav justified style={{ width: '100%' }}>
           {/* Just two tabs now - Translation and Sketch */}
           {/* <Nav.Item style={{ 
             display: 'flex', 
@@ -188,7 +188,13 @@ function App({ Component, ...rest }) {
   const { store, props } = wrapper.useWrappedStore(rest);
   const router = useRouter();
   const isHomePage = router.pathname === '/';
-  const isProfilePage = router.pathname === '/profile'; // Add this line
+  const isAboutUsPage = router.pathname === '/about-us';
+  const isProfilePage = router.pathname === '/profile' || 
+                        router.pathname === '/courses' || 
+                        (router.pathname.startsWith('/courses/') && 
+                        (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-result'))) ||
+                        (router.pathname.startsWith('/quiz/') && 
+                        (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-result')));
 
   useEffect(() => {
     // add Google Analytics
@@ -222,7 +228,7 @@ function App({ Component, ...rest }) {
               <main className={`content-container ${isProfilePage ? 'profile-page' : ''}`} >
                 <Component {...props.pageProps} />
               </main>
-              <Footer isHomePage={isHomePage} />
+              <Footer isHomePage={isHomePage} isAboutUsPage={isAboutUsPage} />
               {/* <PrivateRoute condition={showNav}> */}
                 {/* <FacebookChatPlugin /> */}
               {/* </PrivateRoute> */}

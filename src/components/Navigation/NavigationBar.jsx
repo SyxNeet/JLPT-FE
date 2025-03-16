@@ -32,6 +32,7 @@ import Image from "next/image";
 import NavLink from "./NavLink";
 import LanguageSwitch from "./LanguageSwitch";
 import { localeItems } from "@/config/localeConfig";
+import { TABS } from "@/pages/profile";
 function NavigationBar() {
   const { t: tCommon } = useTranslation(localeItems.common);
   const { t: tHeader } = useTranslation(localeItems.header);
@@ -151,10 +152,10 @@ function NavigationBar() {
             ))}
 
             <Nav.Menu eventKey="3" title={<span className="text-sidenav">Tài khoản của tôi</span>} icon={<AdminIcon style={{color: "#00B14F", width: "25px", height: "25px"}}/>}>
-              <Nav.Item eventKey="3-1" icon={<EditIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>} href="/"><span className="text-sidenav-item">Thống kê</span></Nav.Item>
-              <Nav.Item eventKey="3-2" icon={<HistoryIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Ghi chú của tôi</span></Nav.Item>
-              <Nav.Item eventKey="3-3" icon={<GlobalIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Lịch sử làm bài</span></Nav.Item>
-              <Nav.Item eventKey="3-3" icon={<BiSolidDollarCircle style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>}><span className="text-sidenav-item">Voucher kích hoạt</span></Nav.Item>
+              <Nav.Item eventKey="3-1" icon={<EditIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>} href={`/profile?tab=${TABS.PROGRESS_REPORT}`}><span className="text-sidenav-item">Thống kê</span></Nav.Item>
+              <Nav.Item eventKey="3-2" icon={<HistoryIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>} href={`/profile?tab=${TABS.NOTES}`}><span className="text-sidenav-item">Ghi chú của tôi</span></Nav.Item>
+              <Nav.Item eventKey="3-3" icon={<GlobalIcon style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>} href={`/profile?tab=${TABS.EXAM_HISTORY}`}><span className="text-sidenav-item">Lịch sử làm bài</span></Nav.Item>
+              <Nav.Item eventKey="3-4" icon={<BiSolidDollarCircle style={{color: "#00B14F", width: "30px", height: "30px", paddingRight: "10px"}}/>} href={`/profile?tab=${TABS.ACTIVE_CODE}`}><span className="text-sidenav-item">Voucher kích hoạt</span></Nav.Item>
             </Nav.Menu>
             <Nav.Item 
               as={NavLink}

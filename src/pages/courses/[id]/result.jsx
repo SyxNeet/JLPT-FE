@@ -406,7 +406,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
 
       {/* Action buttons below the result card */}
       <div className="d-flex justify-content-center mt-4">
-        <ButtonToolbar style={{ width: '800px' }}>
+        <ButtonToolbar >
           <div justified className="d-flex gap-3">
             <Button 
               appearance="primary" 

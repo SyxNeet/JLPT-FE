@@ -4,11 +4,18 @@ import ScrollToTopButton from "../common/ScrollToTopButton";
 import { useTranslation } from "next-i18next";
 import { localeItems } from "@/config/localeConfig";
 
-function Footer({ isHomePage }) {
+function Footer({ isHomePage, isAboutUsPage }) {
   const { t: tFooter } = useTranslation(localeItems.footer);
 
   return (
-    <footer className={`footer-container ${isHomePage ? "footer-homepage" : "footer-default"}`}>
+    <footer
+      className={`footer-container ${isHomePage ? "footer-homepage" : "footer-default"}`}
+      style={
+        !isAboutUsPage
+          ? { marginTop: "-10px" }
+          : { background: "rgba(0, 177, 79, 1)", color: "#fff" }
+      }
+    >
       <div className="text-center py-2 text-14">
         <Container>
           <Row>
