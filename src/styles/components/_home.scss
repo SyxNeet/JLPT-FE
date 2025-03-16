@@ -1,3 +1,9 @@
+ins {
+  text-decoration: underline; /* Đảm bảo có gạch chân */
+  text-underline-offset: 4px; /* Điều chỉnh khoảng cách giữa chữ và gạch chân */
+  text-decoration-thickness: 2px; /* Độ dày của gạch chân */
+}
+
 @media (min-width: 992px){
   .rs-navbar-item{
     font-size: 32px !important;
@@ -330,6 +336,10 @@
   background-position: center; /* Căn giữa ảnh */
   background-repeat: no-repeat; /* Không lặp lại */
   width: 100vw;
+}
+
+.background-course{
+  background-color: #CCEFDCE5 !important;
 }
 
 /* Mặc định header trong suốt */

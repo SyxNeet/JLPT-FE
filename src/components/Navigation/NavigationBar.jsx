@@ -33,7 +33,15 @@ import NavLink from "./NavLink";
 import LanguageSwitch from "./LanguageSwitch";
 import { localeItems } from "@/config/localeConfig";
 import { TABS } from "@/pages/profile";
+
+import CustomModal from "@/components/common/CustomModal";
+
 function NavigationBar() {
+  const [showModal, toggleShowModal] = useToggle(false);
+  const [modalData, setModalData] = useState({
+    title: "",
+    content: "",
+  });
   const { t: tCommon } = useTranslation(localeItems.common);
   const { t: tHeader } = useTranslation(localeItems.header);
 
@@ -230,7 +238,10 @@ function NavigationBar() {
           </Nav.Item>
           <Nav.Item
             icon={<MdLogout className="rs-icon" />}
-            onClick={handleLogout}
+            onClick={() => {
+              handleLogout();
+              toggleShowMobileMenuRight();
+            }}
           >
             {tHeader("sign_out")}
           </Nav.Item>
@@ -298,8 +309,12 @@ function NavigationBar() {
   };
 
   const handleLogout = () => {
-    dispatch(logout());
-    window.location.href = "/";
+    setModalData({
+      title: "Bạn chắc chắn muốn đăng xuất chứ?",
+      content: `Nhấn "chắc chắn" đồng nghĩa với việc tài khoản của bạn sẽ được đăng xuất khỏi hệ thống.`,
+      isLogout: true,
+    });
+    toggleShowModal(true);
   };
 
   useEffect(() => {
@@ -419,6 +434,14 @@ function NavigationBar() {
       {isMobile && renderMobileDrawerLeft()}
       {isMobile && renderMobileDrawerRight()}
 
+
+      {/* Modal - unchanged */}
+      <CustomModal
+        isShow={showModal}
+        {...modalData}
+        backdrop="static"
+        handleCancel={toggleShowModal}
+      />
     </>
   );
 }

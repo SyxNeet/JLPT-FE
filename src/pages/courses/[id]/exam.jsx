@@ -422,14 +422,14 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
 
   const renderExamContent = () => {
     return (
-      <div className="mb-5">
+      <div className="">
         {/* ...rest of the content... */}
-        <Row>
-          <Col xs={24} xl={6}></Col>
+        <Row style={{ display: "flex", alignItems: "stretch" }}>
+        <Col xs={24} xl={6} style={{ background: "rgba(204, 239, 220, 1)", minHeight: "auto" }}></Col>
           <Col xs={24} xl={12}>
             <div
-              className="shadow-sm rounded-4 p-4 "
-              style={{ background: "#D9D9D92B" }}
+              className=" rounded-4 p-4 "
+              style={{ background: "#fff" }}
             >
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
@@ -443,23 +443,28 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                 ))}
             </div>
           </Col>
-          <NoSSR>
+          <NoSSR >
             {isDesktop ? (
               <Col
                 xl={6}
                 style={{
                   position: "fixed", // This makes it fixed at the right
-                  top: "60px", // Start from top with some spacing
+                  top: "56px", // Start from top with some spacing
                   right: 0, // Align to the right edge of the screen
                   bottom: 0, // Ensure space for submit button at the bottom
                   zIndex: 1, // Ensure it's above other content
                   backgroundColor: "#ccefdc",
-                  borderRadius: "10px", // Optional, for rounded corners
+                  // borderRadius: "10px", // Optional, for rounded corners
+                  paddingLeft: "unset",
+                  paddingRight: "unset",
                 }}
               >
                 {/* Danh sách quiz */}
                 <div className="d-flex flex-column">
-                  <div className="d-flex justify-content-between">
+                  <div
+                    className="d-flex justify-content-between "
+                    style={{ gap: "2px" }}
+                  >
                     {quizSection.map((section, idx) => (
                       <div
                         key={section.id}
@@ -470,27 +475,47 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                           width: "100%",
                           cursor: "pointer",
                           backgroundColor:
-                            activeSection === idx ? "#ccefdc" : "#FFF",
+                            activeSection < idx
+                              ? "rgba(255, 57, 57, 0.2)"
+                              : activeSection === idx
+                                ? "rgba(0, 177, 79, 0.2)"
+                                : "rgba(204, 239, 220, 1)",
                           borderBottom:
-                            activeSection === idx ? "5px solid #00B14F" : "",
+                            activeSection < idx
+                              ? "9px solid rgba(255, 57, 57, 1)"
+                              : activeSection === idx
+                                ? "9px solid rgba(62, 103, 214, 1)"
+                                : "9px solid rgba(0, 177, 79, 1)",
                         }}
                         // onClick={() => setActiveSection(section.id)} // Kích hoạt sự kiện onClick
                       >
-                        <h5>{section.title}</h5>
+                        <span
+                          style={{
+                            fontFamily: "Roboto, sans-serif",
+                            fontSize: "24px",
+                            fontWeight: "500",
+                          }}
+                        >
+                          {section.title}
+                        </span>
                         <p
                           className="my-2"
                           style={{
+                            fontSize: "16px",
+                            fontWeight: "500",
                             color:
-                              activeSection === idx ? "#00B14F" : "#FF0000",
+                              activeSection > idx
+                                ? "rgba(0, 177, 79, 1)"
+                                : activeSection === idx
+                                  ? "rgba(62, 103, 214, 1)"
+                                  : "rgba(255, 57, 57, 1)",
                           }}
                         >
-                          <b>
-                            {activeSection === idx
-                              ? "Đang làm"
-                              : activeSection > idx
-                                ? "Đã làm"
-                                : "Chưa làm"}
-                          </b>
+                          {activeSection === idx
+                            ? "Đang làm"
+                            : activeSection > idx
+                              ? "Đã làm"
+                              : "Chưa làm"}
                         </p>
                       </div>
                     ))}

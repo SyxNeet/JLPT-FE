@@ -189,6 +189,10 @@ function App({ Component, ...rest }) {
   const router = useRouter();
   const isHomePage = router.pathname === '/';
   const isAboutUsPage = router.pathname === '/about-us';
+  const isCoursePage = router.pathname.startsWith('/courses/') && 
+                      (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-result') || router.pathname.endsWith('/exam-mobile')) ||
+                      (router.pathname.startsWith('/quiz/') && 
+                      (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-result') || router.pathname.endsWith('/exam-mobile')));
   const isProfilePage = router.pathname === '/profile' || 
                         router.pathname === '/courses' || 
                         (router.pathname.startsWith('/courses/') && 
@@ -222,30 +226,37 @@ function App({ Component, ...rest }) {
         <CustomProvider>
           <IconContext.Provider value={{ className: "rs-icon" }}>
             <div className="app-container">
-              <PrivateRoute condition={showNav}>
-                <NavigationBar />
-              </PrivateRoute>
-              <main className={`content-container ${isProfilePage ? 'profile-page' : ''}`} >
+              {isCoursePage ? null : (
+                <PrivateRoute condition={showNav}>
+                  <NavigationBar />
+                </PrivateRoute>
+              )}
+              <main
+                className={`content-container ${isProfilePage ? "profile-page" : ""}`}
+              >
                 <Component {...props.pageProps} />
               </main>
-              <Footer isHomePage={isHomePage} isAboutUsPage={isAboutUsPage} />
+              {isCoursePage ? null : (
+                <Footer isHomePage={isHomePage} isAboutUsPage={isAboutUsPage} />
+              )}
               {/* <PrivateRoute condition={showNav}> */}
-                {/* <FacebookChatPlugin /> */}
+              {/* <FacebookChatPlugin /> */}
               {/* </PrivateRoute> */}
             </div>
           </IconContext.Provider>
         </CustomProvider>
-        
+
         {/* Responsive widgets that adapt to screen size */}
         {showWidgets(router.pathname) && <ResponsiveWidgetContainer />}
       </ScreenSizeProvider>
-      
+
       <style jsx global>{`
-        html, body {
+        html,
+        body {
           height: 100%;
           margin: 0;
         }
-        
+
         #__next {
           display: flex;
           flex-direction: column;
@@ -253,38 +264,38 @@ function App({ Component, ...rest }) {
           /* Add bottom padding on mobile to account for the nav bar */
           padding-bottom: var(--bottom-nav-height, 0);
         }
-        
+
         @media (max-width: 768px) {
           :root {
             --bottom-nav-height: 60px;
           }
-          
+
           .content-container {
             padding-bottom: var(--bottom-nav-height);
           }
-          
+
           /* Style adjustments for the tab navigation */
           .rs-nav-tabs {
             width: 100%;
             display: flex;
           }
-          
+
           .rs-nav-item {
             flex: 1;
             text-align: center;
           }
         }
-        
+
         .app-container {
           display: flex;
           flex-direction: column;
           min-height: 100vh;
         }
-        
+
         .content-container {
           flex: 1 0 auto;
         }
-        
+
         .footer-container {
           flex-shrink: 0;
         }
