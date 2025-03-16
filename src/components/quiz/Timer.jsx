@@ -140,7 +140,14 @@ function Timer(
         borderRadius: "8px",
       }}
     >
-      <div className="fw-bold mb-2" style={{ fontSize: isMobile ? "10px" : "16px", fontWeight: "bold", color: isMobile ? "white!important" : "" }}>
+      <div
+        className="fw-bold mb-2"
+        style={{
+          fontSize: isMobile ? "20px" : "16px",
+          fontWeight: "700",
+          color: isMobile ? "white!important" : "",
+        }}
+      >
         {tQuestion("time_left")}
       </div>
       {/* Dòng dưới đây: 3 ô cho giờ : phút : giây */}
@@ -159,18 +166,33 @@ function Timer(
               height: "50px",
             }}
           >
-            <div style={{fontSize: isMobile ? "10px" : "20px", fontWeight: "bold", color: "white" }}>
+            <div
+              style={{
+                fontFamily: "Poppins, sans-serif",
+                fontSize: isMobile ? "20px" : "32px",
+                fontWeight: "700",
+                color: "white",
+              }}
+            >
               {displayHours}
             </div>
           </div>
           <div style={{ fontSize: "13px" }}>Giờ</div>
         </div>
 
-        <div style={{fontSize: isMobile ? "10px" : "20px", fontWeight: "bold", marginBottom: '1.5rem' }}>:</div>
+        <div
+          style={{
+            color: "rgba(0, 177, 79, 1)",
+            fontSize: isMobile ? "20px" : "32px",
+            fontWeight: "700",
+            marginBottom: "1.5rem",
+          }}
+        >
+          :
+        </div>
 
         {/* Box Minutes */}
         <div className="d-flex flex-column align-items-center justify-content-center mx-1">
-
           <div
             className={clsx(
               "d-flex flex-column align-items-center justify-content-center mx-1",
@@ -183,18 +205,33 @@ function Timer(
               height: "50px",
             }}
           >
-            <div style={{ fontSize: isMobile ? "10px" : "20px", fontWeight: "bold" , color: "white"}}>
+            <div
+              style={{
+                fontFamily: "Poppins, sans-serif",
+                fontSize: isMobile ? "20px" : "32px",
+                fontWeight: "700",
+                color: "white",
+              }}
+            >
               {displayMinutes}
             </div>
           </div>
           <div style={{ fontSize: "13px" }}>Phút</div>
         </div>
 
-        <div style={{ fontSize: "20px", fontWeight: "bold", marginBottom: '1.5rem' }}>:</div>
+        <div
+          style={{
+            color: "rgba(0, 177, 79, 1)",
+            fontSize: "32px",
+            fontWeight: "700",
+            marginBottom: "1.5rem",
+          }}
+        >
+          :
+        </div>
 
         {/* Box Seconds */}
         <div className="d-flex flex-column align-items-center justify-content-center mx-1">
-
           <div
             className={clsx(
               "d-flex flex-column align-items-center justify-content-center mx-1",
@@ -207,13 +244,19 @@ function Timer(
               height: "50px",
             }}
           >
-            <div style={{ fontSize: isMobile ? "10px" : "20px", fontWeight: "bold" , color: "white"}}>
+            <div
+              style={{
+                fontFamily: "Poppins, sans-serif",
+                fontSize: isMobile ? "20px" : "32px",
+                fontWeight: "700",
+                color: "white",
+              }}
+            >
               {displaySeconds}
             </div>
           </div>
           <div style={{ fontSize: "13px" }}>Giây</div>
         </div>
-
       </div>
     </div>
   );

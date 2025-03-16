@@ -49,9 +49,12 @@ function MultipleChoice({
   // Create chunks of answer options - updated for mobile view
   const createRows = (items) => {
     const rows = [];
-    // For mobile, we put 1 option per row
-    // For desktop, we keep the 2 options per row
-    const itemsPerRow = isMobile ? 1 : 2;
+    // Check if any answer is longer than 10 characters
+    const hasLongAnswer = items.some(item => item.choice.length > 10);
+    
+    // If on mobile or has long answer, use 1 item per row
+    // Otherwise use 2 items per row (original behavior)
+    const itemsPerRow = hasLongAnswer || isMobile ? 1 : 2;
     
     for (let i = 0; i < items.length; i += itemsPerRow) {
       rows.push(items.slice(i, i + itemsPerRow));
@@ -118,7 +121,12 @@ function MultipleChoice({
                 
               return (
                 // Full width on mobile (xs=24), half width on desktop (xs=12)
-                <Col xs={isMobile ? 24 : 12} key={`col-${index}`} style={{ paddingBottom: '8px' }}>
+                <Col 
+                  xs={24} 
+                  sm={filteredAnswers.some(item => item.choice.length > 10) ? 24 : 12} 
+                  key={`col-${index}`} 
+                  style={{ paddingBottom: '4px' }}
+                >
                   {/* Customize the radio/checkbox container */}
                   <div style={{ 
                     display: 'flex', 

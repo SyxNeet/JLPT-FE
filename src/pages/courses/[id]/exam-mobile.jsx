@@ -55,6 +55,7 @@ import { combineListLocales, localeItems } from "@/config/localeConfig";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import useLocale from "@/hooks/useLocale";
 import { authService } from "@/services";
+import { BiX } from "react-icons/bi";
 
 const breadcrumbs = [
   {
@@ -233,6 +234,16 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
     toggleShowModal(true);
   };
 
+  const handleExit = () => {
+    setIsSubmittingAll(false);
+    setModalData({
+      title: "Bạn chắc chắn muốn rời bài thi",
+      content: `Nhấn "Rời khỏi" đồng nghĩa với việc phần thi của bạn sẽ không được lưu lại`,
+      isExit: true,
+    });
+    toggleShowModal(true);
+  };
+
   const handleSubmit = () => {
     const totalTime = timerRef.current?.getTotalTime() || 0;
     const quizData = {
@@ -302,37 +313,58 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
 
   const renderExamContent = () => {
     return (
-      <div className="mb-5">
+      <div className="">
         {/* Mobile Optimized Layout - using Row/Col instead of FlexboxGrid */}
         <Row className="mb-3">
           {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
-            <Panel className="p-2" style={{backgroundColor: "#02B150"}}>
-              <Row>
+            <Panel
+              className="p-2"
+              style={{
+                backgroundColor: "#02B150",
+                borderRadius: "0 0 20px 20px",
+              }}
+            >
+              <BiX
+                style={{
+                  color: "white",
+                  width: "40px",
+                  height: "40px",
+                  paddingBottom: "10px",
+                }}
+                onClick={handleExit}
+              />
+
+              <Row className="pb-3">
                 {/* Left button - "Phần tiếp theo" - Updated to blue background with white text */}
-                <Col xs={8} className="d-flex align-items-center justify-content-center">
+                <Col
+                  xs={8}
+                  className="d-flex align-items-center justify-content-center"
+                >
                   <Button
                     onClick={handlePreSubmit}
                     style={{
-                      backgroundColor: '#1675e0', // Changed to blue
-                      color: 'white',            // Changed to white
-                      border: 'none',
-                      borderRadius: '20px',
-                      fontSize: '0.8rem',
-                      padding: '4px 8px',
-                      whiteSpace: 'nowrap'
+                      backgroundColor: "#1675e0", // Changed to blue
+                      color: "white", // Changed to white
+                      border: "none",
+                      borderRadius: "15px",
+                      fontSize: "0.8rem",
+                      padding: "4px 8px",
+                      whiteSpace: "nowrap",
                     }}
                     size="xs"
                   >
                     Phần tiếp
                   </Button>
                 </Col>
-                
+
                 {/* Center - Timer */}
                 <Col xs={8} className="text-center">
                   {!isPracticeMode ? (
                     <div>
-                      <span className="" style={{color: "white"}}>Thời gian</span>
+                      <span className="" style={{ color: "white" }}>
+                        Thời gian
+                      </span>
                       <div className="">
                         <Timer
                           ref={timerRef}
@@ -345,24 +377,29 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     </div>
                   ) : (
                     <div className="d-flex justify-content-center align-items-center h-100">
-                      <span style={{color: "white", fontWeight: "bold"}}>Luyện tập</span>
+                      <span style={{ color: "white", fontWeight: "bold" }}>
+                        Luyện tập
+                      </span>
                     </div>
                   )}
                 </Col>
-                
+
                 {/* Right button - "Nộp bài" - Updated to red background with white text */}
-                <Col xs={8} className="d-flex align-items-center justify-content-center">
+                <Col
+                  xs={8}
+                  className="d-flex align-items-center justify-content-center"
+                >
                   <Button
                     appearance="primary"
                     color="red"
                     onClick={handlePreSubmitAll}
                     style={{
-                      borderRadius: '20px',
-                      backgroundColor: '#f44336', // Changed to red
-                      color: 'white',            // Changed to white
-                      border: 'none',
-                      fontSize: '0.8rem',
-                      padding: '4px 8px'
+                      borderRadius: "15px",
+                      backgroundColor: "#f44336", // Changed to red
+                      color: "white", // Changed to white
+                      border: "none",
+                      fontSize: "0.8rem",
+                      padding: "4px 8px",
                     }}
                     size="xs"
                   >
@@ -374,12 +411,20 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
               {/* Quiz Sections in the same panel */}
               <Row className="mt-2">
                 {quizSection.map((section, idx) => (
-                  <Col key={section.id} xs={Math.floor(24 / quizSection.length)}>
+                  <Col
+                    key={section.id}
+                    xs={Math.floor(24 / quizSection.length)}
+                  >
                     <div
                       className={`text-center p-2 ${activeSection === idx ? "active-section" : ""}`}
                       style={{
                         color: "white",
-                        border: activeSection === idx ? "2px solid white" : "2px solid grey",
+                        border:
+                          activeSection > idx
+                            ? "3px solid rgba(62, 103, 214, 1)"
+                            : activeSection === idx
+                              ? "3px solid white"
+                              : "3px solid rgba(255, 57, 57, 1)",
                         borderRadius: "8px",
                       }}
                     >
@@ -393,30 +438,31 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
 
           {/* Horizontal scrollable quiz navigation */}
           <Col xs={24} className="mb-3">
-            <div 
-              bordered 
-              className="w-100" 
+            <div
+              bordered
+              className="w-100"
               style={{
                 backgroundColor: "#02B150",
-                padding: 0  // Remove padding from Panel
+                padding: "3px", // Remove padding from Panel
+                borderRadius: "0 0 10px 10px",
               }}
             >
               <div className="d-flex flex-column">
                 {/* Hide the heading "Câu hỏi x/y" */}
-                
+
                 {/* Horizontal scrollable navigation */}
-                <div 
+                <div
                   style={{
-                    display: "flex", 
-                    overflowX: "auto", 
+                    display: "flex",
+                    overflowX: "auto",
                     whiteSpace: "nowrap",
-                    padding: 0,  // Remove padding
-                    margin: 0,   // Remove margin
+                    padding: 0, // Remove padding
+                    margin: 0, // Remove margin
                     WebkitOverflowScrolling: "touch",
                     scrollbarWidth: "none",
-                    msOverflowStyle: "none"
+                    msOverflowStyle: "none",
                   }}
-                  className="mb-0"  // Remove bottom margin
+                  className="mb-0" // Remove bottom margin
                 >
                   {/* Hide scrollbar for Chrome/Safari */}
                   <style jsx>{`
@@ -424,28 +470,30 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                       display: none;
                     }
                   `}</style>
-                  
+
                   {quizList.map((quiz, index) => (
-                    <div 
-                      key={index} 
-                      onClick={() => updateActiveQuizIndex(index)} 
-                      className="text-center"  // Remove margin classes
+                    <div
+                      key={index}
+                      onClick={() => updateActiveQuizIndex(index)}
+                      className="text-center" // Remove margin classes
                       style={{
                         display: "inline-block",
                         minWidth: "40px",
                         height: "40px",
-                        lineHeight: "40px",
-                        borderRadius: "50%",
-                        margin: "4px",   // Add a small margin between buttons instead of padding
-                        backgroundColor: activeQuizIndex === index ? "white" : "transparent",
+                        lineHeight: "35px",
+                        borderRadius: "5px",
+                        margin: "4px", // Add a small margin between buttons instead of padding
+                        backgroundColor:
+                          activeQuizIndex === index ? "white" : "transparent",
                         color: activeQuizIndex === index ? "#02B150" : "white",
                         cursor: "pointer",
                         fontWeight: "bold",
-                        border: quiz.selected_answer !== undefined 
-                          ? "2px solid white" 
-                          : activeQuizIndex === index 
-                            ? "2px solid white" 
-                            : "1px solid rgba(255, 255, 255, 0.6)"
+                        border:
+                          quiz.selected_answer !== undefined
+                            ? "2px solid white"
+                            : activeQuizIndex === index
+                              ? "2px solid white"
+                              : "1px solid rgba(255, 255, 255, 0.6)",
                       }}
                     >
                       {index + 1}
@@ -454,7 +502,13 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 </div>
 
                 {quizInfo?.audio && (
-                  <audio controls className="w-100" key={`audio-${activeSection}-${quizInfo.id}`}>  {/* Remove top margin */}
+                  <audio
+                    controls
+                    className="w-100"
+                    key={`audio-${activeSection}-${quizInfo.id}`}
+                  >
+                    {" "}
+                    {/* Remove top margin */}
                     <source src={quizInfo.audio} type="audio/mpeg" />
                     Your browser does not support the audio element.
                   </audio>
@@ -465,18 +519,18 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
 
           {/* Questions and Answers */}
           <Col xs={24}>
-            <div 
+            <div
               className="shadow-sm rounded-4 p-2 mb-3" // Reduced bottom margin since we removed fixed buttons
               style={{
                 width: "100%",
                 maxWidth: "100%",
                 overflowX: "hidden",
-                boxSizing: "border-box"
+                boxSizing: "border-box",
               }}
             >
               {quizList.length > 0 && quizList[activeQuizIndex] && (
                 <div className="w-100">
-                  <Question 
+                  <Question
                     index={activeQuizIndex}
                     key={quizList[activeQuizIndex].id}
                     quiz={quizList[activeQuizIndex]}
@@ -486,13 +540,13 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     style={{
                       fontSize: "0.95rem",
                       wordBreak: "break-word",
-                      whiteSpace: "normal"
+                      whiteSpace: "normal",
                     }}
                   />
-                  
+
                   {/* Navigation buttons for questions */}
                   <div className="d-flex justify-content-between mt-3">
-                    <Button 
+                    <Button
                       onClick={handlePrevQuestion}
                       disabled={activeQuizIndex === 0}
                       appearance="subtle"
@@ -500,13 +554,13 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                         width: "45%",
                         borderRadius: "20px",
                         padding: "8px 12px",
-                        fontSize: "0.9rem"
+                        fontSize: "0.9rem",
                       }}
                     >
                       <ArrowLeftLineIcon /> Câu trước
                     </Button>
-                    
-                    <Button 
+
+                    <Button
                       onClick={handleNextQuestion}
                       disabled={activeQuizIndex === quizList.length - 1}
                       appearance="subtle"
@@ -514,7 +568,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                         width: "45%",
                         borderRadius: "20px",
                         padding: "8px 12px",
-                        fontSize: "0.9rem"
+                        fontSize: "0.9rem",
                       }}
                     >
                       Câu tiếp <ArrowRightLineIcon />
@@ -538,9 +592,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
             <Drawer.Title>{tExam("review_your_answers")}</Drawer.Title>
           </Drawer.Header>
           <Drawer.Body>
-            <QuizNavigation
-              onSelect={() => toggleShowQuizNavigation(false)}
-            />
+            <QuizNavigation onSelect={() => toggleShowQuizNavigation(false)} />
           </Drawer.Body>
         </Drawer>
 

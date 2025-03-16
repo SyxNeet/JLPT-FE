@@ -61,9 +61,9 @@ function ExamModeOptions() {
             <Button 
               appearance="primary" 
               onClick={handleUpdateExamMode}
-              size="lg"
+              className="button-type-2"
             >
-              {tButton("continue")}
+              <span>{tButton("continue")}</span>
             </Button>
           </div>
         </Col>
