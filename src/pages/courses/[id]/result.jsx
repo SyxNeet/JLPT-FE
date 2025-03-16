@@ -151,6 +151,8 @@ const KnowledgeAnalysisTable = ({ data }) => {
       section.analyzeReport.forEach((report, idx) => {
         tableData.push({
           ...report,
+          totalTime: Math.floor(section.totalTime/60),
+          duration: section.quiz.duration,
           totalQuestion: section.quiz.questionCount,
           quizTitle: section.quiz.title,
           isFirstInSection: idx === 0,
@@ -166,6 +168,8 @@ const KnowledgeAnalysisTable = ({ data }) => {
         isFirstInSection: true,
         rowspan: 1,
         group: "-",
+        totalTime: 0,
+        duration: 0,
         score: 0,
         totalCorrectAnswer: 0,
         totalSkipAnswer: 0,
@@ -182,11 +186,12 @@ const KnowledgeAnalysisTable = ({ data }) => {
         <table className="table analysis-table">
           <thead>
             <tr>
-              <th style={{ width: '20%' }}>Phần thi</th>
+              <th style={{ width: '10%' }}>Phần thi</th>
               <th style={{ width: '30%' }}>Mondai</th>
-              <th style={{ width: '15%' }}>Điểm số</th>
-              <th style={{ width: '17.5%' }}>Số câu đúng</th>
-              <th style={{ width: '17.5%' }}>Số câu bỏ</th>
+              <th style={{ width: '10%' }}>Điểm số</th>
+              <th style={{ width: '10%' }}>Số câu đúng</th>
+              <th style={{ width: '10%' }}>Số câu bỏ</th>
+              <th style={{ width: '10%' }}>Tổng thời gian(phút)</th>
             </tr>
           </thead>
           <tbody>
@@ -202,6 +207,10 @@ const KnowledgeAnalysisTable = ({ data }) => {
                 <td className="text-center">{row.score}</td>
                 <td className="text-center">{row.totalCorrectAnswer}/{row.totalQuestion}</td>
                 <td className="text-center">{row.totalSkipAnswer}</td>
+                {row.isFirstInSection && (
+                <td rowSpan={row.rowspan} className="align-middle section-cell">
+                  {row.totalTime}/{row.duration}
+                </td>)}
               </tr>
             ))}
             
@@ -357,9 +366,12 @@ const KnowledgeAnalysisTable = ({ data }) => {
             </div>
 
             {/* Motivation Message */}
-            {/* <div className="mt-4 text-justify italic fw-300" style={{fontSize: "20px"}}>
-              "Điểm số chỉ là một phần nhỏ trong hành trình học tập; chính sự cố gắng và sự tiến bộ của bạn mới là điều đáng trân trọng nhất."
-            </div> */}
+            <div className="mt-4 text-justify italic fw-600" style={{fontSize: "18px"}}>
+             Tương đương cấp độ: {fullQuiz.result}
+            </div>
+            <div className="text-justify italic fw-300" style={{fontSize: "18px"}}>
+              <i>Khung Tham Chiếu Ngôn Ngữ Châu Âu (CEFR)</i>
+            </div>
 
             {/* Footer */}
             <div className="mt-4 d-flex justify-content-end text-gray-700 font-semibold">

@@ -382,7 +382,7 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
           </div>
         )}
 
-      { showExplanation && general_feedback && (
+      { (showExplanation || showResult) && general_feedback && (
         <Message className="my-2" type="info" showIcon header={<span className="h6">{tQuestion("explaination")}:</span>}>
           {/* Replace RichText with FuriganaHtmlText for general_feedback */}
           <FuriganaHtmlText
