@@ -285,7 +285,7 @@ function SourcesPage({ query }) {
     }
 
     return (
-      <div className="source-list-grid">
+      <div className="source-list-grid" style={{gap: "50px"}}>
         {sourceList.map((item) => (
           <QuizCard 
             key={item.id} 
@@ -318,7 +318,7 @@ function SourcesPage({ query }) {
     }
 
     return (
-      <div className="source-list-grid">
+      <div className="source-list-grid" style={{gap: "50px"}}>
         {sourceListLevel.map((item) => (
           <QuizCardOfCourse 
             key={item.id} 
@@ -399,9 +399,14 @@ function SourcesPage({ query }) {
     ) : null;
   };
 
-  useBodyClass("background-course");
   useHeaderClass("header-colored");
+  useBodyClass(!isMobile ? "background-course" : null);
 
+  const handlePayment = () => {
+    router.push({
+      pathname: "/payment",
+    });
+  };
   return (
     <PageContainer
       className="full-height"
@@ -411,55 +416,180 @@ function SourcesPage({ query }) {
         canonicalUrl: `https://xmentor.vn/vi/sources`,
       }}
     >
-      <div className="pt-2 pb-4" style={{ background: "#3E67D6" }}>
-        <Content className="container source-list-grid-fillter ">
-          {/* <Breadcrumb items={breadcrumbs} /> */}
-          {/* <Stack justifyContent="center">
-            <InputGroup inside>
-              <Input
-                placeholder="Search courses name..."
-                value={searchKey}
-                onChange={handleChangeSearchKeyword}
-                style={{ width: 360 }}
-              />
-              <InputGroup.Button>
-                <SearchIcon />
-              </InputGroup.Button>
-            </InputGroup>
-          </Stack> */}
-          <SelectPicker
-            data={levelOptions}
-            value={selectedLevel}
-            onChange={handleChangeLevel}
-            placeholder="Chọn cấp độ"
-            style={{ width: 300 }}
-          />
-          <SelectPicker
-            data={yearOptions}
-            value={selectedYear}
-            onChange={handleChangeYear}
-            placeholder="Chọn năm thi"
-            style={{ width: 300 }}
-          />
-          <Button
-            onClick={handleSearchButtonClick}
-            disabled={isSearchButtonDisabled}
-            style={{
-              width: "300px",
-              background: "#FF3939",
-              color: "white",
-              maxWidth: "100%",
-            }}
-          >
-            Tìm kiếm
-          </Button>
-        </Content>
+      {isMobile ? (
+        <span
+          style={{
+            fontSize: "32px",
+            fontWeight: "700",
+            color: "rgba(0, 0, 0, 1)",
+            textAlign: "center",
+            padding: "10px 0px",
+          }}
+          className="d-flex justify-content-center align-items-center"
+        >
+          Tìm kiếm đề thi
+        </span>
+      ) : null}
+      <div
+        className={isMobile ? "container-search-mobile" : "container-search"}
+      >
+        <div
+          className="pt-2 pb-4"
+          style={{
+            background: "#3E67D6", // Áp dụng chung
+            ...(isMobile && {
+              width: "100%",
+              maxWidth: "450px",
+              borderRadius: "15px",
+              margin: "0 20px 20px 20px",
+            }),
+          }}
+        >
+          <Content className="container source-list-grid-fillter ">
+            {/* <Breadcrumb items={breadcrumbs} /> */}
+            {/* <Stack justifyContent="center">
+              <InputGroup inside>
+                <Input
+                  placeholder="Search courses name..."
+                  value={searchKey}
+                  onChange={handleChangeSearchKeyword}
+                  style={{ width: 360 }}
+                />
+                <InputGroup.Button>
+                  <SearchIcon />
+                </InputGroup.Button>
+              </InputGroup>
+            </Stack> */}
+            <SelectPicker
+              data={levelOptions}
+              value={selectedLevel}
+              onChange={handleChangeLevel}
+              placeholder="Chọn cấp độ"
+              style={{ width: 300 }}
+            />
+            <SelectPicker
+              data={yearOptions}
+              value={selectedYear}
+              onChange={handleChangeYear}
+              placeholder="Chọn năm thi"
+              style={{ width: 300 }}
+            />
+            <Button
+              onClick={handleSearchButtonClick}
+              disabled={isSearchButtonDisabled}
+              style={{
+                width: "300px",
+                background: "#FF3939",
+                color: "white",
+                maxWidth: "100%",
+              }}
+            >
+              Tìm kiếm
+            </Button>
+          </Content>
+        </div>
       </div>
+      {/* Quảng cáo */}
+      {isMobile ? (
+        <Content className="container">
+          <div className="d-flex justify-content-center">
+            <div className="container-banner">
+              <div className="d-flex flex-column">
+                {/* Image Section */}
+                <img
+                  className="banner-image"
+                  src="/images/banner-payment-2.png"
+                  alt="Payment"
+                  loading="lazy"
+                />
 
+                {/* Content Section */}
+                <div className="payment-list-grid p-4 ">
+                  {/* Gói T7 */}
+                  <div
+                    className={` card-payment-1 p-2 `}
+                    // onClick={() => setSelectedPackage("Gói T7")}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <div className="order-details-card">
+                      <p className="text-name">Gói T7</p>
+                      <div>
+                        <span className="text-price-1">JP¥835</span>
+                        <p className="text-date">Sử dụng đến 15/07</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Gói T7+12 */}
+                  <div
+                    className={` card-payment-2 p-2 `}
+                    // onClick={() => setSelectedPackage("Gói T7+12")}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <div className="order-details-card">
+                      <p className="text-name">Gói T7+12</p>
+                      <div>
+                        <span className="text-price-2">JP¥1335</span>
+                        <p className="text-date">Sử dụng đến 15/07</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Gói Trọn Đời */}
+                  <div
+                    className={` card-payment-3 p-2 `}
+                    // onClick={() => setSelectedPackage("Gói Trọn Đời")}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <div className="order-details-card">
+                      <p className="text-name">Gói Trọn Đời</p>
+                      <div>
+                        <span className="text-price-3">JP¥1835</span>
+                        <p className="text-date">Sử dụng vĩnh viễn</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className="text-center text-run marquee"
+                  style={{
+                    background: "rgba(0, 177, 79, 1)",
+                    borderRadius: "0 0 30px 30px",
+                  }}
+                >
+                  <span
+                    className="text-white"
+                    style={{
+                      fontWeight: "700",
+                      fontSize: "23px",
+                      lineHeight: "35.16px",
+                      letterSpacing: "0%",
+                      textAlign: "center",
+                    }}
+                  >
+                    Giảm thêm 5% khi chuyển khoản qua ngân hàng Việt Nam
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="d-flex justify-content-center">
+            <Button
+              appearance="primary"
+              className="button-type-2"
+              style={{ maxWidth: "381px", width: "100%" }}
+              onClick={handlePayment}
+            >
+              <span>Đăng ký ngay!</span>
+            </Button>
+          </div>
+        </Content>
+      ) : null}
       <Content className="container">
         <Row
           className="d-flex justify-content-center align-items-center"
-          style={{ minHeight: "624px" }}
+          style={isMobile ? {} : { minHeight: "624px" }}
         >
           <Col xs={24} md={24} lg={18}>
             <div className="ps-lg-3">
@@ -478,12 +608,10 @@ function SourcesPage({ query }) {
         </p>
       </div>
 
-      <Content className="container mt-3 " style={{paddingBottom: "5rem"}}>
+      <Content className="container mt-3 " style={{ paddingBottom: "5rem" }}>
         <Row className="d-flex justify-content-center">
           <Col xs={24} md={24} lg={18}>
-            <div className="ps-lg-3">
-              {renderSourceListForLevel()}
-            </div>
+            <div className="ps-lg-3">{renderSourceListForLevel()}</div>
           </Col>
         </Row>
       </Content>

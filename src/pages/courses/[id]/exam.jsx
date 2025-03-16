@@ -423,20 +423,20 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   const renderExamContent = () => {
     return (
       <div className="mb-5">
-       
-        
         {/* ...rest of the content... */}
         <Row>
-          <Col xs={24} xl={6}>
-          </Col>
+          <Col xs={24} xl={6}></Col>
           <Col xs={24} xl={12}>
-            <div className="shadow-sm rounded-4 p-4 " style={{background: "#D9D9D92B"}}>
+            <div
+              className="shadow-sm rounded-4 p-4 "
+              style={{ background: "#D9D9D92B" }}
+            >
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
-                  <Question 
-                    index={index} 
-                    key={quiz.id} 
-                    quiz={quiz} 
+                  <Question
+                    index={index}
+                    key={quiz.id}
+                    quiz={quiz}
                     isPracticeMode={isPracticeMode}
                     showFurigana={showFurigana} // Pass down the furigana visibility
                   />
@@ -463,24 +463,34 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                     {quizSection.map((section, idx) => (
                       <div
                         key={section.id}
-                        className={`shadow-sm pt-3 text-center ${activeSection === section.id ? "active-section" : ""
-                          }`}
+                        className={`shadow-sm pt-3 text-center ${
+                          activeSection === section.id ? "active-section" : ""
+                        }`}
                         style={{
                           width: "100%",
                           cursor: "pointer",
-                          backgroundColor: activeSection === idx ? "#ccefdc" : "#FFF",
-                          borderBottom: activeSection === idx ? "5px solid #00B14F" : "",
+                          backgroundColor:
+                            activeSection === idx ? "#ccefdc" : "#FFF",
+                          borderBottom:
+                            activeSection === idx ? "5px solid #00B14F" : "",
                         }}
-                      // onClick={() => setActiveSection(section.id)} // Kích hoạt sự kiện onClick
+                        // onClick={() => setActiveSection(section.id)} // Kích hoạt sự kiện onClick
                       >
                         <h5>{section.title}</h5>
                         <p
                           className="my-2"
                           style={{
-                            color: activeSection === idx ? "#00B14F" : "#FF0000",
+                            color:
+                              activeSection === idx ? "#00B14F" : "#FF0000",
                           }}
                         >
-                          <b>{(activeSection === idx) ? "Đang làm" : (activeSection > idx) ? "Đã làm" : "Chưa làm"}</b>
+                          <b>
+                            {activeSection === idx
+                              ? "Đang làm"
+                              : activeSection > idx
+                                ? "Đã làm"
+                                : "Chưa làm"}
+                          </b>
                         </p>
                       </div>
                     ))}
@@ -490,7 +500,11 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                 {/* Audio player if quizInfo has audio field */}
                 {quizInfo?.audio && (
                   <div className="my-2">
-                    <audio controls className="w-100" key={`audio-${activeSection}-${quizInfo.id}`}>
+                    <audio
+                      controls
+                      className="w-100"
+                      key={`audio-${activeSection}-${quizInfo.id}`}
+                    >
                       <source src={quizInfo.audio} type="audio/mpeg" />
                       Your browser does not support the audio element.
                     </audio>
@@ -512,9 +526,14 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                 )}
 
                 {/* Quiz Navigation */}
-                <div className="p-2 my-4 text-center" style={{ marginBottom: "40px" }}>
+                <div
+                  className="p-2 my-4 text-center"
+                  style={{ marginBottom: "40px" }}
+                >
                   <h6 className="my-4">Các câu hỏi đã làm</h6>
-                  <QuizNavigation onSelect={() => toggleShowQuizNavigation(false)} />
+                  <QuizNavigation
+                    onSelect={() => toggleShowQuizNavigation(false)}
+                  />
                 </div>
 
                 {/* Submit Buttons */}
@@ -531,25 +550,20 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                   <div className="d-flex justify-content-between">
                     <Button
                       onClick={handlePreSubmit}
-                    
                       className="me-2 button-type-4"
                       style={{
-                        background: 'rgb(204, 239, 220) !important',
+                        background: "rgb(204, 239, 220) !important",
                       }}
                     >
-                      <span>
-                        Phần tiếp theo
-                      </span>
+                      <span>Phần tiếp theo</span>
                     </Button>
                     <Button
                       appearance="danger"
                       color="white"
                       onClick={handlePreSubmitAll}
-                       className="me-2 button-type-3"
+                      className="me-2 button-type-3"
                     >
-                    <span>
-                      NỘP BÀI
-                    </span>
+                      <span>NỘP BÀI</span>
                     </Button>
                   </div>
                 </div>
@@ -571,7 +585,6 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
               </Drawer>
             )}
           </NoSSR>
-
         </Row>
 
         {/* Add the CustomModal component for confirmation */}
@@ -581,8 +594,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
           backdrop="static"
           handleOk={handleSubmit}
           handleCancel={toggleShowModal}
-        >
-        </CustomModal>
+        ></CustomModal>
       </div>
     );
   };

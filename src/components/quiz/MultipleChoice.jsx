@@ -85,7 +85,18 @@ function MultipleChoice({
       ? { color: correctColor, fontWeight: 'bold' } 
       : { color: incorrectColor };
   };
-
+  // Get style for the order number based on correctness
+  const getOrderTextStyle = (index) => {
+    if (!showCorrectAnswers) return {}; 
+  
+    const isCorrect = isCorrectAnswer(index); // Kiểm tra đáp án đúng
+  
+    return {
+      color: isCorrect ? correctColor : incorrectColor, // Đúng xanh, sai đỏ
+      // fontWeight: isCorrect ? 'bold' : 'normal', // Chỉ in đậm nếu đúng
+    };
+  };
+  
   // Custom styles for radio/checkbox components
 
   return (
@@ -126,7 +137,8 @@ function MultipleChoice({
                       display: 'flex', 
                       alignItems: 'flex-start',
                       paddingTop: '0.4em', // Space for furigana
-                      marginLeft: '4px'
+                      marginLeft: '4px',
+                      ...getOrderTextStyle(index)
                     }}>
                       <span 
                         className="fw-500"

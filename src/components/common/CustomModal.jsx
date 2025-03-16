@@ -13,50 +13,78 @@ function CustomModal({
   handleOk = () => {},
 }) {
   return (
-    <Modal 
+    <Modal
       className="custom-modal"
-      open={isShow} 
-      onClose={handleCancel} 
-      backdrop={backdrop} 
+      open={isShow}
+      onClose={handleCancel}
+      backdrop={backdrop}
       size="xs"
-      style={{ textAlign: 'center' }}
+      style={{ textAlign: "center"}}
     >
       {title && (
-
-          <Modal.Title><b>{title}</b></Modal.Title>
+        <Modal.Title style={{whiteSpace: "unset"}}>
+          <span style={{
+          fontSize: "24px",
+          fontWeight: "700",
+          color: "rgba(0, 0, 0, 1)"
+        }}>{title}</span>
+        </Modal.Title>
       )}
-      <Modal.Body style={{ backgroundColor: '#ccefdc' }}>
-        {content || children}
-      </Modal.Body>
-      <Modal.Footer 
-        className="d-flex justify-content-between" 
-        style={{ backgroundColor: '#ccefdc', border: 'none' }}
+      <Modal.Body
+        style={{
+          backgroundColor: "#ccefdc",
+        }}
       >
-        <Button 
-          onClick={handleCancel} 
+        <span style={{
+          fontSize: "24px",
+          fontWeight: "400",
+          color: "rgba(0, 0, 0, 1)"
+        }}>{content || children}</span>
+      </Modal.Body>
+      <Modal.Footer
+        className="d-flex justify-content-between"
+        style={{ backgroundColor: "#ccefdc", border: "none" }}
+      >
+        <Button
+          onClick={handleCancel}
           appearance="subtle"
           style={{
-            backgroundColor: '#ccefdc',
-            border: '2px solid #02B150',
-            color: '#02B150',
-            fontWeight: 'bold',
-            borderRadius: "20px"
+            backgroundColor: "#ccefdc",
+            border: "2px solid #02B150",
+            color: "rgba(0, 177, 79, 1)",
+            borderRadius: "15px",
+            width: "200px",
+            height: "50px",
           }}
         >
-          {cancelText}
+          <span
+            style={{
+              fontSize: "24px",
+              fontWeight: "700",
+            }}
+          >
+            {cancelText}
+          </span>
         </Button>
-        <Button 
-          onClick={handleOk} 
+        <Button
+          onClick={handleOk}
           appearance="primary"
-          color="red"
           style={{
-            backgroundColor: '#d32f2f',
-            color: 'white',
-            fontWeight: 'bold',
-            borderRadius: "20px"
+            background: "rgba(255, 57, 57, 1)",
+            color: "white",
+            borderRadius: "15px",
+            width: "200px",
+            height: "50px",
           }}
         >
-          {okText}
+          <span
+            style={{
+              fontSize: "24px",
+              fontWeight: "700",
+            }}
+          >
+            {okText}
+          </span>
         </Button>
       </Modal.Footer>
     </Modal>
