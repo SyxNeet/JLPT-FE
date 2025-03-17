@@ -8,6 +8,9 @@ import Breadcrumb, { breadcrumbItems } from "@/components/Navigation/Breadcrumb"
 import { useRouter } from "next/router";
 import { FaRegCopy } from "react-icons/fa";
 import { authService } from "@/services";
+import { useBodyClass } from "@/hooks/useBodyClass";
+import { BiHome } from "react-icons/bi";
+import { useScreenSize } from "@/contexts/ScreenSizeContext";
 
 const breadcrumbs = [
   {
@@ -124,6 +127,14 @@ function PaymentPage({user}) {
     }, 2000); // 2 seconds
   };
 
+  const handleReturnHome = () => {
+    router.push('/');
+  }
+  const screenSize = useScreenSize();
+  const isMobile = screenSize.isSmallerThan.md;
+
+  useBodyClass("background-payment");
+
   return (
     <PageContainer
       metaData={{
@@ -132,8 +143,22 @@ function PaymentPage({user}) {
       }}
     >
       <section className="p-3">
+        {/* {isMobile && (
+          <div className="button-return-payment" onClick={handleReturnHome}>
+            <BiHome
+              style={{
+                width: "40px",
+                height: "40px",
+                paddingBottom: "10px",
+              }}
+            />
+            <span style={{ fontSize: "24px", fontWeight: "700" }}>
+              Về trang chủ
+            </span>
+          </div>
+        )} */}
         <div className="container mt-5">
-          <Breadcrumb items={breadcrumbs} />
+          {!isMobile && <Breadcrumb items={breadcrumbs} />}
           <div className="d-flex flex-column gap-3">
 
             <span className="text-pay">Thông tin chuyển khoản</span>
