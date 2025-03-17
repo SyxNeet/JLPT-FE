@@ -45,7 +45,7 @@ import {
   FlexboxGrid,
   Panel
 } from "rsuite";
-
+import {CustomAudioPlayer} from "@/components/quiz/AudioPlayer";
 import ArrowLeftLineIcon from "@rsuite/icons/ArrowLeftLine";
 import ArrowRightLineIcon from "@rsuite/icons/ArrowRightLine";
 import { MdCheckCircleOutline, MdFileUpload } from "react-icons/md";
@@ -331,10 +331,22 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
   };
 
   const renderExamContent = () => {
+    // Calculate the height of the fixed section to add appropriate padding to the content
+    const fixedSectionHeight = isNavCollapsed ? 180 : 300; // Approximate heights, adjust as needed
+
     return (
       <div className="mb-5">
-        {/* Mobile Optimized Layout - using Row/Col instead of FlexboxGrid */}
-        <Row className="mb-3">
+        {/* Fixed top section container */}
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 1000,
+            backgroundColor: "#fff",
+          }}
+        >
           {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
             <div className="p-2" style={{backgroundColor: "#02B150", borderRadius: "0 0 20px 20px"}}>
@@ -529,51 +541,67 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                     ))}
                   </div>
 
-                  {quizInfo?.audio && (
-                    <audio controls className="w-100" key={`audio-${quizInfo.id}`}>
-                      <source src={quizInfo.audio} type="audio/mpeg" />
-                      Your browser does not support the audio element.
-                    </audio>
-                  )}
+                 
                 </div>
+               
               </div>
             )}
 
-            {/* Collapsed state - show only the toggle button */}
+            {/* Collapsed state - show toggle button inline with audio player */}
             {isNavCollapsed && (
-              <div
-                className="w-100 d-flex justify-content-end"
-                style={{
-                  padding: "3px",
-                  marginBottom: "5px"
-                }}
-              >
-                <div 
-                  onClick={toggleNavigation}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "40px",
-                    height: "40px",
-                    color: "white",
-                    cursor: "pointer",
-                    backgroundColor: "#02B150",
-                    borderRadius: "50%",
-                    border: "1px solid rgba(255,255,255,0.5)",
-                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
-                  }}
-                >
-                  <BiChevronDown size={24} />
-                </div>
+              <div className="w-100">
+                <Row className="align-items-center">
+                  {/* Audio Player - 90% width */}
+                  <Col xs={21}>
+                    {quizInfo?.audio && (
+                      <div className="my-2">
+                        <CustomAudioPlayer src={quizInfo.audio} />
+                      </div>
+                    )}
+                  </Col>
+                  
+                  {/* Expand button - 10% width */}
+                  <Col xs={3} className="d-flex">
+                    <div 
+                      onClick={toggleNavigation}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: "40px",
+                        height: "40px",
+                        color: "white",
+                        marginTop: "10px",
+                        cursor: "pointer",
+                        backgroundColor: "#02B150",
+                        borderRadius: "50%",
+                        border: "1px solid rgba(255,255,255,0.5)",
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
+                      }}
+                    >
+                      <BiChevronDown size={24} />
+                    </div>
+                  </Col>
+                </Row>
               </div>
             )}
-          </Col>
+            
+            {/* Only show audio player in expanded state */}
+            {!isNavCollapsed && quizInfo?.audio && (
+              <div className="mt-2 mb-2">
+                <CustomAudioPlayer src={quizInfo.audio} />
+              </div>
+            )}
 
+          </Col>
+        </div>
+
+        {/* Add padding to the content to account for the fixed section */}
+        <div style={{ paddingTop: `${fixedSectionHeight}px` }}>
           {/* Questions and Answers */}
           <Col xs={24}>
             <div 
-              className="shadow-sm rounded-4 p-2 mb-3" // Reduced bottom margin since we removed fixed buttons
+              className="shadow-sm rounded-4 p-2 mb-3"
               style={{
                 width: "100%",
                 maxWidth: "100%",
@@ -589,7 +617,7 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                   key={quizList[activeQuizIndex].id}
                   quiz={quizList[activeQuizIndex]}
                   isPracticeMode={isPracticeMode}
-                    showFurigana={showFurigana} // Pass down the furigana visibility
+                    showFurigana={showFurigana}
                     isMobile={true}
                     style={{
                       fontSize: "0.95rem",
@@ -598,12 +626,9 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                     }}
                   />
                 ))}
-          
             </div>
           </Col>
-
-          {/* Remove the fixed bottom navigation bar */}
-        </Row>
+        </div>
 
         {/* Drawer for Quiz Navigation - unchanged */}
         <Drawer

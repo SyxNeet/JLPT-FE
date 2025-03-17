@@ -56,6 +56,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import useLocale from "@/hooks/useLocale";
 import { authService } from "@/services";
 import { BiX, BiChevronDown, BiChevronUp } from "react-icons/bi"; // Add BiChevronDown and BiChevronUp icons
+import { CustomAudioPlayer } from "@/components/quiz/AudioPlayer"; // Add CustomAudioPlayer
 
 const breadcrumbs = [
   {
@@ -339,10 +340,22 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
   const progress = calculateProgress();
 
   const renderExamContent = () => {
+    // Calculate the height of the fixed section to add appropriate padding to the content
+    const fixedSectionHeight = isNavCollapsed ? 180 : 300; // Approximate heights, adjust as needed
+
     return (
       <div className="">
-        {/* Mobile Optimized Layout - using Row/Col instead of FlexboxGrid */}
-        <Row className="mb-3">
+        {/* Fixed top section container */}
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 1000,
+            backgroundColor: "#fff",
+          }}
+        >
           {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
             <div
@@ -367,7 +380,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                   />
                 </Col>
 
-                {/* Timer - expanded width since we removed "Phần tiếp" button */}
+                {/* Timer section */}
                 <Col xs={8} className="text-center">
                   {!isPracticeMode ? (
                     <div>
@@ -392,6 +405,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     </div>
                   )}
                 </Col>
+                
                 {/* "NỘP BÀI" button */}
                 <Col xs={8} className="d-flex align-items-end justify-content-end">
                   <Button
@@ -413,7 +427,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 </Col>
               </Row>
 
-              {/* Progress bar - Updated with x/y format */}
+              {/* Progress bar */}
               <div className="mb-3">
                 <div style={{ color: "white", fontSize: "16px", marginBottom: "4px", fontWeight: 500,display: "flex", justifyContent: "space-between" }}>
                   <span>Hoàn thành {progress.answered}/{progress.total}</span>
@@ -439,7 +453,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 </div>
               </div>
 
-              {/* Quiz Sections in the same panel */}
+              {/* Quiz Sections */}
               <Row className="mt-2">
                 {quizSection.map((section, idx) => (
                   <Col
@@ -554,55 +568,61 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                         {index + 1}
                       </div>
                     ))}
-                    
-                    {/* Remove the toggle button from the scroll area */}
                   </div>
 
+                  {/* Use CustomAudioPlayer instead of standard audio element */}
                   {quizInfo?.audio && (
-                    <audio
-                      controls
-                      className="w-100"
-                      key={`audio-${activeSection}-${quizInfo.id}`}
-                    >
-                      <source src={quizInfo.audio} type="audio/mpeg" />
-                      Your browser does not support the audio element.
-                    </audio>
+                    <div className="mt-2 mb-2">
+                      <CustomAudioPlayer src={quizInfo.audio} />
+                    </div>
                   )}
                 </div>
               </div>
             )}
 
-            {/* Collapsed state - show only the toggle button */}
+            {/* Collapsed state - show toggle button inline with audio player */}
             {isNavCollapsed && (
-              <div
-                className="w-100 d-flex justify-content-end"
-                style={{
-                  padding: "3px",
-                  marginBottom: "5px"
-                }}
-              >
-                <div 
-                  onClick={toggleNavigation}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "40px",
-                    height: "40px",
-                    color: "white",
-                    cursor: "pointer",
-                    backgroundColor: "#02B150",
-                    borderRadius: "50%",
-                    border: "1px solid rgba(255,255,255,0.5)",
-                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
-                  }}
-                >
-                  <BiChevronDown size={24} />
-                </div>
+              <div className="w-100">
+                <Row className="align-items-center">
+                  {/* Audio Player - 90% width */}
+                  <Col xs={21}>
+                    {quizInfo?.audio && (
+                      <div className="my-2">
+                        <CustomAudioPlayer src={quizInfo.audio} />
+                      </div>
+                    )}
+                  </Col>
+                  
+                  {/* Expand button - 10% width */}
+                  <Col xs={3} className="d-flex">
+                    <div 
+                      onClick={toggleNavigation}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: "40px",
+                        height: "40px",
+                        color: "white",
+                        marginTop: "10px",
+                        cursor: "pointer",
+                        backgroundColor: "#02B150",
+                        borderRadius: "50%",
+                        border: "1px solid rgba(255,255,255,0.5)",
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
+                      }}
+                    >
+                      <BiChevronDown size={24} />
+                    </div>
+                  </Col>
+                </Row>
               </div>
             )}
           </Col>
+        </div>
 
+        {/* Add padding to the content to account for the fixed section */}
+        <div style={{ paddingTop: `${fixedSectionHeight}px` }}>
           {/* Questions and Answers */}
           <Col xs={24}>
             <div
@@ -651,9 +671,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
               Phần tiếp
             </Button>
           </Col>
-
-          {/* Remove the fixed bottom navigation bar */}
-        </Row>
+        </div>
 
         {/* Drawer for Quiz Navigation - unchanged */}
         <Drawer
