@@ -132,7 +132,7 @@ function PaymentPage() {
         isFollow: true,
       }}
     >
-      <section className="p-3">
+      <section className="p-5">
         {isMobile && (
           <div className="button-return-payment" onClick={handleReturnHome}>
             <BiHome

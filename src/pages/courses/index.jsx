@@ -513,9 +513,11 @@ function SourcesPage({ query }) {
                   >
                     <div className="order-details-card">
                       <p className="text-name">Gói T7</p>
-                      <div>
-                        <span className="text-price-1">JP¥835</span>
-                        <p className="text-date">Sử dụng đến 15/07</p>
+                      <div className="text-align-end-1">
+                          <span className="text-price-1">JP¥835</span>
+                          <p className="text-date">
+                            Sử dụng đến 15/07 hoặc 15/12
+                          </p>
                       </div>
                     </div>
                   </div>

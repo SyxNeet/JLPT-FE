@@ -415,14 +415,35 @@ function Question({ sectionGroup, quiz, index, showResult, isPracticeMode, showF
 
       { (showExplanation || showResult) && general_feedback && (
         <Message className="my-2" type="info" showIcon header={<span className="h6">{tQuestion("explaination")}:</span>}>
-          {/* Replace RichText with FuriganaHtmlText for general_feedback */}
-          <FuriganaHtmlText
-            content={general_feedback}
-            furiganaMap={furi_general_feedback || {}}
-            textStyle={{ fontSize: '1rem', marginTop: '8px' }}
-            furiganaStyle={{ color: '#0056b3' }}
-            showFurigana={showFurigana} // Pass the visibility prop
-          />
+          <div style={{
+              maxHeight: '150px', // Approximately 5 rows of buttons
+              overflowY: 'auto',
+              padding: '10px',
+              // Add custom scrollbar styling
+              scrollbarWidth: 'thin',
+              scrollbarColor: '#888 #f1f1f1',
+              '&::-webkit-scrollbar': {
+                width: '8px'
+              },
+              '&::-webkit-scrollbar-track': {
+                background: '#f1f1f1',
+                borderRadius: '4px'
+              },
+              '&::-webkit-scrollbar-thumb': {
+                background: '#888',
+                borderRadius: '4px'
+              }
+            }}>
+
+            {/* Replace RichText with FuriganaHtmlText for general_feedback */}
+            <FuriganaHtmlText
+              content={general_feedback}
+              furiganaMap={furi_general_feedback || {}}
+              textStyle={{ fontSize: '1rem', marginTop: '8px' }}
+              furiganaStyle={{ color: '#0056b3' }}
+              showFurigana={showFurigana} // Pass the visibility prop
+            />
+          </div>
         </Message>
       )}
     </div>

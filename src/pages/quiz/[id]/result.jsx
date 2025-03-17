@@ -117,22 +117,24 @@ function ExamResult({ quizInfo, quizList, examResult }) {
   }
 
   return (
-    <PageContainer className="container full-height result-page-container" metaData={{ title: quizInfo?.name || "Exam Result" }}>
+    <PageContainer className={`container full-height result-page-container ${isMobile ? "" : "pt-5"}`} metaData={{ title: quizInfo?.name || "Exam Result" }}>
       <div className="pt-3">
         <Breadcrumb items={breadcrumbItems} />
       </div>
-      <div className="button-return-home" onClick={handleReturnHome}>
-        <BiHome
-          style={{
-            width: "40px",
-            height: "40px",
-            paddingBottom: "10px",
-          }}
-        />
-        <span style={{ fontSize: "24px", fontWeight: "700" }}>
-          Về trang chủ
-        </span>
-      </div>
+      {isMobile ? (
+        <div className="button-return-home" onClick={handleReturnHome}>
+          <BiHome
+            style={{
+              width: "40px",
+              height: "40px",
+              paddingBottom: "10px",
+            }}
+          />
+          <span style={{ fontSize: "24px", fontWeight: "700" }}>
+            Về trang chủ
+          </span>
+        </div>
+      ):null}
       {/* kết quả thi - Only show if showResults is true */}
       {showResults && (
         <>
