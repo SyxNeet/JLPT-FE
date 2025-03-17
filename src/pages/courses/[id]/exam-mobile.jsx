@@ -317,6 +317,27 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
     setIsNavCollapsed(!isNavCollapsed);
   };
 
+  // Calculate progress for the progress bar
+  const calculateProgress = () => {
+    if (!quizList || quizList.length === 0) return 0;
+    
+    const answeredQuestions = quizList.filter(quiz => 
+      quiz.user_answer !== undefined && 
+      // Check if it's not an empty array or object
+      ((Array.isArray(quiz.user_answer) && quiz.user_answer.length > 0) ||
+       (typeof quiz.user_answer === 'object' && Object.keys(quiz.user_answer).length > 0) ||
+       (!Array.isArray(quiz.user_answer) && quiz.user_answer !== null))
+    ).length;
+    
+    return {
+      percentage: Math.floor((answeredQuestions / quizList.length) * 100),
+      answered: answeredQuestions,
+      total: quizList.length
+    };
+  };
+
+  const progress = calculateProgress();
+
   const renderExamContent = () => {
     return (
       <div className="">
@@ -413,6 +434,33 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                   </Button>
                 </Col>
               </Row>
+
+              {/* Progress bar - Updated with x/y format */}
+              <div className="mb-3">
+                <div style={{ color: "white", fontSize: "12px", marginBottom: "4px", display: "flex", justifyContent: "space-between" }}>
+                  <span>Hoàn thành {progress.answered}/{progress.total}</span>
+                  <span>{progress.percentage}%</span>
+                </div>
+                <div 
+                  style={{
+                    width: "100%",
+                    height: "8px",
+                    backgroundColor: "white",
+                    borderRadius: "4px",
+                    overflow: "hidden"
+                  }}
+                >
+                  <div 
+                    style={{
+                      width: `${progress.percentage}%`,
+                      height: "100%",
+                      backgroundColor: "#BEBEBE",
+                      borderRadius: "4px",
+                      transition: "width 0.3s ease-in-out"
+                    }}
+                  ></div>
+                </div>
+              </div>
 
               {/* Quiz Sections in the same panel */}
               <Row className="mt-2">
