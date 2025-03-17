@@ -561,13 +561,48 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                   {quizInfo?.audio && (
                     <audio
                       controls
-                      className="w-100"
+                      className="w-100 mt-2"
                       key={`audio-${activeSection}-${quizInfo.id}`}
+                      style={{
+                        backgroundColor: "white", 
+                        borderRadius: "8px", 
+                        padding: "5px"
+                      }}
                     >
                       <source src={quizInfo.audio} type="audio/mpeg" />
                       Your browser does not support the audio element.
                     </audio>
                   )}
+                  
+                  {/* Add custom styling for audio controls */}
+                  <style jsx global>{`
+                    audio::-webkit-media-controls-panel {
+                      background-color: white;
+                    }
+                    audio::-webkit-media-controls-play-button,
+                    audio::-webkit-media-controls-timeline,
+                    audio::-webkit-media-controls-volume-slider {
+                      color: #02B150;
+                    }
+                    audio::-webkit-media-controls-timeline,
+                    audio::-webkit-media-controls-volume-slider-container,
+                    audio::-webkit-media-controls-volume-slider {
+                      background-color: white;
+                    }
+                    audio::-webkit-media-controls-current-time-display,
+                    audio::-webkit-media-controls-time-remaining-display {
+                      color: #02B150;
+                    }
+                    audio::-webkit-media-controls-timeline-container {
+                      background-color: white;
+                    }
+                    audio::-webkit-media-controls-timeline::-webkit-slider-thumb {
+                      background-color: #02B150;
+                    }
+                    audio::-webkit-media-controls-timeline::-webkit-slider-runnable-track {
+                      background-color: rgba(2, 177, 80, 0.3);
+                    }
+                  `}</style>
                 </div>
               </div>
             )}

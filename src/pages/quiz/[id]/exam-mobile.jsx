@@ -45,7 +45,7 @@ import {
   FlexboxGrid,
   Panel
 } from "rsuite";
-
+import {CustomAudioPlayer} from "@/components/quiz/AudioPlayer";
 import ArrowLeftLineIcon from "@rsuite/icons/ArrowLeftLine";
 import ArrowRightLineIcon from "@rsuite/icons/ArrowRightLine";
 import { MdCheckCircleOutline, MdFileUpload } from "react-icons/md";
@@ -529,16 +529,13 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                     ))}
                   </div>
 
-                  {quizInfo?.audio && (
-                    <audio controls className="w-100" key={`audio-${quizInfo.id}`}>
-                      <source src={quizInfo.audio} type="audio/mpeg" />
-                      Your browser does not support the audio element.
-                    </audio>
-                  )}
+                 
                 </div>
+               
               </div>
             )}
 
+         
             {/* Collapsed state - show only the toggle button */}
             {isNavCollapsed && (
               <div
@@ -568,6 +565,27 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                 </div>
               </div>
             )}
+
+            {quizInfo?.audio && (
+              <div className="mt-2 mb-2">
+                {/* <audio 
+                  controls 
+                  className="w-100" 
+                  key={`audio-${quizInfo.id}`}
+                  style={{
+                    backgroundColor: "white", 
+                    borderRadius: "8px", 
+                    padding: "5px"
+                  }}
+                >
+                  <source src={quizInfo.audio} type="audio/mpeg" />
+                  Your browser does not support the audio element.
+                </audio> */}
+                
+                <CustomAudioPlayer src={quizInfo.audio}></CustomAudioPlayer>
+                {/* Add custom styling for audio controls */}
+              </div>
+            )}  
           </Col>
 
           {/* Questions and Answers */}
