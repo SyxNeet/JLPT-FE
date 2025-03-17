@@ -531,6 +531,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 {quizList.length > 0 &&
                               quizList.map((quiz, index) => (
                                 <Question
+                                 sectionGroup={quizInfo.group}
                                   index={index}
                                   key={quiz.id}
                                   quiz={quiz}

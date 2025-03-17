@@ -60,12 +60,17 @@ const QuestionOverlay = React.forwardRef(({ style, onClose, children, ...rest },
 
 // Add a global set to track displayed groups
 const displayedGroups = new Set();
+// Add a map to track question counts within each group
+const groupQuestionCounts = new Map();
+// Add a tracking for the last group we've seen in a listening section
+let lastListeningGroup = null;
 
-function Question({ quiz, index, showResult, isPracticeMode, showFurigana = false, isMobile }) {
+function Question({ sectionGroup, quiz, index, showResult, isPracticeMode, showFurigana = false, isMobile }) {
   const [localCheckedResult, setLocalCheckedResult] = useState(false);
   const [localIsCorrect, setLocalIsCorrect] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [shouldDisplayGroup, setShouldDisplayGroup] = useState(false);
+  const [questionOrder, setQuestionOrder] = useState(index + 1);
   
   const whisperRef = useRef();
   if (!isPracticeMode) {
@@ -89,27 +94,53 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
     list_answer,
     user_answer,
   } = quiz;
-  
-  const order = index + 1;
-  const isShowResult = showResult || localCheckedResult;
-  const isCorrect = quiz.isCorrect !== undefined ? quiz.isCorrect : localIsCorrect;
-
-  // Check if this group should be displayed
+  // Calculate the correct order based on group and section
   useEffect(() => {
-    if (group) {
-      if (!displayedGroups.has(group)) {
-        displayedGroups.add(group);
-        setShouldDisplayGroup(true);
+    // Check if we're in a listening section based on sectionGroup
+    const isListeningSection = sectionGroup && sectionGroup.toLowerCase().includes('listening');
+    
+    if (isListeningSection) {
+      // In listening sections, reset numbering for each new group
+      if (!group || lastListeningGroup !== group) {
+        // This is a new group or the first question in a group
+        lastListeningGroup = group;
+        // Reset counter for this listening group
+        setQuestionOrder(1);
+        if (group) {
+          groupQuestionCounts.set(group, 1);
+        }
+      } else {
+        // Same group in listening section, increment the counter
+        const currentCount = groupQuestionCounts.get(group) || 0;
+        const newCount = currentCount + 1;
+        groupQuestionCounts.set(group, newCount);
+        setQuestionOrder(newCount);
       }
+    } else {
+      // For non-listening sections, use regular index-based numbering
+      setQuestionOrder(index + 1);
     }
-
-    // Clear displayed groups when component unmounts
+    
+    // Track which groups should display their headers
+    if (group && !displayedGroups.has(group)) {
+      displayedGroups.add(group);
+      setShouldDisplayGroup(true);
+    } else {
+      setShouldDisplayGroup(false);
+    }
+    
+    // Clear displayed groups and counters when component unmounts or when index is 0
     return () => {
       if (index === 0) {
         displayedGroups.clear();
+        groupQuestionCounts.clear();
+        lastListeningGroup = null;
       }
     };
-  }, [group, index]);
+  }, [group, index, sectionGroup]);
+  
+  const isShowResult = showResult || localCheckedResult;
+  const isCorrect = quiz.isCorrect !== undefined ? quiz.isCorrect : localIsCorrect;
 
   const flagIcon = (
     <span className="text-18">
@@ -141,7 +172,7 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
     if (QuestionComponent) {
       const questionProps = {
         ...quiz,
-        order,
+        order: questionOrder, // Replace order with questionOrder
         onUpdateAnswer: updateAnswers,
         disabled: isShowResult,
         showCorrectAnswers: isShowResult, // Show correct answers when showing results or in practice mode
@@ -172,7 +203,7 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
         {tQuestion("unknown_format")}
       </Message>
     );
-  }, [order, quiz, isShowResult, isPracticeMode, isMobile, isCorrect]); // Add isCorrect to dependencies
+  }, [questionOrder, quiz, isShowResult, isPracticeMode, isMobile, isCorrect]); // Add isCorrect to dependencies
 
   const checkAnswer = () => {
     let isCorrect = false;
@@ -292,7 +323,7 @@ function Question({ quiz, index, showResult, isPracticeMode, showFurigana = fals
               />
             )}
             <div className="d-flex align-items-start gap-2">
-              <div>{order}. </div>
+              <div>{questionOrder}. </div>
             <FuriganaHtmlText 
               content={question_text}
               furiganaMap={furi_question || {}} 

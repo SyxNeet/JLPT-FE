@@ -442,6 +442,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
                   <Question
+                    sectionGroup={quizInfo.group}
                     index={index}
                     key={quiz.id}
                     quiz={quiz}

@@ -464,54 +464,24 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                 boxSizing: "border-box"
               }}
             >
-              {quizList.length > 0 && quizList[activeQuizIndex] && (
-                <div className="w-100">
-                  <Question 
-                    index={activeQuizIndex}
-                    key={quizList[activeQuizIndex].id}
-                    quiz={quizList[activeQuizIndex]}
-                    isPracticeMode={isPracticeMode}
-                    showFurigana={showFurigana}
+              {quizList.length > 0 &&
+                quizList.map((quiz, index) => (
+                  <Question
+                  sectionGroup={quizInfo.group}
+                  index={activeQuizIndex}
+                  key={quizList[activeQuizIndex].id}
+                  quiz={quizList[activeQuizIndex]}
+                  isPracticeMode={isPracticeMode}
+                    showFurigana={showFurigana} // Pass down the furigana visibility
                     isMobile={true}
                     style={{
                       fontSize: "0.95rem",
                       wordBreak: "break-word",
-                      whiteSpace: "normal"
+                      whiteSpace: "normal",
                     }}
                   />
-                  
-                  {/* Navigation buttons for questions */}
-                  <div className="d-flex justify-content-between mt-3">
-                    <Button 
-                      onClick={handlePrevQuestion}
-                      disabled={activeQuizIndex === 0}
-                      appearance="subtle"
-                      style={{
-                        width: "45%",
-                        borderRadius: "20px",
-                        padding: "8px 12px",
-                        fontSize: "0.9rem"
-                      }}
-                    >
-                      <ArrowLeftLineIcon /> Câu trước
-                    </Button>
-                    
-                    <Button 
-                      onClick={handleNextQuestion}
-                      disabled={activeQuizIndex === quizList.length - 1}
-                      appearance="subtle"
-                      style={{
-                        width: "45%",
-                        borderRadius: "20px",
-                        padding: "8px 12px",
-                        fontSize: "0.9rem"
-                      }}
-                    >
-                      Câu tiếp <ArrowRightLineIcon />
-                    </Button>
-                  </div>
-                </div>
-              )}
+                ))}
+          
             </div>
           </Col>
 

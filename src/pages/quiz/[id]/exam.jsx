@@ -389,7 +389,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
             <div className="shadow-sm rounded-4 p-4">
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
-                  <Question index={index} key={quiz.id} quiz={quiz} isPracticeMode={isPracticeMode}/>
+                  <Question  sectionGroup={quizInfo.group} index={index} key={quiz.id} quiz={quiz} isPracticeMode={isPracticeMode}/>
                 ))}
 
             </div>
