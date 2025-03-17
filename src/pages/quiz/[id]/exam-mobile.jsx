@@ -331,10 +331,22 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
   };
 
   const renderExamContent = () => {
+    // Calculate the height of the fixed section to add appropriate padding to the content
+    const fixedSectionHeight = isNavCollapsed ? 180 : 300; // Approximate heights, adjust as needed
+
     return (
       <div className="mb-5">
-        {/* Mobile Optimized Layout - using Row/Col instead of FlexboxGrid */}
-        <Row className="mb-3">
+        {/* Fixed top section container */}
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 1000,
+            backgroundColor: "#fff",
+          }}
+        >
           {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
             <div className="p-2" style={{backgroundColor: "#02B150", borderRadius: "0 0 20px 20px"}}>
@@ -582,11 +594,14 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
             )}
 
           </Col>
+        </div>
 
+        {/* Add padding to the content to account for the fixed section */}
+        <div style={{ paddingTop: `${fixedSectionHeight}px` }}>
           {/* Questions and Answers */}
           <Col xs={24}>
             <div 
-              className="shadow-sm rounded-4 p-2 mb-3" // Reduced bottom margin since we removed fixed buttons
+              className="shadow-sm rounded-4 p-2 mb-3"
               style={{
                 width: "100%",
                 maxWidth: "100%",
@@ -602,7 +617,7 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                   key={quizList[activeQuizIndex].id}
                   quiz={quizList[activeQuizIndex]}
                   isPracticeMode={isPracticeMode}
-                    showFurigana={showFurigana} // Pass down the furigana visibility
+                    showFurigana={showFurigana}
                     isMobile={true}
                     style={{
                       fontSize: "0.95rem",
@@ -611,12 +626,9 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                     }}
                   />
                 ))}
-          
             </div>
           </Col>
-
-          {/* Remove the fixed bottom navigation bar */}
-        </Row>
+        </div>
 
         {/* Drawer for Quiz Navigation - unchanged */}
         <Drawer

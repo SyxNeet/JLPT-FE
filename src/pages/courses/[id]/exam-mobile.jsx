@@ -340,10 +340,22 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
   const progress = calculateProgress();
 
   const renderExamContent = () => {
+    // Calculate the height of the fixed section to add appropriate padding to the content
+    const fixedSectionHeight = isNavCollapsed ? 180 : 300; // Approximate heights, adjust as needed
+
     return (
       <div className="">
-        {/* Mobile Optimized Layout - using Row/Col instead of FlexboxGrid */}
-        <Row className="mb-3">
+        {/* Fixed top section container */}
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: 1000,
+            backgroundColor: "#fff",
+          }}
+        >
           {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
             <div
@@ -368,7 +380,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                   />
                 </Col>
 
-                {/* Timer - expanded width since we removed "Phần tiếp" button */}
+                {/* Timer section */}
                 <Col xs={8} className="text-center">
                   {!isPracticeMode ? (
                     <div>
@@ -393,6 +405,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     </div>
                   )}
                 </Col>
+                
                 {/* "NỘP BÀI" button */}
                 <Col xs={8} className="d-flex align-items-end justify-content-end">
                   <Button
@@ -414,7 +427,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 </Col>
               </Row>
 
-              {/* Progress bar - Updated with x/y format */}
+              {/* Progress bar */}
               <div className="mb-3">
                 <div style={{ color: "white", fontSize: "16px", marginBottom: "4px", fontWeight: 500,display: "flex", justifyContent: "space-between" }}>
                   <span>Hoàn thành {progress.answered}/{progress.total}</span>
@@ -440,7 +453,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 </div>
               </div>
 
-              {/* Quiz Sections in the same panel */}
+              {/* Quiz Sections */}
               <Row className="mt-2">
                 {quizSection.map((section, idx) => (
                   <Col
@@ -606,7 +619,10 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
               </div>
             )}
           </Col>
+        </div>
 
+        {/* Add padding to the content to account for the fixed section */}
+        <div style={{ paddingTop: `${fixedSectionHeight}px` }}>
           {/* Questions and Answers */}
           <Col xs={24}>
             <div
@@ -655,9 +671,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
               Phần tiếp
             </Button>
           </Col>
-
-          {/* Remove the fixed bottom navigation bar */}
-        </Row>
+        </div>
 
         {/* Drawer for Quiz Navigation - unchanged */}
         <Drawer
