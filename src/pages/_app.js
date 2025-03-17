@@ -192,7 +192,7 @@ function App({ Component, ...rest }) {
   const isCoursePageMobile = router.pathname.startsWith('/courses/') && 
                       (router.pathname.endsWith('/exam-mobile') || router.pathname.endsWith('/result')) ||
                       (router.pathname.startsWith('/quiz/') && 
-                      (router.pathname.endsWith('/exam-mobile')));
+                      (router.pathname.endsWith('/exam-mobile') || router.pathname.endsWith('/result')));
   const isCoursePageNotFooter = router.pathname.startsWith('/courses/') && 
                       (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-mobile')) ||
                       (router.pathname.startsWith('/quiz/') && 

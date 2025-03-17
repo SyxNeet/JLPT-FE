@@ -480,7 +480,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                         display: "inline-block",
                         minWidth: "40px",
                         height: "40px",
-                        lineHeight: "35px",
+                        lineHeight: "40px",
                         borderRadius: "5px",
                         margin: "4px", // Add a small margin between buttons instead of padding
                         backgroundColor:

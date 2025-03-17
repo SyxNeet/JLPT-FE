@@ -19,6 +19,9 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import useLocale from "@/hooks/useLocale";
 import CustomModal from "@/components/common/CustomModal";
+import { BiHome } from "react-icons/bi";
+import { useScreenSize } from "@/contexts/ScreenSizeContext";
+import { useBodyClass } from "@/hooks/useBodyClass";
 
 const breadcrumbs = [
   {
@@ -105,14 +108,34 @@ function ExamResult({ quizInfo, quizList, examResult }) {
     );
   }
 
+  const screenSize = useScreenSize();
+  const isMobile = screenSize.isSmallerThan.md;
+  useBodyClass(isMobile ? "background-result" : "");
+
+  const handleReturnHome = () => {
+    router.push('/courses');
+  }
+
   return (
     <PageContainer className="container full-height result-page-container" metaData={{ title: quizInfo?.name || "Exam Result" }}>
       <div className="pt-3">
         <Breadcrumb items={breadcrumbItems} />
       </div>
-
+      <div className="button-return-home" onClick={handleReturnHome}>
+        <BiHome
+          style={{
+            width: "40px",
+            height: "40px",
+            paddingBottom: "10px",
+          }}
+        />
+        <span style={{ fontSize: "24px", fontWeight: "700" }}>
+          Về trang chủ
+        </span>
+      </div>
       {/* kết quả thi - Only show if showResults is true */}
       {showResults && (
+        <>
         <div className="d-flex justify-content-center mt-4">
 
           <Card width={800}>
@@ -148,6 +171,7 @@ function ExamResult({ quizInfo, quizList, examResult }) {
             
           </Card>
         </div>
+        </>
       )}
 
       {/* Confirmation Modal for Retry */}
