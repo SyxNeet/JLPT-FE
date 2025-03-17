@@ -285,19 +285,23 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
 
     return (
       <>
-        <div className="button-return-home" onClick={handleReturnHome}>
-          <BiHome
-            style={{
-              width: "40px",
-              height: "40px",
-              paddingBottom: "10px",
-            }}
-          />
-          <span style={{ fontSize: "24px", fontWeight: "700" }}>
-            Về trang chủ
-          </span>
-        </div>
-        <div className="d-flex justify-content-center align-items-center flex-column">
+        {isMobile ? (
+          <div className="button-return-home" onClick={handleReturnHome}>
+            <BiHome
+              style={{
+                width: "40px",
+                height: "40px",
+                paddingBottom: "10px",
+              }}
+            />
+            <span style={{ fontSize: "24px", fontWeight: "700" }}>
+              Về trang chủ
+            </span>
+          </div>
+        ) : null}
+        <div
+          className={`d-flex justify-content-center align-items-center flex-column ${isMobile ? "" : "pt-5"}`}
+        >
           {isMobile ? (
             <>
               <span
@@ -358,9 +362,9 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
 
               {/* Congratulations Message */}
               <div className="my-4 italic text-title-result">
-                "Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho
-                những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được
-                những điều cao hơn."
+                "Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng
+                cho những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt
+                được những điều cao hơn."
               </div>
 
               {/* Dynamic Score Table based on fullQuiz.detail_quizzes */}
@@ -402,7 +406,8 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
                           /* console.log("quizSection", quizSection); */
                         }
                         const sectionScore = quizSection.score || 0;
-                        const maxScore = quizSection?.quiz_info?.total_score || 0;
+                        const maxScore =
+                          quizSection?.quiz_info?.total_score || 0;
                         return (
                           <td key={index} className="border border-black p-2">
                             {sectionScore}/{maxScore}

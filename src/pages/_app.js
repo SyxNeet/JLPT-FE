@@ -209,7 +209,7 @@ const AppContent = ({ Component, ...props }) => {
 
   return (
     <div className="app-container">
-      {isCoursePageMobile || (isPaymentPage && isMobile) ? null : (
+      {(isCoursePageMobile && isMobile) || (isPaymentPage && isMobile) ? null : (
         <PrivateRoute condition={showNav}>
           <NavigationBar />
         </PrivateRoute>
