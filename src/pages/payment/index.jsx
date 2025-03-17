@@ -6,6 +6,9 @@ import { Button } from "rsuite";
 import { localeItems, combineListLocales } from "@/config/localeConfig"; 
 import Breadcrumb, { breadcrumbItems } from "@/components/Navigation/Breadcrumb";
 import { useRouter } from "next/router";
+import { useBodyClass } from "@/hooks/useBodyClass";
+import { BiHome } from "react-icons/bi";
+import { useScreenSize } from "@/contexts/ScreenSizeContext";
 
 const breadcrumbs = [
   {
@@ -116,6 +119,12 @@ function PaymentPage() {
     return () => window.removeEventListener("resize", updateImage);
   }, []);
 
+  const handleReturnHome = () => {
+    router.push('/');
+  }
+  const screenSize = useScreenSize();
+  const isMobile = screenSize.isSmallerThan.md;
+  useBodyClass("background-payment");
   return (
     <PageContainer
       metaData={{
@@ -124,20 +133,33 @@ function PaymentPage() {
       }}
     >
       <section className="p-3">
-        <div className="container mt-5">
-          <Breadcrumb items={breadcrumbs} />
+        {isMobile && (
+          <div className="button-return-payment" onClick={handleReturnHome}>
+            <BiHome
+              style={{
+                width: "40px",
+                height: "40px",
+                paddingBottom: "10px",
+              }}
+            />
+            <span style={{ fontSize: "24px", fontWeight: "700" }}>
+              Về trang chủ
+            </span>
+          </div>
+        )}
+        <div className="container mt-3">
+          {!isMobile && <Breadcrumb items={breadcrumbs} />}
           <div className="d-flex flex-column gap-3">
             <div className="d-flex justify-content-center">
               <div className="container-banner">
                 <div className="d-flex flex-column">
                   {/* Image Section */}
-                  <img 
-                    className="banner-image" 
-                    src={bgImage} 
-                    alt="Payment" 
+                  <img
+                    className="banner-image"
+                    src={bgImage}
+                    alt="Payment"
                     loading="lazy"
-                    />
-
+                  />
 
                   {/* Content Section */}
                   <div className="payment-list-grid p-4 ">
@@ -149,9 +171,11 @@ function PaymentPage() {
                     >
                       <div className="order-details-card">
                         <p className="text-name">Gói T7</p>
-                        <div>
+                        <div className="text-align-end-1">
                           <span className="text-price-1">JP¥835</span>
-                          <p className="text-date">Sử dụng đến 15/07</p>
+                          <p className="text-date">
+                            Sử dụng đến 15/07 hoặc 15/12
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -166,7 +190,7 @@ function PaymentPage() {
                         <p className="text-name">Gói T7+12</p>
                         <div>
                           <span className="text-price-2">JP¥1335</span>
-                          <p className="text-date">Sử dụng đến 15/07</p>
+                          <p className="text-date">Sử dụng đến 15/12</p>
                         </div>
                       </div>
                     </div>
@@ -187,77 +211,117 @@ function PaymentPage() {
                     </div>
                   </div>
 
-                  <div className="text-center text-run marquee" style={{ background: "rgba(0, 177, 79, 1)", borderRadius: "0 0 30px 30px"}}>
-                    <span className="text-white" style={{
-                      fontWeight: "700",
-                      fontSize: "23px",
-                      lineHeight: "35.16px",
-                      letterSpacing: "0%",
-                      textAlign: "center"
-                    }}>
-                    Giảm thêm 5% khi chuyển khoản qua ngân hàng Việt Nam 
-                    </span> 
+                  <div
+                    className="text-center text-run marquee"
+                    style={{
+                      background: "rgba(0, 177, 79, 1)",
+                      borderRadius: "0 0 30px 30px",
+                    }}
+                  >
+                    <span
+                      className="text-white"
+                      style={{
+                        fontWeight: "700",
+                        fontSize: "23px",
+                        lineHeight: "35.16px",
+                        letterSpacing: "0%",
+                        textAlign: "center",
+                      }}
+                    >
+                      Giảm thêm 5% khi chuyển khoản qua ngân hàng Việt Nam
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <span className="text-pay" >Thanh toán khóa học</span>
-            
+            <span className="text-pay">Thanh toán khóa học</span>
 
             <div className="d-flex justify-content-center">
               <div className="container-payment p-4">
                 <div className="order-details">
-                  <p><strong>Chi tiết đơn hàng</strong></p>
-                  <div className="d-flex" style={{justifyContent: "space-around", alignItems: "center"}}>
+                  <p>
+                    <strong>Chi tiết đơn hàng</strong>
+                  </p>
+                  <div
+                    className="d-flex"
+                    style={{
+                      justifyContent: "space-around",
+                      alignItems: "center",
+                    }}
+                  >
                     <div>
-                      <p><strong>Gói đăng ký:</strong></p>
-                      <p><strong>Hình thức thanh toán:</strong></p>
+                      <p>
+                        <strong>Gói đăng ký:</strong>
+                      </p>
+                      <p>
+                        <strong>Hình thức thanh toán:</strong>
+                      </p>
                       <strong>Thành tiền:</strong>
                     </div>
 
                     <div>
                       <p>
-                        <select 
-                            value={selectedPackage} 
-                            onChange={(e) => setSelectedPackage(e.target.value)}
-                            style={{ marginLeft: "10px", padding: "5px" }}
-                          >
-                            <option value="Gói T7">Gói T7</option>
-                            <option value="Gói T7+12">Gói T7+12</option>
-                            <option value="Gói Trọn Đời">Gói Trọn Đời</option>
-                          </select>
-                        </p>
-                      {/* Select box để chọn phương thức thanh toán */}
-                      <p> 
-                        <select 
-                          value={paymentMethod} 
-                          onChange={(e) => setPaymentMethod(e.target.value) & setSaleMethod(e.target.value)}
+                        <select
+                          value={selectedPackage}
+                          onChange={(e) => setSelectedPackage(e.target.value)}
                           style={{ marginLeft: "10px", padding: "5px" }}
                         >
-                          <option value="Chuyển khoản Yucho">Chuyển khoản Yucho</option>
-                          <option value="Chuyển khoản NH Việt Nam">Chuyển khoản NH Việt Nam</option>
-                          <option value="Thanh toán qua Momo">Thanh toán qua Momo</option>
+                          <option value="Gói T7">Gói T7</option>
+                          <option value="Gói T7+12">Gói T7+12</option>
+                          <option value="Gói Trọn Đời">Gói Trọn Đời</option>
+                        </select>
+                      </p>
+                      {/* Select box để chọn phương thức thanh toán */}
+                      <p>
+                        <select
+                          value={paymentMethod}
+                          onChange={(e) =>
+                            setPaymentMethod(e.target.value) &
+                            setSaleMethod(e.target.value)
+                          }
+                          style={{ marginLeft: "10px", padding: "5px" }}
+                        >
+                          <option value="Chuyển khoản Yucho">
+                            Chuyển khoản Yucho
+                          </option>
+                          <option value="Chuyển khoản NH Việt Nam">
+                            Chuyển khoản NH Việt Nam
+                          </option>
+                          <option value="Thanh toán qua Momo">
+                            Thanh toán qua Momo
+                          </option>
                         </select>
                       </p>
                       {paymentMethod === "Chuyển khoản Yucho" ? (
-                        <p style={{paddingLeft: "8px"}}> {packagePrices[selectedPackage]}<b>¥</b></p>
-                      ):(
-                        <p style={{paddingLeft: "8px"}}> {packagePrices[selectedPackage]}<b>¥</b> {exchangeRateText} {salePersent} = <b>{finalPrice} {currencyUnit}</b> </p>
+                        <p style={{ paddingLeft: "8px" }}>
+                          {" "}
+                          {packagePrices[selectedPackage]}
+                          <b>¥</b>
+                        </p>
+                      ) : (
+                        <p style={{ paddingLeft: "8px" }}>
+                          {" "}
+                          {packagePrices[selectedPackage]}
+                          <b>¥</b> {exchangeRateText} {salePersent} ={" "}
+                          <b>
+                            {finalPrice} {currencyUnit}
+                          </b>{" "}
+                        </p>
                       )}
                     </div>
                   </div>
                 </div>
-
               </div>
             </div>
             <div className="d-flex justify-content-center">
-              <Button appearance="primary" className="button-type-2" onClick={handlePayment}>
-                <span >
-                  Đặt mua
-                </span>
+              <Button
+                appearance="primary"
+                className="button-type-2"
+                onClick={handlePayment}
+              >
+                <span>Đặt mua</span>
               </Button>
-
             </div>
           </div>
         </div>

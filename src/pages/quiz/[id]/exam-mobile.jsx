@@ -235,6 +235,7 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
     toggleShowModal(true);
   };
 
+
   const handleSubmit = () => {
     const totalTime = timerRef.current?.getTotalTime() || 0;
     const quizData = {

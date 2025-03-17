@@ -185,14 +185,20 @@ const showWidgets = (pathName) => {
 };
 
 function App({ Component, ...rest }) {
+  
   const { store, props } = wrapper.useWrappedStore(rest);
   const router = useRouter();
+  const screenSize = useScreenSize();
+  // const isMobile = screenSize?.isSmallerThan?.md || false;
+
   const isHomePage = router.pathname === '/';
   const isAboutUsPage = router.pathname === '/about-us';
+  const isPaymentPage = router.pathname === '/payment' ||
+                        router.pathname.startsWith('/payment/payment-detail');
   const isCoursePageMobile = router.pathname.startsWith('/courses/') && 
                       (router.pathname.endsWith('/exam-mobile') || router.pathname.endsWith('/result')) ||
                       (router.pathname.startsWith('/quiz/') && 
-                      (router.pathname.endsWith('/exam-mobile')));
+                      (router.pathname.endsWith('/exam-mobile') || router.pathname.endsWith('/result')));
   const isCoursePageNotFooter = router.pathname.startsWith('/courses/') && 
                       (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-mobile')) ||
                       (router.pathname.startsWith('/quiz/') && 
@@ -230,7 +236,8 @@ function App({ Component, ...rest }) {
         <CustomProvider>
           <IconContext.Provider value={{ className: "rs-icon" }}>
             <div className="app-container">
-              {isCoursePageMobile ? null : (
+              {/* {isCoursePageMobile || (isPaymentPage && isMobile) ? null : ( */}
+              {isCoursePageMobile || isPaymentPage ? null : (
                 <PrivateRoute condition={showNav}>
                   <NavigationBar />
                 </PrivateRoute>
