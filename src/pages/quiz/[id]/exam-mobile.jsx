@@ -535,57 +535,52 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
               </div>
             )}
 
-         
-            {/* Collapsed state - show only the toggle button */}
+            {/* Collapsed state - show toggle button inline with audio player */}
             {isNavCollapsed && (
-              <div
-                className="w-100 d-flex justify-content-end"
-                style={{
-                  padding: "3px",
-                  marginBottom: "5px"
-                }}
-              >
-                <div 
-                  onClick={toggleNavigation}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "40px",
-                    height: "40px",
-                    color: "white",
-                    cursor: "pointer",
-                    backgroundColor: "#02B150",
-                    borderRadius: "50%",
-                    border: "1px solid rgba(255,255,255,0.5)",
-                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
-                  }}
-                >
-                  <BiChevronDown size={24} />
-                </div>
+              <div className="w-100">
+                <Row className="align-items-center">
+                  {/* Audio Player - 90% width */}
+                  <Col xs={21}>
+                    {quizInfo?.audio && (
+                      <div className="my-2">
+                        <CustomAudioPlayer src={quizInfo.audio} />
+                      </div>
+                    )}
+                  </Col>
+                  
+                  {/* Expand button - 10% width */}
+                  <Col xs={3} className="d-flex">
+                    <div 
+                      onClick={toggleNavigation}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: "40px",
+                        height: "40px",
+                        color: "white",
+                        marginTop: "10px",
+                        cursor: "pointer",
+                        backgroundColor: "#02B150",
+                        borderRadius: "50%",
+                        border: "1px solid rgba(255,255,255,0.5)",
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
+                      }}
+                    >
+                      <BiChevronDown size={24} />
+                    </div>
+                  </Col>
+                </Row>
+              </div>
+            )}
+            
+            {/* Only show audio player in expanded state */}
+            {!isNavCollapsed && quizInfo?.audio && (
+              <div className="mt-2 mb-2">
+                <CustomAudioPlayer src={quizInfo.audio} />
               </div>
             )}
 
-            {quizInfo?.audio && (
-              <div className="mt-2 mb-2">
-                {/* <audio 
-                  controls 
-                  className="w-100" 
-                  key={`audio-${quizInfo.id}`}
-                  style={{
-                    backgroundColor: "white", 
-                    borderRadius: "8px", 
-                    padding: "5px"
-                  }}
-                >
-                  <source src={quizInfo.audio} type="audio/mpeg" />
-                  Your browser does not support the audio element.
-                </audio> */}
-                
-                <CustomAudioPlayer src={quizInfo.audio}></CustomAudioPlayer>
-                {/* Add custom styling for audio controls */}
-              </div>
-            )}  
           </Col>
 
           {/* Questions and Answers */}
