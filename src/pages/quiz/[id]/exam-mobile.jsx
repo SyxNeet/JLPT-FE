@@ -336,11 +336,11 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
         <Row className="mb-3">
           {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
-            <Panel className="p-2" style={{backgroundColor: "#02B150", borderRadius: "0 0 20px 20px"}}>
+            <div className="p-2" style={{backgroundColor: "#02B150", borderRadius: "0 0 20px 20px"}}>
               {/* Reorganized header with close button, timer and submit button in one row */}
               <Row className="align-items-center pb-3">
                 {/* Close button */}
-                <Col xs={4} className="d-flex align-items-center">
+                <Col xs={8} className="d-flex align-items-center">
                   <BiX
                     style={{
                       color: "white",
@@ -353,10 +353,10 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                 </Col>
                 
                 {/* Center - Timer - Enhanced centering */}
-                <Col xs={12} className="text-center d-flex flex-column align-items-center justify-content-center">
+                <Col xs={8} className="text-center d-flex flex-column align-items-center justify-content-center">
                   {!isPracticeMode ? (
                     <div className="w-100 text-center">
-                      <span className="" style={{color: "white", fontSize: "0.8rem"}}>Thời gian còn lại</span>
+                     <span className="" style={{ color: "white", fontSize: "18px" }}>Thời gian còn lại</span>
                       <div className="text-center">
                         <Timer
                           ref={timerRef}
@@ -385,8 +385,8 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                       backgroundColor: '#f44336',
                       color: 'white',
                       border: 'none',
-                      fontSize: '0.8rem',
-                      padding: '4px 8px'
+                      fontSize: "14px",
+                      padding: "8px 12px",
                     }}
                     size="xs"
                   >
@@ -397,9 +397,8 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
 
               {/* Progress bar - New addition */}
               <div className="mb-3">
-                <div style={{ color: "white", fontSize: "12px", marginBottom: "4px", display: "flex", justifyContent: "space-between" }}>
+                <div style={{ color: "white", fontSize: "16px", marginBottom: "4px", display: "flex", justifyContent: "space-between" }}>
                   <span>Hoàn thành {progress.answered}/{progress.total}</span>
-                  <span>{progress.percentage}%</span>
                 </div>
                 <div 
                   style={{
@@ -439,7 +438,7 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                   </Col>
                 ))}
               </Row> */}
-            </Panel>
+            </div>
           </Col>
 
           {/* Horizontal scrollable quiz navigation with toggle button */}

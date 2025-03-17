@@ -353,9 +353,9 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
               }}
             >
               {/* Reorganized layout: all elements in a single row */}
-              <Row className="pb-3 align-items-center">
+              <Row className="align-items-center">
                 {/* Close button */}
-                <Col xs={8}>
+                <Col xs={8} className="d-flex align-items-center justify-content-start">
                   <BiX
                     style={{
                       color: "white",
@@ -393,7 +393,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                   )}
                 </Col>
                 {/* "NỘP BÀI" button */}
-                <Col xs={8} className="d-flex justify-content-center">
+                <Col xs={8} className="d-flex align-items-end justify-content-end">
                   <Button
                     appearance="primary"
                     color="red"
@@ -403,12 +403,12 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                       backgroundColor: "#f44336",
                       color: "white",
                       border: "none",
-                      fontSize: "0.8rem",
-                      padding: "4px 8px",
+                      fontSize: "14px",
+                      padding: "8px 12px",
                     }}
                     size="xs"
                   >
-                    NỘP BÀI
+                    <b>Nộp bài</b>
                   </Button>
                 </Col>
               </Row>
