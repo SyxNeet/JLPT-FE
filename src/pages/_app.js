@@ -7,12 +7,12 @@ import { Provider } from "react-redux";
 import { appWithTranslation } from "next-i18next";
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
+import { useEffect, useState } from 'react';
 
 import NavigationBar from "@/components/Navigation/NavigationBar";
 import PrivateRoute from "@/components/PrivateRoute";
 import { wrapper } from "@/redux";
 import { setAuthState } from "@/redux/auth/authSlice";
-import { useEffect } from "react";
 import { getToken, getUser } from "@/utils/storageUtils";
 import { ScreenSizeProvider, useScreenSize } from "@/contexts/ScreenSizeContext";
 import Footer from "@/components/shared/Footer";
@@ -184,12 +184,9 @@ const showWidgets = (pathName) => {
   return !["/authen/sign-in", "/authen/sign-up"].includes(pathName);
 };
 
-function App({ Component, ...rest }) {
-  
-  const { store, props } = wrapper.useWrappedStore(rest);
+const AppContent = ({ Component, ...props }) => {
   const router = useRouter();
-  const screenSize = useScreenSize();
-  // const isMobile = screenSize?.isSmallerThan?.md || false;
+  const { isMobile } = useScreenSize();
 
   const isHomePage = router.pathname === '/';
   const isAboutUsPage = router.pathname === '/about-us';
@@ -210,6 +207,33 @@ function App({ Component, ...rest }) {
                         (router.pathname.startsWith('/quiz/') && 
                         (router.pathname.endsWith('/exam')));
 
+  return (
+    <div className="app-container">
+      {isCoursePageMobile || (isPaymentPage && isMobile) ? null : (
+        <PrivateRoute condition={showNav}>
+          <NavigationBar />
+        </PrivateRoute>
+      )}
+      <main
+        className={`content-container ${isProfilePage ? "profile-page" : ""}`}
+      >
+        <Component {...props.pageProps} />
+      </main>
+      {isCoursePageNotFooter ? null : (
+        <Footer isHomePage={isHomePage} isAboutUsPage={isAboutUsPage} />
+      )}
+      {/* <PrivateRoute condition={showNav}> */}
+      {/* <FacebookChatPlugin /> */}
+      {/* </PrivateRoute> */}
+    </div>
+  );
+}
+
+function App({ Component, ...rest }) {
+  const router = useRouter();
+  
+  const { store, props } = wrapper.useWrappedStore(rest);
+  
   useEffect(() => {
     // add Google Analytics
     ReactGA.initialize('G-4NYJ7TMFSP'); // Replace with your Measurement ID
@@ -235,25 +259,8 @@ function App({ Component, ...rest }) {
       <ScreenSizeProvider>
         <CustomProvider>
           <IconContext.Provider value={{ className: "rs-icon" }}>
-            <div className="app-container">
-              {/* {isCoursePageMobile || (isPaymentPage && isMobile) ? null : ( */}
-              {isCoursePageMobile || isPaymentPage ? null : (
-                <PrivateRoute condition={showNav}>
-                  <NavigationBar />
-                </PrivateRoute>
-              )}
-              <main
-                className={`content-container ${isProfilePage ? "profile-page" : ""}`}
-              >
-                <Component {...props.pageProps} />
-              </main>
-              {isCoursePageNotFooter ? null : (
-                <Footer isHomePage={isHomePage} isAboutUsPage={isAboutUsPage} />
-              )}
-              {/* <PrivateRoute condition={showNav}> */}
-              {/* <FacebookChatPlugin /> */}
-              {/* </PrivateRoute> */}
-            </div>
+            <AppContent Component={Component} {...props} />
+            
           </IconContext.Provider>
         </CustomProvider>
 
