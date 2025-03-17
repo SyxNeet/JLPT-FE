@@ -419,18 +419,26 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   };
 
   const [showFurigana, setShowFurigana] = useState(false); // Add state for furigana visibility
+  const screenSize = useScreenSize();
+  const isIPad = screenSize.width >= 768 && screenSize.width <= 1200;
 
   const renderExamContent = () => {
     return (
       <div className="">
         {/* ...rest of the content... */}
         <Row style={{ display: "flex", alignItems: "stretch" }}>
-        <Col xs={24} xl={6} style={{ background: "rgba(204, 239, 220, 1)", minHeight: "auto" }}></Col>
-          <Col xs={24} xl={12}>
-            <div
-              className=" rounded-4 p-4 "
-              style={{ background: "#fff" }}
-            >
+          {isDesktop ? (
+            <Col
+              xs={24}
+              xl={6}
+              style={{
+                background: "rgba(204, 239, 220, 1)",
+                minHeight: "auto",
+              }}
+            ></Col>
+          ) : null}
+          <Col xs={12} xl={12}>
+            <div className=" rounded-4 p-4 " style={{ background: "#fff" }}>
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
                   <Question
@@ -443,10 +451,11 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                 ))}
             </div>
           </Col>
-          <NoSSR >
-            {isDesktop ? (
+          <NoSSR>
+            {isIPad || isDesktop ? (
               <Col
-                xl={6}
+                xs={12}
+                xl={isIPad ? 12 : 6}
                 style={{
                   position: "fixed", // This makes it fixed at the right
                   top: "56px", // Start from top with some spacing

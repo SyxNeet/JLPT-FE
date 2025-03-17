@@ -189,16 +189,20 @@ function App({ Component, ...rest }) {
   const router = useRouter();
   const isHomePage = router.pathname === '/';
   const isAboutUsPage = router.pathname === '/about-us';
-  const isCoursePage = router.pathname.startsWith('/courses/') && 
-                      (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-result') || router.pathname.endsWith('/exam-mobile')) ||
+  const isCoursePageMobile = router.pathname.startsWith('/courses/') && 
+                      (router.pathname.endsWith('/exam-mobile') || router.pathname.endsWith('/result')) ||
                       (router.pathname.startsWith('/quiz/') && 
-                      (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-result') || router.pathname.endsWith('/exam-mobile')));
+                      (router.pathname.endsWith('/exam-mobile')));
+  const isCoursePageNotFooter = router.pathname.startsWith('/courses/') && 
+                      (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-mobile')) ||
+                      (router.pathname.startsWith('/quiz/') && 
+                      (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-mobile')));
   const isProfilePage = router.pathname === '/profile' || 
                         router.pathname === '/courses' || 
                         (router.pathname.startsWith('/courses/') && 
-                        (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-result'))) ||
+                        (router.pathname.endsWith('/exam'))) ||
                         (router.pathname.startsWith('/quiz/') && 
-                        (router.pathname.endsWith('/exam') || router.pathname.endsWith('/exam-result')));
+                        (router.pathname.endsWith('/exam')));
 
   useEffect(() => {
     // add Google Analytics
@@ -226,7 +230,7 @@ function App({ Component, ...rest }) {
         <CustomProvider>
           <IconContext.Provider value={{ className: "rs-icon" }}>
             <div className="app-container">
-              {isCoursePage ? null : (
+              {isCoursePageMobile ? null : (
                 <PrivateRoute condition={showNav}>
                   <NavigationBar />
                 </PrivateRoute>
@@ -236,7 +240,7 @@ function App({ Component, ...rest }) {
               >
                 <Component {...props.pageProps} />
               </main>
-              {isCoursePage ? null : (
+              {isCoursePageNotFooter ? null : (
                 <Footer isHomePage={isHomePage} isAboutUsPage={isAboutUsPage} />
               )}
               {/* <PrivateRoute condition={showNav}> */}
