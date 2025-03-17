@@ -27,6 +27,10 @@
   background: #CCEFDC;
   border: 2px solid #00B14F;
   border-radius: 30px;
+  @media (max-width: 768px){
+    background: rgba(173, 250, 208, 1);
+    border: none;
+  }
 }
 
 .container-payment{
@@ -58,9 +62,6 @@
 }
 
 
-
-
-
 .card-payment-1{
   // background: #fff;
   border-radius: 30px;
@@ -78,19 +79,28 @@
     letter-spacing: 0%;
     text-align: center;
     color: #3E67D6;
-    -webkit-text-stroke: 0.5px rgba(255, 255, 255, 1);
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 1);
 
     @media (max-width: 768px){
-      line-height: 54.88px;
+      line-height: unset;
+      padding-bottom: unset;
+      font-size: 24px;
+      text-align: end;
     }
   }
   .text-date{
     line-height: 71px;
     @media (max-width: 768px){
       line-height: unset;
+      margin-bottom: unset;
+      font-size: 12px;
     }
   }
-
+  @media (max-width: 768px){
+    background: rgba(62, 103, 214, 0.2);
+    border: 2px solid rgba(62, 103, 214, 1);
+    height: 60px;
+  }
 }
 .card-payment-2{
   border-radius: 30px;
@@ -108,17 +118,28 @@
     letter-spacing: 0%;
     text-align: center;
     color: rgba(0, 177, 79, 1);
-    -webkit-text-stroke: 0.5px rgba(255, 255, 255, 1);
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 1);
 
     @media (max-width: 768px){
-      line-height: 54.88px;
+      line-height: unset;
+      padding-bottom: unset;
+      font-size: 24px;
+
     }
   }
   .text-date{
     line-height: 71px;
     @media (max-width: 768px){
       line-height: unset;
+      margin-bottom: unset;
+      font-size: 12px;
+
     }
+  }
+  @media (max-width: 768px){
+    background: rgba(0, 177, 79, 0.2);
+    border: 2px solid rgba(0, 177, 79, 1);
+    height: 60px;
   }
 }
 
@@ -138,17 +159,28 @@
     letter-spacing: 0%;
     text-align: center;
     color: rgba(255, 190, 0, 1);
-    -webkit-text-stroke: 0.5px rgba(255, 255, 255, 1);
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 1);
 
     @media (max-width: 768px){
-      line-height: 54.88px;
+      line-height: unset;
+      padding-bottom: unset;
+      font-size: 24px;
+
     }
   }
   .text-date{
     line-height: 71px;
     @media (max-width: 768px){
       line-height: unset;
+      margin-bottom: unset;
+      font-size: 12px;
+
     }
+  }
+  @media (max-width: 768px){
+    background: rgba(255, 190, 0, 0.2);
+    border: 2px solid rgba(255, 190, 0, 1);
+    height: 60px;
   }
 }
 .banner-image{
@@ -173,6 +205,9 @@
 }
 
 @media (max-width: 768px) {
+  .text-align-end-1{
+    text-align: end;
+  }
   .banner-image{
     width: 400px;
     box-shadow: 0px 0px 5px 5px rgba(0, 0, 0, 0.25);
@@ -215,35 +250,31 @@
   }
   .text-name{
     font-weight: 700;
-    font-size: 24px;
-    line-height: 28.13px;
+    font-size: 20px;
     letter-spacing: 0%;
+    margin-bottom: unset;
   }
   .text-date{
     font-weight: 400;
     font-size: 12px;
-    line-height: 14.06px;
     letter-spacing: 0%;
     text-align: center;
   }
   .text-price-1{
     font-weight: 700;
     font-size: 24px;
-    line-height: 28.13px;
     letter-spacing: 0%;
-    text-align: center;
+    text-align: end;
   }
   .text-price-2{
     font-weight: 700;
     font-size: 24px;
-    line-height: 28.13px;
     letter-spacing: 0%;
     text-align: center;
   }
   .text-price-3{
     font-weight: 700;
     font-size: 24px;
-    line-height: 28.13px;
     letter-spacing: 0%;
     text-align: center;
   }
