@@ -64,6 +64,25 @@ function QuizNavigation({
         "d-flex flex-wrap gap-2 justify-content-start",
         className
       )}
+      style={{
+        maxHeight: '200px', // Approximately 5 rows of buttons
+        overflowY: 'auto',
+        padding: '10px',
+        // Add custom scrollbar styling
+        scrollbarWidth: 'thin',
+        scrollbarColor: '#888 #f1f1f1',
+        '&::-webkit-scrollbar': {
+          width: '8px'
+        },
+        '&::-webkit-scrollbar-track': {
+          background: '#f1f1f1',
+          borderRadius: '4px'
+        },
+        '&::-webkit-scrollbar-thumb': {
+          background: '#888',
+          borderRadius: '4px'
+        }
+      }}
     >
       {quizList.map((item, index) => (
         <ConditionalWrapper

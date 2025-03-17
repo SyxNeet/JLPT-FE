@@ -25,6 +25,9 @@ import Image from "next/image";
 import { useRouter } from 'next/router';
 import CustomModal from "@/components/common/CustomModal";
 import quizService from "@/services/quizService";
+import { useScreenSize } from "@/contexts/ScreenSizeContext";
+import { useBodyClass } from "@/hooks/useBodyClass";
+import { BiHome } from "react-icons/bi";
 
 const breadcrumbs = [
   {
@@ -135,136 +138,136 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
   };
 
   // Updated Analysis Table Component with better borders
-const KnowledgeAnalysisTable = ({ data }) => {
-  if (!data) return null;
-  
-  // Prepare data for display with rowspans
-  const tableData = [];
-  let totalRows = 0;
-  
-  // Process the data to create flat structure with rowspan information
-  data.forEach(section => {
-    console.log("section", section);
-    if (section.analyzeReport && section.analyzeReport.length > 0) {
-      const rowspan = section.analyzeReport.length;
-      
-      section.analyzeReport.forEach((report, idx) => {
-        tableData.push({
-          ...report,
-          totalTime: Math.floor(section.totalTime/60),
-          duration: section.quiz.duration,
-          totalQuestion: section.quiz.questionCount,
-          quizTitle: section.quiz.title,
-          isFirstInSection: idx === 0,
-          rowspan: idx === 0 ? rowspan : 0, // Only first row gets rowspan
-        });
-      });
-      
-      totalRows += rowspan;
-    } else {
-      // Even if no reports, add the section
-      tableData.push({
-        quizTitle: section.quiz.title,
-        isFirstInSection: true,
-        rowspan: 1,
-        group: "-",
-        totalTime: 0,
-        duration: 0,
-        score: 0,
-        totalCorrectAnswer: 0,
-        totalSkipAnswer: 0,
-        totalQuestion: section.quiz.questionCount,
-      });
-      
-      totalRows += 1;
-    }
-  });
-  
-  return (
-    <div className="d-flex justify-content-center mt-4">
-      <Card width={800}>   
-        <table className="table analysis-table">
-          <thead>
-            <tr>
-              <th style={{ width: '10%' }}>Phần thi</th>
-              <th style={{ width: '30%' }}>Mondai</th>
-              <th style={{ width: '10%' }}>Điểm số</th>
-              <th style={{ width: '10%' }}>Số câu đúng</th>
-              <th style={{ width: '10%' }}>Số câu bỏ</th>
-              <th style={{ width: '10%' }}>Tổng thời gian(phút)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tableData.map((row, idx) => (
-              <tr key={`row-${idx}`}>
-                {/* Only show quiz title for the first row in each section */}
-                {row.isFirstInSection && (
-                  <td rowSpan={row.rowspan} className="align-middle section-cell">
-                    <strong>{row.quizTitle}</strong>
-                  </td>
-                )}
-                <td>{row.group}</td>
-                <td className="text-center">{row.score}</td>
-                <td className="text-center">{row.totalCorrectAnswer}/{row.totalQuestion}</td>
-                <td className="text-center">{row.totalSkipAnswer}</td>
-                {row.isFirstInSection && (
-                <td rowSpan={row.rowspan} className="align-middle section-cell">
-                  {row.totalTime}/{row.duration}
-                </td>)}
-              </tr>
-            ))}
-            
-            {/* If there's no data, show a message */}
-            {tableData.length === 0 && (
-              <tr>
-                <td colSpan={5} className="text-center py-3">
-                  Không có dữ liệu phân tích
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+  const KnowledgeAnalysisTable = ({ data }) => {
+    if (!data) return null;
+    
+    // Prepare data for display with rowspans
+    const tableData = [];
+    let totalRows = 0;
+    
+    // Process the data to create flat structure with rowspan information
+    data.forEach(section => {
+      console.log("section", section);
+      if (section.analyzeReport && section.analyzeReport.length > 0) {
+        const rowspan = section.analyzeReport.length;
         
-        {/* Enhanced CSS for table borders */}
-        <style jsx global>{`
-          .analysis-table {
-            width: 100%;
-            border-collapse: collapse;
-            border: 2px solid #ddd;
-          }
-          .analysis-table th, 
-          .analysis-table td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: center;
-          }
-          .analysis-table th {
-            background-color: #f2f2f2;
-            font-weight: bold;
-            text-align: center;
-            border-bottom: 2px solid #ddd;
-          }
-          .analysis-table tr:nth-child(even) {
-            background-color: #f9f9f9;
-          }
-          .analysis-table tr:hover {
-            background-color: #f5f5f5;
-          }
-          .align-middle {
-            vertical-align: middle;
-          }
-          .section-cell {
-            background-color: #e9f7f0;
-            border-right: 2px solid #ddd;
-          }
-          .text-center {
-            text-align: center;
-          }
-        `}</style>
-      </Card>
-    </div>
-  );
-};
+        section.analyzeReport.forEach((report, idx) => {
+          tableData.push({
+            ...report,
+            totalTime: Math.floor(section.totalTime/60),
+            duration: section.quiz.duration,
+            totalQuestion: section.quiz.questionCount,
+            quizTitle: section.quiz.title,
+            isFirstInSection: idx === 0,
+            rowspan: idx === 0 ? rowspan : 0, // Only first row gets rowspan
+          });
+        });
+        
+        totalRows += rowspan;
+      } else {
+        // Even if no reports, add the section
+        tableData.push({
+          quizTitle: section.quiz.title,
+          isFirstInSection: true,
+          rowspan: 1,
+          group: "-",
+          totalTime: 0,
+          duration: 0,
+          score: 0,
+          totalCorrectAnswer: 0,
+          totalSkipAnswer: 0,
+          totalQuestion: section.quiz.questionCount,
+        });
+        
+        totalRows += 1;
+      }
+    });
+    
+    return (
+      <div className="d-flex justify-content-center mt-4">
+        <Card width={800}>   
+          <table className="table analysis-table">
+            <thead>
+              <tr>
+                <th style={{ width: '10%' }}>Phần thi</th>
+                <th style={{ width: '30%' }}>Mondai</th>
+                <th style={{ width: '10%' }}>Điểm số</th>
+                <th style={{ width: '10%' }}>Số câu đúng</th>
+                <th style={{ width: '10%' }}>Số câu bỏ</th>
+                <th style={{ width: '10%' }}>Tổng thời gian(phút)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tableData.map((row, idx) => (
+                <tr key={`row-${idx}`}>
+                  {/* Only show quiz title for the first row in each section */}
+                  {row.isFirstInSection && (
+                    <td rowSpan={row.rowspan} className="align-middle section-cell">
+                      <strong>{row.quizTitle}</strong>
+                    </td>
+                  )}
+                  <td>{row.group}</td>
+                  <td className="text-center">{row.score}</td>
+                  <td className="text-center">{row.totalCorrectAnswer}/{row.totalQuestion}</td>
+                  <td className="text-center">{row.totalSkipAnswer}</td>
+                  {row.isFirstInSection && (
+                  <td rowSpan={row.rowspan} className="align-middle section-cell">
+                    {row.totalTime}/{row.duration}
+                  </td>)}
+                </tr>
+              ))}
+              
+              {/* If there's no data, show a message */}
+              {tableData.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="text-center py-3">
+                    Không có dữ liệu phân tích
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+          
+          {/* Enhanced CSS for table borders */}
+          <style jsx global>{`
+            .analysis-table {
+              width: 100%;
+              border-collapse: collapse;
+              border: 2px solid #ddd;
+            }
+            .analysis-table th, 
+            .analysis-table td {
+              border: 1px solid #ddd;
+              padding: 10px;
+              text-align: center;
+            }
+            .analysis-table th {
+              background-color: #f2f2f2;
+              font-weight: bold;
+              text-align: center;
+              border-bottom: 2px solid #ddd;
+            }
+            .analysis-table tr:nth-child(even) {
+              background-color: #f9f9f9;
+            }
+            .analysis-table tr:hover {
+              background-color: #f5f5f5;
+            }
+            .align-middle {
+              vertical-align: middle;
+            }
+            .section-cell {
+              background-color: #e9f7f0;
+              border-right: 2px solid #ddd;
+            }
+            .text-center {
+              text-align: center;
+            }
+          `}</style>
+        </Card>
+      </div>
+    );
+  };
 
   const ExamResultCard = ({ fullQuiz}) => {
     // Use actual data from fullQuiz instead of mock data
@@ -276,112 +279,171 @@ const KnowledgeAnalysisTable = ({ data }) => {
       return sum + (quiz.quiz_info?.total_score || 0);
     }, 0)
 
+    const handleReturnHome = () => {
+      router.push('/courses');
+    }
+
     return (
-      <div className="d-flex justify-content-center mt-4">
-        <div style={{ position: 'relative', width: '800px' }}>
-          {/* Absolutely positioned image */}
-          <div style={{
-            position: 'absolute',
-            top: '0px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 10
-          }}>
-            <Image
-              src="/images/result/congratulation.png"
-              width={300}
-              height={120}
-              alt="congratulation"
-            />
-          </div>
-          
-          <Card 
-            width={800} 
+      <>
+        <div className="button-return-home" onClick={handleReturnHome}>
+          <BiHome
             style={{
-              border: "14px solid #ccefdc", 
-              borderRadius: "30px",
-              marginTop: "60px" // Add space for the image
-            }} 
-            className="w-2/5 p-4 bg-white p-6"
-          >
-            {/* Header - removed the image from here */}
-            <div className="text-center" style={{ marginTop: "30px" }}> {/* Added marginTop for spacing */}
-              <h2 className="text-xl mt-2 text-green-700" style={{color: "green", fontWeight: 600}}>
-                Trình độ {fullQuiz?.course_info?.level} 
-              </h2>
-            </div>
-
-            {/* Candidate Info - updated to ensure single row with flex */}
-            <div className="d-flex justify-content-between mx-4 px-6 mt-3">
-              <div className="text-gray-700">
-                <span className="font-semibold">Họ và tên:</span> <b>{fullQuiz.user_info.name}</b>
-              </div>
-              <div className="text-gray-700">
-                <span className="font-semibold">Ngày tham gia:</span> <b>{fullQuiz.created_at}</b>
-              </div>
-            </div>
-
-            {/* Congratulations Message */}
-            <div className="my-4 italic text-justify fw-700" style={{color: "#00B14F", fontSize: "24px", textIndent: "50px"}}>
-              "Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được những điều cao hơn."
-            </div>
-
-            {/* Dynamic Score Table based on fullQuiz.detail_quizzes */}
-            <div className="mt-6 d-flex justify-content-center">
-              <table className=" border-collapse border border-gray-400" style={{width: "100%"}}>
-                <thead>
-                  <tr>
-                    <th colSpan={fullQuiz?.detail_quizzes?.length + 1 || 1} className="text-center bg-green-200 border border-gray-400 p-2">
-                      Điểm thành phần
-                    </th>
-                  </tr>
-                  <tr className="bg-green-100">
-                    {fullQuiz?.detail_quizzes?.map((quizSection, index) => (
-                      <th key={index} className="border border-gray-400 p-2 text-center">
-                        {quizSection.quiz_info.name || `Phần ${index + 1}`}
-                      </th>
-                    ))}
-                    <th className="border border-gray-400 p-2 text-center">Tổng điểm</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="text-center">
-                    {fullQuiz?.detail_quizzes?.map((quizSection, index) => {
-                      console.log("adslfh")
-                      console.log("quizSection", quizSection);
-                      const sectionScore = quizSection.score || 0;
-                      const maxScore = quizSection?.quiz_info?.total_score || 0;
-                      return (
-                        <td key={index} className="border border-gray-400 p-2">
-                          {sectionScore}/{maxScore}
-                        </td>
-                      );
-                    })}
-                    <td className="border border-gray-400 p-2 font-bold">
-                      {totalScore}/{totalPossibleScore}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            {/* Motivation Message */}
-            <div className="mt-4 text-justify italic fw-600" style={{fontSize: "18px"}}>
-             Tương đương cấp độ: {fullQuiz.result}
-            </div>
-            <div className="text-justify italic fw-300" style={{fontSize: "18px"}}>
-              <i>Khung Tham Chiếu Ngôn Ngữ Châu Âu (CEFR)</i>
-            </div>
-
-            {/* Footer */}
-            <div className="mt-4 d-flex justify-content-end text-gray-700 font-semibold">
-              <a href="https://khodethiJLPT.com" className="text-black hover:underline">
-                <b>khodethiJLPT.com</b>
-              </a>
-            </div>
-          </Card>
+              width: "40px",
+              height: "40px",
+              paddingBottom: "10px",
+            }}
+          />
+          <span style={{ fontSize: "24px", fontWeight: "700" }}>
+            Về trang chủ
+          </span>
         </div>
-      </div>
+        <div className="d-flex justify-content-center align-items-center flex-column">
+          {isMobile ? (
+            <>
+              <span
+                style={{ fontSize: "36px", fontWeight: "700", color: "#fff" }}
+              >
+                Chúc mừng!
+              </span>
+              <span
+                style={{ fontSize: "24px", fontWeight: "700", color: "#fff" }}
+              >
+                Bạn đã hoàn thành bài thi
+              </span>
+            </>
+          ) : null}
+          <div className="container-result">
+            {/* Absolutely positioned image */}
+            <div
+              style={{
+                position: "absolute",
+                top: `${isMobile ? "30px" : 0}`,
+                left: "50%",
+                transform: "translateX(-50%)",
+                zIndex: 10,
+              }}
+            >
+              <Image
+                src="/images/result/congratulation.png"
+                width={isMobile ? 250 : 300}
+                height={isMobile ? 87 : 120}
+                alt="congratulation"
+              />
+            </div>
+
+            <Card className="w-2/5 p-4 bg-white card-result">
+              {/* Header - removed the image from here */}
+              <div
+                className="text-center"
+                style={isMobile ? { marginTop: "55px" } : { marginTop: "30px" }}
+              >
+                {" "}
+                {/* Added marginTop for spacing */}
+                <span className="text-level-result">
+                  Trình độ {fullQuiz?.course_info?.level}
+                </span>
+              </div>
+
+              {/* Candidate Info - updated to ensure single row with flex */}
+              <div className="mx-4 px-6 mt-3 container-info-result">
+                <div className="text-gray-700">
+                  <span className="font-semibold">Họ và tên:</span>{" "}
+                  <b>{fullQuiz.user_info.name}</b>
+                </div>
+                <div className="text-gray-700">
+                  <span className="font-semibold">Ngày tham gia:</span>{" "}
+                  <b>{fullQuiz.created_at}</b>
+                </div>
+              </div>
+
+              {/* Congratulations Message */}
+              <div className="my-4 italic text-title-result">
+                "Chúc mừng bạn đã vượt qua kỳ thi! Đây là thành quả xứng đáng cho
+                những nỗ lực của bạn, nhưng hãy tiếp tục rèn luyện để đạt được
+                những điều cao hơn."
+              </div>
+
+              {/* Dynamic Score Table based on fullQuiz.detail_quizzes */}
+              <div className="mt-6 d-flex justify-content-center">
+                <table
+                  className=" border-collapse border border-black"
+                  style={{ width: "100%" }}
+                >
+                  <thead>
+                    <tr>
+                      <th
+                        colSpan={fullQuiz?.detail_quizzes?.length + 1 || 1}
+                        className="text-center bg-green-200 border border-black p-2"
+                      >
+                        Điểm thành phần
+                      </th>
+                    </tr>
+                    <tr className="bg-green-100">
+                      {fullQuiz?.detail_quizzes?.map((quizSection, index) => (
+                        <th
+                          key={index}
+                          className="border border-black p-2 text-center"
+                        >
+                          {quizSection.quiz_info.name || `Phần ${index + 1}`}
+                        </th>
+                      ))}
+                      <th className="border border-black p-2 text-center">
+                        Tổng điểm
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="text-center">
+                      {fullQuiz?.detail_quizzes?.map((quizSection, index) => {
+                        {
+                          /* console.log("adslfh"); */
+                        }
+                        {
+                          /* console.log("quizSection", quizSection); */
+                        }
+                        const sectionScore = quizSection.score || 0;
+                        const maxScore = quizSection?.quiz_info?.total_score || 0;
+                        return (
+                          <td key={index} className="border border-black p-2">
+                            {sectionScore}/{maxScore}
+                          </td>
+                        );
+                      })}
+                      <td className="border border-black p-2">
+                        {totalScore}/{totalPossibleScore}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Motivation Message */}
+              <div
+                className="mt-4 text-justify italic fw-600"
+                style={isMobile ? { fontSize: "16px" } : { fontSize: "18px" }}
+              >
+                Tương đương cấp độ: {fullQuiz.result}
+              </div>
+              <div
+                className="text-justify italic fw-300"
+                style={isMobile ? { fontSize: "16px" } : { fontSize: "18px" }}
+              >
+                <i>Khung Tham Chiếu Ngôn Ngữ Châu Âu (CEFR)</i>
+              </div>
+
+              {/* Footer */}
+              <div className="mt-4 d-flex justify-content-end text-balck font-semibold">
+                <a
+                  href="https://khodethiJLPT.com"
+                  className="text-black hover:underline"
+                >
+                  <b>khodethiJLPT.com</b>
+                </a>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </>
     );
   };
 
@@ -393,7 +455,12 @@ const KnowledgeAnalysisTable = ({ data }) => {
         </div>
       </PageContainer>
     );
-  }
+  };
+  const screenSize = useScreenSize();
+  const isMobile = screenSize.isSmallerThan.md;
+
+  useBodyClass(isMobile ? "background-result" : "");
+
 
   return (
     <PageContainer className="container full-height result-page-container" metaData={{ title: quizInfo?.name || "Exam Result" }}>
@@ -405,7 +472,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
       <ExamResultCard  fullQuiz={fullQuiz}/>
 
       {/* Action buttons below the result card */}
-      <div className="d-flex justify-content-center mt-4">
+      <div className="d-flex justify-content-center mt-4 pb-3">
         <ButtonToolbar >
           <div justified className="d-flex gap-3">
             <Button 
@@ -420,7 +487,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
               onClick={toggleAnalysisView}
               className="button-exam-2"
             >
-              <span>{showAnalysis ? "Ẩn phân tích" : "Phân tích kiến thức"}</span>
+              <span>{showAnalysis ? "Ẩn phân tích" : "Phân tích"}</span>
             </Button>
             <Button 
               appearance="primary" 
@@ -428,7 +495,7 @@ const KnowledgeAnalysisTable = ({ data }) => {
               className="button-exam-3"
               disabled={showAnalysis} // Disable when showing analysis
             >
-              <span>{showResults ? "Ẩn đáp án chi tiết" : "Hiện đáp án chi tiết"}</span>
+              <span>{showResults ? "Ẩn đáp án" : "Đáp án"}</span>
             </Button>
           </div>
         </ButtonToolbar>
@@ -437,8 +504,8 @@ const KnowledgeAnalysisTable = ({ data }) => {
       {/* Knowledge Analysis Section */}
       {showAnalysis && (
         isLoadingAnalysis ? (
-          <div className="d-flex justify-content-center mt-4">
-            <Card width={800}>
+          <div className="d-flex justify-content-center mt-4" style={isMobile ? {boxShadow: "rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;", border: "none"} : {}}>
+            <Card width={800} >
               <div className="text-center p-5">
                 <Loader size="md" content="Đang tải dữ liệu phân tích..." vertical />
               </div>

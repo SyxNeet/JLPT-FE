@@ -248,4 +248,23 @@
   width: 100%;
 }
 
+.button-return-home{
+  color: #fff;
+  width: max-content;
+  padding: 0 7px 0 0;
+  border-radius: 15px;
+  justify-content: center;
+  align-items: center;
+  @media (min-width: 992px){
+    color: rgba(0, 177, 79, 1);
+  }
+}
+
+.button-return-home:hover {
+  border: 2px solid #fff;
+  @media (min-width: 992px){
+    border: 2px solid rgba(0, 177, 79, 1);
+  }
+}
+
 

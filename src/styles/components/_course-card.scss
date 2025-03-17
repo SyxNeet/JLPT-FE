@@ -74,3 +74,58 @@
     }
   }
 }
+
+.container-result{
+  position: relative;
+  max-width: 800px;
+  width: 100%;
+}
+.card-result{
+  border: 14px solid #ccefdc;
+  border-radius: 30px;
+  margin-top: 30px;
+
+  @media (max-width: 992px){
+    border: none;
+    box-shadow: 0px 0px 5px 5px rgba(0, 0, 0, 0.3);
+
+  }
+}
+
+.text-title-result{
+  font-size: 24px;
+  font-weight: 700;
+  text-align: justify;
+  color: #00B14F;
+  text-indent: 50px;
+  @media (max-width: 992px){
+    font-size: 18px;
+    text-indent: 40px;
+  }
+  @media (max-width: 768px){
+    font-size: 16px;
+    text-indent: 30px;
+  }
+}
+
+.text-level-result{
+  font-size: 36px;
+  font-weight: 700;
+  text-align: justify;
+  color: rgba(0, 177, 79, 1);
+  @media (max-width: 992px){
+    font-size: 28px;
+  }
+  @media (max-width: 768px){
+    font-size: 24px;
+  }
+}
+
+.container-info-result{
+  display: flex;
+  justify-content: space-between;
+  @media (max-width: 992px){
+    flex-direction: column;
+  }
+}
+

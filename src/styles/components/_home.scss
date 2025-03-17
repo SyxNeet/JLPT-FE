@@ -63,7 +63,10 @@ ins {
     font-size: 24px !important;
     font-weight: 400 !important;
     color: #000000 !important;
-    @media (max-width: 599px){
+    @media (max-width: 992px){
+      font-size: 22px !important;
+    }
+    @media (max-width: 640px){
       font-size: 20px !important;
     }
     @media (max-width: 530px){
@@ -109,11 +112,11 @@ ins {
     line-height: 60.2px;
     letter-spacing: 0%;
     color: white;
+    @media (max-width: 992px) {
+      font-size: 38px; // smaller size for mobile
+    }
     @media (max-width: 768px) {
       font-size: 32px; // smaller size for tablets
-    }
-    @media (max-width: 576px) {
-      font-size: 32px; // smaller size for mobile
     }
   }
   .intro-text-medium {
@@ -122,11 +125,11 @@ ins {
     line-height: 52.2px;
     letter-spacing: 0%;
     color: white;
+    @media (max-width: 992px) {
+      font-size: 24px; // smaller size for mobile
+    }
     @media (max-width: 768px) {
       font-size: 23px; // smaller size for tablets
-    }
-    @media (max-width: 576px) {
-      font-size: 23px; // smaller size for mobile
     }
   }
   .intro-text-small {
@@ -135,11 +138,11 @@ ins {
     line-height: 31.64px;
     letter-spacing: 0%;
     color: white;
+    @media (max-width: 992px) {
+      font-size: 15px; // smaller size for mobile
+    }
     @media (max-width: 768px) {
       font-size: 16px; // smaller size for tablets
-    }
-    @media (max-width: 576px) {
-      font-size: 16px; // smaller size for mobile
     }
   }
 }
@@ -169,6 +172,8 @@ ins {
   font-size: 30px;
   width: 350px;
   height: 70px;
+  transition: all 0.5s;
+  -webkit-transition: all 0.5s;
   background: linear-gradient(269.99deg, #4A77F1 0.01%, #426DE1 50%, #4A77F1 99.99%);
   @media (max-width: 768px) {
     width: 350px; // smaller size for tablets
@@ -214,6 +219,20 @@ ins {
       height: 40px;
     }
   }
+}
+
+.custom-button:hover {
+  background-color: #3d94cf;
+  box-shadow: 0 0 20px #6fc5ff50;
+  transform: scale(1.1);
+}
+
+.custom-button:active {
+  background-color: #6fc5ff;
+  transition: all 0.25s;
+  -webkit-transition: all 0.25s;
+  box-shadow: none;
+  transform: scale(0.98);
 }
 
 .trending-category-section {
@@ -342,6 +361,10 @@ ins {
   background-color: #CCEFDCE5 !important;
 }
 
+.background-result{
+  background-color: rgba(0, 177, 79, 1);
+}
+
 /* Mặc định header trong suốt */
 .header-transparent {
   background-color: transparent !important;
@@ -467,8 +490,9 @@ ins {
 }
 
 .button-exam-1{
-  background: rgba(255, 255, 255, 1) !important; 
+  background: rgba(255, 255, 255, 1); 
   margin-top: 20px;
+  max-width: 250px;
   width: 250px;
   height: 50px;
   border-radius: 15px;
@@ -480,7 +504,23 @@ ins {
     letter-spacing: 0%;
     text-align: center;
     color: rgba(0, 177, 79, 1);
+  }
+  @media (max-width: 992px){
+    width: 200px;
+    border: 2px solid #fff;
+    background: rgba(0, 177, 79, 1) ;
+    span{
+      color: #fff;
+    }
   } 
+  @media (max-width: 768px){
+    width: 150px;
+    border: 2px solid #fff;
+    background: rgba(0, 177, 79, 1);
+    span{
+      color: #fff;
+    }
+  }
 }
 
 .button-exam-2{
@@ -497,11 +537,17 @@ ins {
     letter-spacing: 0%;
     text-align: center;
     color: white;
+  }
+  @media (max-width: 992px){
+    width: 200px;
   } 
+  @media (max-width: 768px){
+    width: 150px;
+  }
 }
 
 .button-exam-3{
-  background: rgba(0, 177, 79, 1) !important; 
+  background: rgba(0, 177, 79, 1); 
   margin-top: 20px;
   width: 250px;
   height: 50px;
@@ -515,16 +561,50 @@ ins {
     text-align: center;
     color: white;
   } 
+  @media (max-width: 992px){
+    width: 200px;
+    border: 2px solid #fff;
+    background: #fff;
+    span{
+      color: rgba(0, 177, 79, 1);
+    }
+  }
+  @media (max-width: 768px){
+    width: 150px;
+    border: 2px solid #fff;
+    background: #fff;
+    span{
+      color: rgba(0, 177, 79, 1);
+    }
+  }
 }
 
 .button-exam-1:hover{
   background: rgb(201, 233, 215) !important; 
+  @media (max-width: 992px){
+    background: rgb(10, 147, 71) !important;
+  } 
+}
+.button-exam-1:active{
+  background: rgb(201, 233, 215) !important; 
+  @media (max-width: 992px){
+    background: rgb(10, 147, 71) !important;
+  } 
 }
 .button-exam-2:hover{
   background: #5477d8 !important; 
 }
 .button-exam-3:hover{
-  background: rgb(10, 147, 71) !important; 
+  background: rgb(10, 147, 71) !important;
+  @media (max-width: 992px){
+    background: rgb(201, 233, 215) !important; 
+  } 
+}
+.button-exam-3:active{
+  background: rgb(10, 147, 71) !important;
+  @media (max-width: 992px){
+    background: rgb(201, 233, 215) !important; 
+  } 
 }
 
 .marquee {
