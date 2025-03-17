@@ -55,7 +55,7 @@ import { combineListLocales, localeItems } from "@/config/localeConfig";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import useLocale from "@/hooks/useLocale";
 import { authService } from "@/services";
-import { BiX } from "react-icons/bi";
+import { BiX, BiChevronDown, BiChevronUp } from "react-icons/bi"; // Add BiChevronDown and BiChevronUp icons
 
 const breadcrumbs = [
   {
@@ -141,6 +141,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
     content: "",
   });
   const [isSubmittingAll, setIsSubmittingAll] = useState(false);
+  const [isNavCollapsed, setIsNavCollapsed] = useState(false); // Add state for navigation visibility
   const timerRef = useRef(null);
 
   let { examMode, isSubmitted, quizResultId, attendCourseId, activeSection } = useSelector(
@@ -311,6 +312,11 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
     }
   };
 
+  // Toggle navigation visibility
+  const toggleNavigation = () => {
+    setIsNavCollapsed(!isNavCollapsed);
+  };
+
   const renderExamContent = () => {
     return (
       <div className="">
@@ -436,85 +442,140 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
             </Panel>
           </Col>
 
-          {/* Horizontal scrollable quiz navigation */}
+          {/* Horizontal scrollable quiz navigation with toggle button */}
           <Col xs={24} className="mb-3">
-            <div
-              bordered
-              className="w-100"
-              style={{
-                backgroundColor: "#02B150",
-                padding: "3px", // Remove padding from Panel
-                borderRadius: "0 0 10px 10px",
-              }}
-            >
-              <div className="d-flex flex-column">
-                {/* Hide the heading "Câu hỏi x/y" */}
+            {!isNavCollapsed && (
+              <div
+                className="w-100"
+                style={{
+                  backgroundColor: "#02B150",
+                  padding: "3px",
+                  borderRadius: "0 0 10px 10px",
+                  overflow: "hidden",
+                  position: "relative" // Ensure relative positioning for absolute children
+                }}
+              >
+                {/* Collapse button - always visible at the right edge */}
+                <div 
+                  onClick={toggleNavigation}
+                  style={{
+                    position: "absolute",
+                    right: "8px",
+                    top: "8px",
+                    zIndex: 100,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "36px",
+                    height: "36px",
+                    color: "white",
+                    cursor: "pointer",
+                    backgroundColor: "rgba(255,255,255,0.2)",
+                    borderRadius: "50%",
+                    border: "1px solid rgba(255,255,255,0.5)",
+                  }}
+                >
+                  <BiChevronUp size={24} />
+                </div>
+                
+                <div className="d-flex flex-column">
+                  {/* Horizontal scrollable navigation - with padding for collapse button */}
+                  <div
+                    style={{
+                      display: "flex",
+                      overflowX: "auto",
+                      whiteSpace: "nowrap",
+                      padding: "0 0 5px 0",
+                      margin: 0,
+                      paddingRight: "50px", // Add padding to avoid content being hidden under collapse button
+                      WebkitOverflowScrolling: "touch",
+                      scrollbarWidth: "none",
+                      msOverflowStyle: "none",
+                    }}
+                    className="mb-0"
+                  >
+                    {/* Hide scrollbar for Chrome/Safari */}
+                    <style jsx>{`
+                      div::-webkit-scrollbar {
+                        display: none;
+                      }
+                    `}</style>
 
-                {/* Horizontal scrollable navigation */}
-                <div
+                    {quizList.map((quiz, index) => (
+                      <div
+                        key={index}
+                        onClick={() => updateActiveQuizIndex(index)}
+                        className="text-center"
+                        style={{
+                          display: "inline-block",
+                          minWidth: "40px",
+                          height: "40px",
+                          lineHeight: "35px",
+                          borderRadius: "5px",
+                          margin: "4px",
+                          backgroundColor:
+                            activeQuizIndex === index ? "white" : "transparent",
+                          color: activeQuizIndex === index ? "#02B150" : "white",
+                          cursor: "pointer",
+                          fontWeight: "bold",
+                          border:
+                            quiz.selected_answer !== undefined
+                              ? "2px solid white"
+                              : activeQuizIndex === index
+                                ? "2px solid white"
+                                : "1px solid rgba(255, 255, 255, 0.6)",
+                        }}
+                      >
+                        {index + 1}
+                      </div>
+                    ))}
+                    
+                    {/* Remove the toggle button from the scroll area */}
+                  </div>
+
+                  {quizInfo?.audio && (
+                    <audio
+                      controls
+                      className="w-100"
+                      key={`audio-${activeSection}-${quizInfo.id}`}
+                    >
+                      <source src={quizInfo.audio} type="audio/mpeg" />
+                      Your browser does not support the audio element.
+                    </audio>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Collapsed state - show only the toggle button */}
+            {isNavCollapsed && (
+              <div
+                className="w-100 d-flex justify-content-end"
+                style={{
+                  padding: "3px",
+                  marginBottom: "5px"
+                }}
+              >
+                <div 
+                  onClick={toggleNavigation}
                   style={{
                     display: "flex",
-                    overflowX: "auto",
-                    whiteSpace: "nowrap",
-                    padding: 0, // Remove padding
-                    margin: 0, // Remove margin
-                    WebkitOverflowScrolling: "touch",
-                    scrollbarWidth: "none",
-                    msOverflowStyle: "none",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "40px",
+                    height: "40px",
+                    color: "white",
+                    cursor: "pointer",
+                    backgroundColor: "#02B150",
+                    borderRadius: "50%",
+                    border: "1px solid rgba(255,255,255,0.5)",
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
                   }}
-                  className="mb-0" // Remove bottom margin
                 >
-                  {/* Hide scrollbar for Chrome/Safari */}
-                  <style jsx>{`
-                    div::-webkit-scrollbar {
-                      display: none;
-                    }
-                  `}</style>
-
-                  {quizList.map((quiz, index) => (
-                    <div
-                      key={index}
-                      onClick={() => updateActiveQuizIndex(index)}
-                      className="text-center" // Remove margin classes
-                      style={{
-                        display: "inline-block",
-                        minWidth: "40px",
-                        height: "40px",
-                        lineHeight: "35px",
-                        borderRadius: "5px",
-                        margin: "4px", // Add a small margin between buttons instead of padding
-                        backgroundColor:
-                          activeQuizIndex === index ? "white" : "transparent",
-                        color: activeQuizIndex === index ? "#02B150" : "white",
-                        cursor: "pointer",
-                        fontWeight: "bold",
-                        border:
-                          quiz.selected_answer !== undefined
-                            ? "2px solid white"
-                            : activeQuizIndex === index
-                              ? "2px solid white"
-                              : "1px solid rgba(255, 255, 255, 0.6)",
-                      }}
-                    >
-                      {index + 1}
-                    </div>
-                  ))}
+                  <BiChevronDown size={24} />
                 </div>
-
-                {quizInfo?.audio && (
-                  <audio
-                    controls
-                    className="w-100"
-                    key={`audio-${activeSection}-${quizInfo.id}`}
-                  >
-                    {" "}
-                    {/* Remove top margin */}
-                    <source src={quizInfo.audio} type="audio/mpeg" />
-                    Your browser does not support the audio element.
-                  </audio>
-                )}
               </div>
-            </div>
+            )}
           </Col>
 
           {/* Questions and Answers */}
