@@ -6,6 +6,7 @@ import { Col, Row, Container } from "rsuite";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import useLocale from "@/hooks/useLocale";
 import { useBodyClass } from "@/hooks/useBodyClass";
+import { useScreenSize } from "@/contexts/ScreenSizeContext";
 
 export async function getStaticProps({ locale }) {
   const translation = await serverSideTranslations(
@@ -73,17 +74,40 @@ function AboutUsPage() {
   const sections = ["section1", "section2", "section3", "section4"];
   const isScrollingRef = useRef(false); // Use ref to maintain state across renders
   
+  const screenSize = useScreenSize();
+  const isMobile = screenSize.isSmallerThan.md;
+  useBodyClass(isMobile ? "background-result" : "");
+
   useEffect(() => {
     const container = containerRef.current;
     let touchStartY = 0;
+
+    // Add visible class to all sections immediately on mobile
+    const initializeSections = () => {
+      sections.forEach((sectionId) => {
+        const sectionElement = document.getElementById(sectionId);
+        if (sectionElement) {
+          const titleSection = sectionElement.querySelector('.title-section');
+          const textSection = sectionElement.querySelector('.text-section');
+          titleSection?.classList.add('visible');
+          textSection?.classList.add('visible');
+        }
+      });
+    };
+
+    // Only initialize section scrolling for desktop
+    if (isMobile) {
+      initializeSections();
+      return; // Exit early for mobile devices
+    }
 
     // Add visible class to the first section's title and text elements on mount
     const firstSectionElement = document.getElementById(sections[0]);
     if (firstSectionElement) {
       const firstTitleSection = firstSectionElement.querySelector('.title-section');
       const firstTextSection = firstSectionElement.querySelector('.text-section');
-      firstTitleSection.classList.add('visible');
-      firstTextSection.classList.add('visible');
+      firstTitleSection?.classList.add('visible');
+      firstTextSection?.classList.add('visible');
     }
 
     const goToSection = (index) => {
@@ -127,21 +151,22 @@ function AboutUsPage() {
     };
     
     const handleWheel = (e) => {
+      if (isMobile) return; // Skip for mobile
       e.preventDefault();
       
       if (!isScrollingRef.current) {
-        // Only move one section at a time based on scroll direction
         const direction = e.deltaY > 0 ? 1 : -1;
         goToSection(currentSection + direction);
       }
     };
     
     const handleTouchStart = (e) => {
+      if (isMobile) return; // Skip for mobile
       touchStartY = e.touches[0].clientY;
     };
     
     const handleTouchEnd = (e) => {
-      if (isScrollingRef.current) return;
+      if (isMobile || isScrollingRef.current) return; // Skip for mobile
       
       const touchEndY = e.changedTouches[0].clientY;
       const diff = touchStartY - touchEndY;
@@ -154,7 +179,7 @@ function AboutUsPage() {
     };
     
     const handleKeyDown = (e) => {
-      if (isScrollingRef.current) return;
+      if (isMobile || isScrollingRef.current) return; // Skip for mobile
       
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -165,8 +190,8 @@ function AboutUsPage() {
       }
     };
     
-    // Add event listeners
-    if (container) {
+    // Add event listeners only for desktop
+    if (container && !isMobile) {
       container.addEventListener("wheel", handleWheel, { passive: false });
       container.addEventListener("touchstart", handleTouchStart);
       container.addEventListener("touchend", handleTouchEnd);
@@ -182,8 +207,9 @@ function AboutUsPage() {
         window.removeEventListener("keydown", handleKeyDown);
       }
     };
-  }, [currentSection]);
-  
+  }, [currentSection, isMobile]); // Add isMobile to dependencies
+
+  // Update the container styles based on mobile state
   return (
     <PageContainer
       metaData={{
@@ -193,7 +219,7 @@ function AboutUsPage() {
       <div
         ref={containerRef}
         style={{
-          overflow: "hidden",
+          overflow: isMobile ? "auto" : "hidden",
           position: "relative",
         }}
       >
@@ -325,44 +351,47 @@ function AboutUsPage() {
           backgroundClass="background4"
         />
 
-        <div
-          style={{
-            position: "fixed",
-            right: "20px",
-            top: "50%",
-            transform: "translateY(-50%)",
-            display: "flex",
-            flexDirection: "column",
-            gap: "10px",
-            zIndex: 10,
-          }}
-        >
-          {sections.map((sectionId, index) => (
-            <div
-              key={index}
-              onClick={() => {
-                if (!isScrollingRef.current) {
-                  isScrollingRef.current = true;
-                  setCurrentSection(index);
-                  document.getElementById(sections[index])?.scrollIntoView({
-                    behavior: "smooth",
-                  });
-                  setTimeout(() => {
-                    isScrollingRef.current = false;
-                  }, 3000);
-                }
-              }}
-              style={{
-                width: "10px",
-                height: "10px",
-                borderRadius: "50%",
-                background:
-                  currentSection === index ? "#fff" : "rgba(255,255,255,0.5)",
-                cursor: "pointer",
-              }}
-            />
-          ))}
-        </div>
+        {/* Only show navigation dots on desktop */}
+        {!isMobile && (
+          <div
+            style={{
+              position: "fixed",
+              right: "20px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+              zIndex: 10,
+            }}
+          >
+            {sections.map((sectionId, index) => (
+              <div
+                key={index}
+                onClick={() => {
+                  if (!isScrollingRef.current) {
+                    isScrollingRef.current = true;
+                    setCurrentSection(index);
+                    document.getElementById(sections[index])?.scrollIntoView({
+                      behavior: "smooth",
+                    });
+                    setTimeout(() => {
+                      isScrollingRef.current = false;
+                    }, 3000);
+                  }
+                }}
+                style={{
+                  width: "10px",
+                  height: "10px",
+                  borderRadius: "50%",
+                  background:
+                    currentSection === index ? "#fff" : "rgba(255,255,255,0.5)",
+                  cursor: "pointer",
+                }}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </PageContainer>
   );

@@ -55,6 +55,7 @@ import { combineListLocales, localeItems } from "@/config/localeConfig";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import useLocale from "@/hooks/useLocale";
 import { authService } from "@/services";
+import { BiX } from "react-icons/bi";
 
 const breadcrumbs = [
   {
@@ -233,6 +234,16 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
     toggleShowModal(true);
   };
 
+  const handleExit = () => {
+    setIsSubmittingAll(false);
+    setModalData({
+      title: "Bạn chắc chắn muốn rời bài thi",
+      content: `Nhấn "Rời khỏi" đồng nghĩa với việc phần thi của bạn sẽ không được lưu lại`,
+      isExit: true,
+    });
+    toggleShowModal(true);
+  };
+
   const handleSubmit = () => {
     const totalTime = timerRef.current?.getTotalTime() || 0;
     const quizData = {
@@ -297,7 +308,16 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
         <Row className="mb-3">
           {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
-            <Panel className="p-2" style={{backgroundColor: "#02B150"}}>
+            <Panel className="p-2" style={{backgroundColor: "#02B150", borderRadius: "0 0 20px 20px"}}>
+              <BiX
+                style={{
+                  color: "white",
+                  width: "40px",
+                  height: "40px",
+                  paddingBottom: "10px",
+                }}
+                onClick={handleExit}
+              />
               <Row>
                 {/* Left button - "Phần tiếp theo" - Updated to blue background with white text */}
                 <Col xs={8} className="d-flex align-items-center justify-content-center">
@@ -347,7 +367,7 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                     color="red"
                     onClick={handlePreSubmitAll}
                     style={{
-                      borderRadius: '20px',
+                      borderRadius: '15px',
                       backgroundColor: '#f44336', // Changed to red
                       color: 'white',            // Changed to white
                       border: 'none',
@@ -388,7 +408,8 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
               className="w-100" 
               style={{
                 backgroundColor: "#02B150",
-                padding: 0  // Remove padding from Panel
+                padding: "3px", // Remove padding from Panel
+                borderRadius: "0 0 10px 10px",
               }}
             >
               <div className="d-flex flex-column">
@@ -425,7 +446,7 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                         minWidth: "40px",
                         height: "40px",
                         lineHeight: "40px",
-                        borderRadius: "50%",
+                        borderRadius: "5px",
                         margin: "4px",   // Add a small margin between buttons instead of padding
                         backgroundColor: activeQuizIndex === index ? "white" : "transparent",
                         color: activeQuizIndex === index ? "#02B150" : "white",
