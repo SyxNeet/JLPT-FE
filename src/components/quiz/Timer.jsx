@@ -106,7 +106,7 @@ function Timer(
         <div 
           style={{
             color: "white",
-            fontSize: "14px",
+            fontSize: "18px",
             fontWeight: "bold",
             letterSpacing: "2px"
           }}

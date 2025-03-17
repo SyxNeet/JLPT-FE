@@ -345,52 +345,34 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
         <Row className="mb-3">
           {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
-            <Panel
+            <div
               className="p-2"
               style={{
                 backgroundColor: "#02B150",
                 borderRadius: "0 0 20px 20px",
               }}
             >
-              <BiX
-                style={{
-                  color: "white",
-                  width: "40px",
-                  height: "40px",
-                  paddingBottom: "10px",
-                }}
-                onClick={handleExit}
-              />
-
-              <Row className="pb-3">
-                {/* Left button - "Phần tiếp theo" - Updated to blue background with white text */}
-                <Col
-                  xs={8}
-                  className="d-flex align-items-center justify-content-center"
-                >
-                  <Button
-                    onClick={handlePreSubmit}
+              {/* Reorganized layout: all elements in a single row */}
+              <Row className="pb-3 align-items-center">
+                {/* Close button */}
+                <Col xs={8}>
+                  <BiX
                     style={{
-                      backgroundColor: "#1675e0", // Changed to blue
-                      color: "white", // Changed to white
-                      border: "none",
-                      borderRadius: "15px",
-                      fontSize: "0.8rem",
-                      padding: "4px 8px",
-                      whiteSpace: "nowrap",
+                      color: "white",
+                      width: "30px",
+                      height: "30px",
+                      cursor: "pointer"
                     }}
-                    size="xs"
-                  >
-                    Phần tiếp
-                  </Button>
+                    onClick={handleExit}
+                  />
                 </Col>
 
-                {/* Center - Timer */}
+                {/* Timer - expanded width since we removed "Phần tiếp" button */}
                 <Col xs={8} className="text-center">
                   {!isPracticeMode ? (
                     <div>
-                      <span className="" style={{ color: "white" }}>
-                        Thời gian
+                      <span className="" style={{ color: "white", fontSize: "18px" }}>
+                        Thời gian còn lại
                       </span>
                       <div className="">
                         <Timer
@@ -410,20 +392,16 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     </div>
                   )}
                 </Col>
-
-                {/* Right button - "Nộp bài" - Updated to red background with white text */}
-                <Col
-                  xs={8}
-                  className="d-flex align-items-center justify-content-center"
-                >
+                {/* "NỘP BÀI" button */}
+                <Col xs={8} className="d-flex justify-content-center">
                   <Button
                     appearance="primary"
                     color="red"
                     onClick={handlePreSubmitAll}
                     style={{
                       borderRadius: "15px",
-                      backgroundColor: "#f44336", // Changed to red
-                      color: "white", // Changed to white
+                      backgroundColor: "#f44336",
+                      color: "white",
                       border: "none",
                       fontSize: "0.8rem",
                       padding: "4px 8px",
@@ -437,9 +415,8 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
 
               {/* Progress bar - Updated with x/y format */}
               <div className="mb-3">
-                <div style={{ color: "white", fontSize: "12px", marginBottom: "4px", display: "flex", justifyContent: "space-between" }}>
+                <div style={{ color: "white", fontSize: "16px", marginBottom: "4px", fontWeight: 500,display: "flex", justifyContent: "space-between" }}>
                   <span>Hoàn thành {progress.answered}/{progress.total}</span>
-                  <span>{progress.percentage}%</span>
                 </div>
                 <div 
                   style={{
@@ -487,7 +464,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                   </Col>
                 ))}
               </Row>
-            </Panel>
+            </div>
           </Col>
 
           {/* Horizontal scrollable quiz navigation with toggle button */}
@@ -655,6 +632,24 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                                 />
                               ))}
             </div>
+          </Col>
+
+          {/* "Phần tiếp" button at the bottom of the page */}
+          <Col xs={24} className="d-flex justify-content-center my-3">
+            <Button
+              onClick={handlePreSubmit}
+              style={{
+                backgroundColor: "#1675e0",
+                color: "white",
+                border: "none",
+                borderRadius: "15px",
+                fontSize: "1rem",
+                padding: "10px 20px",
+                width: "50%",
+              }}
+            >
+              Phần tiếp
+            </Button>
           </Col>
 
           {/* Remove the fixed bottom navigation bar */}

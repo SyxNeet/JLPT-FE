@@ -318,6 +318,17 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
 
   const progress = calculateProgress();
 
+  // Add handleExit function
+  const handleExit = () => {
+    setIsSubmittingAll(false);
+    setModalData({
+      title: "Bạn chắc chắn muốn rời bài thi",
+      content: `Nhấn "Rời khỏi" đồng nghĩa với việc phần thi của bạn sẽ không được lưu lại`,
+      isExit: true,
+    });
+    toggleShowModal(true);
+  };
+
   const renderExamContent = () => {
     return (
       <div className="mb-5">
@@ -325,33 +336,28 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
         <Row className="mb-3">
           {/* Timer row with buttons on each side - 3 columns layout */}
           <Col xs={24}>
-            <Panel className="p-2" style={{backgroundColor: "#02B150"}}>
-              <Row>
-                {/* Left button - "Phần tiếp theo" - Updated to blue background with white text */}
-                <Col xs={8} className="d-flex align-items-center justify-content-center">
-                  {/* <Button
-                    onClick={handlePreSubmit}
+            <Panel className="p-2" style={{backgroundColor: "#02B150", borderRadius: "0 0 20px 20px"}}>
+              {/* Reorganized header with close button, timer and submit button in one row */}
+              <Row className="align-items-center pb-3">
+                {/* Close button */}
+                <Col xs={4} className="d-flex align-items-center">
+                  <BiX
                     style={{
-                      backgroundColor: '#1675e0', // Changed to blue
-                      color: 'white',            // Changed to white
-                      border: 'none',
-                      borderRadius: '20px',
-                      fontSize: '0.8rem',
-                      padding: '4px 8px',
-                      whiteSpace: 'nowrap'
+                      color: "white",
+                      width: "30px",
+                      height: "30px",
+                      cursor: "pointer"
                     }}
-                    size="xs"
-                  >
-                    Phần tiếp
-                  </Button> */}
+                    onClick={handleExit}
+                  />
                 </Col>
                 
-                {/* Center - Timer */}
-                <Col xs={8} className="text-center">
+                {/* Center - Timer - Enhanced centering */}
+                <Col xs={12} className="text-center d-flex flex-column align-items-center justify-content-center">
                   {!isPracticeMode ? (
-                    <div>
-                      <span className="" style={{color: "white"}}>Thời gian</span>
-                      <div className="">
+                    <div className="w-100 text-center">
+                      <span className="" style={{color: "white", fontSize: "0.8rem"}}>Thời gian còn lại</span>
+                      <div className="text-center">
                         <Timer
                           ref={timerRef}
                           key={`timer-section-${activeSection}`}
@@ -368,16 +374,16 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                   )}
                 </Col>
                 
-                {/* Right button - "Nộp bài" - Updated to red background with white text */}
-                <Col xs={8} className="d-flex align-items-center justify-content-center">
+                {/* Right button - "Nộp bài" */}
+                <Col xs={8} className="d-flex align-items-center justify-content-end">
                   <Button
                     appearance="primary"
                     color="red"
                     onClick={handlePreSubmitAll}
                     style={{
-                      borderRadius: '20px',
-                      backgroundColor: '#f44336', // Changed to red
-                      color: 'white',            // Changed to white
+                      borderRadius: '15px',
+                      backgroundColor: '#f44336',
+                      color: 'white',
                       border: 'none',
                       fontSize: '0.8rem',
                       padding: '4px 8px'
