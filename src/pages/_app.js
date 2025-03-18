@@ -47,40 +47,42 @@ const MobileBottomNav = () => {
   return (
     <Container 
       className="container-nav-bottom"
-      
     >
       {isMobile ? (
         <Nav justified style={{ width: '100%' }}>
           {/* Just two tabs now - Translation and Sketch */}
-          <Nav.Item style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            padding: '10px 0',
-            width: '50%' 
-          }}>
-            <SketchCanvasWidget  isMobile={true}/>
+          <Nav.Item 
+            className="mobile-nav-item"
+            style={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              alignItems: 'center', 
+              padding: '10px 0',
+              width: '50%',
+              height: '100%' 
+            }}
+          >
+            <div style={{ width: '100%', height: '100%' }}>
+              <SketchCanvasWidget isMobile={true}/>
+            </div>
           </Nav.Item>
-          {/* <Nav.Item style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            padding: '10px 0',
-            width: '50%' 
-          }}>
-            <TranslationWidget isMobile={true}/>
-          </Nav.Item> */}
-          <Nav.Item style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            padding: '10px 0',
-            width: '50%' 
-          }}>
-            <FloatingNoteWidget  isMobile={true}/>
+          <Nav.Item 
+            className="mobile-nav-item"
+            style={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              alignItems: 'center', 
+              padding: '10px 0',
+              width: '50%',
+              height: '100%'  
+            }}
+          >
+            <div style={{ width: '100%', height: '100%' }}>
+              <FloatingNoteWidget isMobile={true}/>
+            </div>
           </Nav.Item>
         </Nav>
-      ):(
+      ) : (
         <Nav justified style={{ width: '100%' }}>
           {/* Just two tabs now - Translation and Sketch */}
           {/* <Nav.Item style={{ 
@@ -339,6 +341,47 @@ function App({ Component, ...rest }) {
         .container-nav-bottom .floating-widget {
           width: 100%;
           height: 100%;
+        }
+
+        /* Make sure bottom-fixed panels don't overlap with bottom navigation */
+        .container-nav-bottom {
+          z-index: 1010; /* Higher than note panels */
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          background-color: #333;
+          height: 60px; /* Explicitly set height */
+        }
+        
+        /* Animation for the note panel sliding up from bottom */
+        @keyframes slideUp {
+          from {
+            transform: translateY(100%);
+          }
+          to {
+            transform: translateY(0);
+          }
+        }
+        
+        /* Apply animation to mobile note panels */
+        @media (max-width: 768px) {
+          .rs-panel.note-panel-mobile {
+            animation: slideUp 0.3s ease-out;
+          }
+        }
+
+        /* Prevent notes panel from covering the bottom nav on mobile */
+        @media (max-width: 768px) {
+          .rs-panel {
+            animation: slideUp 0.3s ease-out;
+            max-height: calc(100vh - 60px); /* Ensure it never covers the nav */
+          }
+          
+          /* Space for notes panel above bottom nav */
+          .container-nav-bottom {
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+          }
         }
       `}</style>
     </Provider>

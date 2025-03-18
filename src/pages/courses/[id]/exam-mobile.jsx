@@ -384,7 +384,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 <Col xs={8} className="text-center">
                   {!isPracticeMode ? (
                     <div>
-                      <span className="" style={{ color: "white", fontSize: "18px" }}>
+                      <span className="" style={{ color: "white", fontSize: "16px" }}>
                         Thời gian còn lại
                       </span>
                       <div className="">

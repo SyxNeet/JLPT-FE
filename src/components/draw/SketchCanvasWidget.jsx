@@ -761,21 +761,23 @@ const SketchCanvasWidget = ({ isMobile = false }) => {
       <div className="floating-widget">
         <Whisper placement="right" trigger="hover" speaker={<Tooltip>Toggle Drawing Mode</Tooltip>}>
           {isMobile ? (
-            <div 
-              style={{ 
-                display: 'flex', 
-                justifyContent: 'center', 
-                alignItems: 'center',
-                flexDirection: 'column',
-                width: '100%',
-                cursor: 'pointer'
-              }} 
-              onClick={toggleDrawMode}
-              className="mobile-drawing-button"
-            >
-              <BiEditAlt size={30} color="#fff" />
-              <span className='item-nav-bottom'>Draw</span>
-            </div>
+      
+              <div 
+                        style={{ 
+                          display: 'flex', 
+                          justifyContent: 'center', 
+                          alignItems: 'center',
+                          flexDirection: 'row', /* Changed from column to row */
+                          width: '100%',
+                          cursor: 'pointer',
+                          gap: '5px' /* Added gap between icon and text */
+                        }}
+                        onClick={toggleDrawMode}
+                        className="mobile-memo-button"
+                      >
+                        <BiEditAlt size={18} color="#fff" /> {/* Reduced size from 30 to 18 */}
+                        <span className='item-nav-bottom'>Draw</span>
+                      </div>
           ) : (
             <IconButton 
               appearance="primary" 
@@ -1147,6 +1149,7 @@ const SketchCanvasWidget = ({ isMobile = false }) => {
         .mobile-drawing-button {
           padding: 5px;
           transition: all 0.2s ease;
+          font-size: 12px; /* Added smaller font size */
         }
         
         .mobile-drawing-button:active {

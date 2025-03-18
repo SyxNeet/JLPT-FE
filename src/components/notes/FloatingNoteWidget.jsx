@@ -13,7 +13,8 @@ import {
   Tooltip,
   Divider,
   InputGroup,
-  Message
+  Message,
+  ButtonGroup
 } from 'rsuite';
 import { 
   MdAdd, 
@@ -383,30 +384,36 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
   const getPanelStyles = (panelType) => {
     const baseStyles = {
       width: isMobile ? '100%' : '380px',
-      height: isMobile ? '100%' : '400px',
       border: '8px solid #00B14F',
       backgroundColor: '#ccefdc',
       boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
       zIndex: 1000,
       display: 'flex',
-      borderRadius: '20px',
+      borderRadius: isMobile ? '20px 20px 0 0' : '20px',
       flexDirection: 'column'
     };
+    
+    // Calculate bottom nav height (60px) for proper positioning
+    const bottomNavHeight = 60;
     
     // Add positioning for desktop or mobile
     if (isMobile) {
       return {
         ...baseStyles,
         position: 'fixed',
-        top: 0,
+        top: 'auto',
         left: 0,
         right: 0,
-        bottom: '60px', // Leave space for the bottom navigation bar
+        bottom: bottomNavHeight + 'px', // Position above the bottom nav
+        height: '40vh', // Increase from 30vh to 60vh (60% of viewport height)
+        zIndex: 1005,
+        animation: 'slideUp 0.3s ease-out',
       };
     } else {
       return {
         ...baseStyles,
         position: 'fixed',
+        height: '400px',
         top: panelType === 'list' 
           ? `${listPanelPosition.y}px` 
           : `${detailPanelPosition.y}px`,
@@ -452,7 +459,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
       
       <div style={{ padding: '10px 20px' }}>
         <FlexboxGrid justify="space-between" align="middle">
-          <FlexboxGrid.Item colspan={isMobile ? 18 : 18}>
+          <FlexboxGrid.Item colspan={isMobile ? 16 : 16}>
             {/* search note here - enlarged */}
             <InputGroup inside style={{ width: '100%', color: "#02B150" }}>
               <Input 
@@ -482,15 +489,25 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
               )}
             </InputGroup>
           </FlexboxGrid.Item>
-          <FlexboxGrid.Item colspan={isMobile ? 6 : 6} style={{ textAlign: 'right' }}>
-            <IconButton
-              appearance="primary"
-              color="green"
-              circle
-              icon={<MdAdd />}
-              size="sm" // Increased from xs to sm
-              onClick={handleAddNote}
-            />
+          <FlexboxGrid.Item colspan={isMobile ? 8 : 8} style={{ textAlign: 'right' }}>
+            <ButtonGroup>
+              <IconButton
+                appearance="primary"
+                color="green"
+                circle
+                icon={<MdAdd />}
+                size="sm"
+                onClick={handleAddNote}
+              />
+              <IconButton
+                appearance="subtle"
+                circle
+                icon={<MdClose />}
+                size="sm"
+                onClick={handleTogglePanel}
+                style={{ marginLeft: '5px', border: '1px solid #02B150', color: '#02B150' }}
+              />
+            </ButtonGroup>
           </FlexboxGrid.Item>
         </FlexboxGrid>
       </div>
@@ -500,8 +517,8 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         overflowX: 'hidden',
         flex: 1,
         padding: '0 10px 10px 10px',
-        height: 'calc(100% - 90px)', // Adjusted for header and drag handle
-        maxHeight: isMobile ? 'calc(100vh - 140px)' : '300px',
+        height: isMobile ? "100%" : 'calc(100% - 90px)', // Adjusted for header and drag handle
+        maxHeight: isMobile ? 'calc(60vh - 100px)' : '300px', // Adjust to match the new panel height
         msOverflowStyle: 'scrollbar',
         scrollbarWidth: 'thin',
         display: 'block'
@@ -618,7 +635,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
             </div>
           </FlexboxGrid.Item>
           <FlexboxGrid.Item>
-            {isEditing && (
+            {isEditing ? (
               <Button
                 appearance="primary"
                 size="sm"
@@ -627,6 +644,15 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
               >
                 Lưu
               </Button>
+            ) : (
+              <IconButton
+                appearance="subtle"
+                circle
+                icon={<MdClose />}
+                size="sm"
+                onClick={handleTogglePanel}
+                style={{ border: '1px solid #02B150', color: '#02B150' }}
+              />
             )}
           </FlexboxGrid.Item>
         </FlexboxGrid>
@@ -639,7 +665,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         display: 'flex',
         flexDirection: 'column',
         padding: '8px 10px',
-        height: 'calc(100% - 70px)' // Better calculation for header height
+        height: isMobile ? 'calc(60vh - 70px)' : 'calc(100% - 70px)' // Update to match new height
       }}>
         {/* Creating a new note */}
         {isEditing && !currentNote && (
@@ -753,13 +779,27 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
           zIndex: 1000,
           display: 'flex',
           justifyContent: 'center',
-          alignItems: 'center'
+          alignItems: 'center',
+          width: isMobile ? '100%' : 'auto',
+          height: isMobile ? '100%' : 'auto',
         }}
       >
         {/* Adjust icon button for mobile display */}
         {isMobile ? (
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <BiEdit size={30} color="#fff" onClick={handleTogglePanel} />
+          <div 
+            style={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              alignItems: 'center',
+              flexDirection: 'row', /* Changed from column to row */
+              width: '100%',
+              cursor: 'pointer',
+              gap: '5px' /* Added gap between icon and text */
+            }}
+            onClick={handleTogglePanel}
+            className="mobile-memo-button"
+          >
+            <BiEdit size={18} color="#fff" /> {/* Reduced size from 30 to 18 */}
             <span className='item-nav-bottom'>Memo</span>
           </div>
         ) : (
@@ -801,6 +841,38 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         
         div::-webkit-scrollbar-thumb:hover {
           background-color: rgba(2, 177, 80, 0.5);
+        }
+
+        .mobile-memo-button {
+          padding: 5px;
+          transition: all 0.2s ease;
+          width: 100%;
+          height: 100%;
+          font-size: 12px; /* Added smaller font size */
+        }
+        
+        .mobile-memo-button:active {
+          opacity: 0.7;
+        }
+        
+        @keyframes slideUp {
+          from {
+            transform: translateY(100%);
+          }
+          to {
+            transform: translateY(0);
+          }
+        }
+        
+        @media (max-width: 768px) {
+          .rs-panel {
+            animation: slideUp 0.3s ease-out;
+          }
+          
+          /* Force panel to stay above bottom nav */
+          .rs-panel {
+            z-index: 1100 !important;
+          }
         }
       `}</style>
     </ClientOnly>
