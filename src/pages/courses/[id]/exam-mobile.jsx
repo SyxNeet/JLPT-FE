@@ -357,7 +357,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
           }}
         >
           {/* Timer row with buttons on each side - 3 columns layout */}
-          <Col xs={24}>
+          <Col xs={24} style={{padding: "0 0"}}>
             <div
               className="p-2"
               style={{
@@ -482,7 +482,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
           </Col>
 
           {/* Horizontal scrollable quiz navigation with toggle button */}
-          <Col xs={24}>
+          <Col xs={24} style={{padding: "0 0"}}>
             {!isNavCollapsed && (
               <div
                 className="w-100"

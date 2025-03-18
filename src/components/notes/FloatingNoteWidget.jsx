@@ -517,7 +517,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         overflowX: 'hidden',
         flex: 1,
         padding: '0 10px 10px 10px',
-        height: isMobile ? "100%" : 'calc(100% - 90px)', // Adjusted for header and drag handle
+        height: isMobile ? "60%" : 'calc(100% - 90px)', // Adjusted for header and drag handle
         maxHeight: isMobile ? 'calc(60vh - 100px)' : '300px', // Adjust to match the new panel height
         msOverflowStyle: 'scrollbar',
         scrollbarWidth: 'thin',
