@@ -321,6 +321,25 @@ function App({ Component, ...rest }) {
         .profile-page {
           margin-top: 55px;
         }
+
+        .mobile-nav-item {
+          cursor: pointer;
+        }
+
+        .container-nav-bottom .rs-nav-item {
+          height: 100%;
+          padding: 0;
+        }
+        
+        .container-nav-bottom .rs-nav-item > div {
+          height: 100%;
+          width: 100%;
+        }
+      
+        .container-nav-bottom .floating-widget {
+          width: 100%;
+          height: 100%;
+        }
       `}</style>
     </Provider>
   );
