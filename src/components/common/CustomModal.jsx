@@ -43,11 +43,7 @@ function CustomModal({
       {title && (
         <Modal.Title style={{ whiteSpace: "unset" }}>
           <span
-            style={{
-              fontSize: "24px",
-              fontWeight: "700",
-              color: "rgba(0, 0, 0, 1)",
-            }}
+            className="title-model"
           >
             {title}
           </span>
@@ -59,11 +55,7 @@ function CustomModal({
         }}
       >
         <span
-          style={{
-            fontSize: "24px",
-            fontWeight: "400",
-            color: "rgba(0, 0, 0, 1)",
-          }}
+          className="content-model"
         >
           {content || children}
         </span>
@@ -75,20 +67,10 @@ function CustomModal({
         <Button
           onClick={isExit ? handleExit : handleCancel}
           appearance="subtle"
-          style={{
-            backgroundColor: "#ccefdc",
-            border: "2px solid #02B150",
-            color: "rgba(0, 177, 79, 1)",
-            borderRadius: "15px",
-            width: "200px",
-            height: "50px",
-          }}
+          className="btn-model-1"
         >
           <span
-            style={{
-              fontSize: "24px",
-              fontWeight: "700",
-            }}
+            className="text-btn-model-1"
           >
             {isExit ? okExit : cancelText}
           </span>
@@ -96,19 +78,10 @@ function CustomModal({
         <Button
           onClick={isExit ? handleCancel : isLogout ? handleLogout : handleOk}
           appearance="primary"
-          style={{
-            background: "rgba(255, 57, 57, 1)",
-            color: "white",
-            borderRadius: "15px",
-            width: "200px",
-            height: "50px",
-          }}
+          className="btn-model-2"
         >
           <span
-            style={{
-              fontSize: "24px",
-              fontWeight: "700",
-            }}
+            className="text-btn-model-2"
           >
             {isExit ? cancelExit : okText}
           </span>

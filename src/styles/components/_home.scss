@@ -794,3 +794,12 @@ ins {
   color: rgba(0, 177, 79, 1);
   text-align: center;
 }
+
+.btn-payment{
+  max-width: 381px;
+  width: 100%;
+
+  @media (max-width: 390px){
+    max-width: 310px;
+  }
+}
