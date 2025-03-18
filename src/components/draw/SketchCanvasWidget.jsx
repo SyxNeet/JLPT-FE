@@ -38,9 +38,9 @@ const SketchCanvasWidget = ({ isMobile = false }) => {
   const [eraserWidth, setEraserWidth] = useState(8); // Dedicated width for eraser
   const [isLoading, setIsLoading] = useState(false);
   
-  // Tool selection and positions
+  // Tool selection and positions - updated initial Y position
   const [selectedTool, setSelectedTool] = useState('pen'); 
-  const [toolbarPosition, setToolbarPosition] = useState({ x: 20, y: 20 });
+  const [toolbarPosition, setToolbarPosition] = useState({ x: 20, y: 80 }); // Changed y from 20 to 80
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   
@@ -758,7 +758,9 @@ const SketchCanvasWidget = ({ isMobile = false }) => {
 
   return (
     <ClientOnly>
-      <div className="floating-widget">
+      <div className="floating-widget" style={{ 
+        marginBottom: isMobile ? 0 : '20px' // Add some spacing for desktop mode
+      }}>
         <Whisper placement="right" trigger="hover" speaker={<Tooltip>Toggle Drawing Mode</Tooltip>}>
           {isMobile ? (
       
