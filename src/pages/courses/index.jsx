@@ -243,9 +243,8 @@ function SourcesPage({ query }) {
 
     if (!courceList?.length) {
       return (
-        <Message showIcon type="info" header="No Results Found">
-          Sorry, no results match your selected search/filter criteria. Please
-          try again with different criteria.
+        <Message showIcon type="info" header="No Results Found" className="pt-3">
+          Chưa có khóa học.
         </Message>
       );
     }
@@ -277,9 +276,8 @@ function SourcesPage({ query }) {
 
     if (!sourceList?.length) {
       return (
-        <Message showIcon type="info" header="No Results Found">
-          Sorry, no results match your selected search/filter criteria. Please
-          try again with different criteria.
+        <Message showIcon type="info" header="No Results Found" className="pt-3">
+          Chưa có khóa học.
         </Message>
       );
     }
@@ -310,9 +308,8 @@ function SourcesPage({ query }) {
 
     if (!sourceListLevel?.length) {
       return (
-        <Message showIcon type="info" header="No Results Found">
-          Sorry, no results match your selected search/filter criteria. Please
-          try again with different criteria.
+        <Message showIcon type="info" header="No Results Found" className="pt-3">
+          Chưa có khóa học.
         </Message>
       );
     }
