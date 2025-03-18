@@ -243,74 +243,135 @@ function PaymentPage() {
                   <p>
                     <strong>Chi tiết đơn hàng</strong>
                   </p>
-                  <div
-                    className="d-flex"
-                    style={{
-                      justifyContent: "space-around",
-                      alignItems: "center",
-                    }}
-                  >
-                    <div>
-                      <p>
-                        <strong>Gói đăng ký:</strong>
-                      </p>
-                      <p>
-                        <strong>Hình thức thanh toán:</strong>
-                      </p>
-                      <strong>Thành tiền:</strong>
-                    </div>
+                  {isMobile ? (
+                    <>
+                      <div className="d-flex flex-column">
+                        <div className="pb-3">
+                          <strong style={{ fontSize: "14px" }}>
+                            Gói đăng ký:
+                          </strong>
+                          <select
+                            value={selectedPackage}
+                            onChange={(e) => setSelectedPackage(e.target.value)}
+                            style={{ marginLeft: "10px", padding: "5px" }}
+                          >
+                            <option value="Gói T7">Gói T7</option>
+                            <option value="Gói T7+12">Gói T7+12</option>
+                            <option value="Gói Trọn Đời">Gói Trọn Đời</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="pb-3">
+                        <strong style={{ fontSize: "14px" }}>Hình thức thanh toán:</strong>
+                        <select
+                            value={paymentMethod}
+                            onChange={(e) =>
+                              setPaymentMethod(e.target.value) &
+                              setSaleMethod(e.target.value)
+                            }
+                            style={{ marginLeft: "10px", padding: "5px" }}
+                          >
+                            <option value="Chuyển khoản Yucho">
+                              Chuyển khoản Yucho
+                            </option>
+                            <option value="Chuyển khoản NH Việt Nam">
+                              Chuyển khoản NH Việt Nam
+                            </option>
+                            <option value="Thanh toán qua Momo">
+                              Thanh toán qua Momo
+                            </option>
+                          </select>
+                      </div>
+                      <div className="pb-2">
+                        <strong style={{ fontSize: "14px" }}>Thành tiền:</strong>
+                        {paymentMethod === "Chuyển khoản Yucho" ? (
+                          <p style={{ paddingLeft: "8px" }}>
+                            {" "}
+                            {packagePrices[selectedPackage]}
+                            <b>¥</b>
+                          </p>
+                        ) : (
+                          <p style={{ paddingLeft: "8px" }}>
+                            {" "}
+                            {packagePrices[selectedPackage]}
+                            <b>¥</b> {exchangeRateText} {salePersent} ={" "}
+                            <b>
+                              {finalPrice} {currencyUnit}
+                            </b>{" "}
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div
+                      className="d-flex"
+                      style={{
+                        justifyContent: "space-around",
+                        alignItems: "center",
+                      }}
+                    >
+                      <div>
+                        <p>
+                          <strong>Gói đăng ký:</strong>
+                        </p>
+                        <p>
+                          <strong>Hình thức thanh toán:</strong>
+                        </p>
+                        <strong>Thành tiền:</strong>
+                      </div>
 
-                    <div>
-                      <p>
-                        <select
-                          value={selectedPackage}
-                          onChange={(e) => setSelectedPackage(e.target.value)}
-                          style={{ marginLeft: "10px", padding: "5px" }}
-                        >
-                          <option value="Gói T7">Gói T7</option>
-                          <option value="Gói T7+12">Gói T7+12</option>
-                          <option value="Gói Trọn Đời">Gói Trọn Đời</option>
-                        </select>
-                      </p>
-                      {/* Select box để chọn phương thức thanh toán */}
-                      <p>
-                        <select
-                          value={paymentMethod}
-                          onChange={(e) =>
-                            setPaymentMethod(e.target.value) &
-                            setSaleMethod(e.target.value)
-                          }
-                          style={{ marginLeft: "10px", padding: "5px" }}
-                        >
-                          <option value="Chuyển khoản Yucho">
-                            Chuyển khoản Yucho
-                          </option>
-                          <option value="Chuyển khoản NH Việt Nam">
-                            Chuyển khoản NH Việt Nam
-                          </option>
-                          <option value="Thanh toán qua Momo">
-                            Thanh toán qua Momo
-                          </option>
-                        </select>
-                      </p>
-                      {paymentMethod === "Chuyển khoản Yucho" ? (
-                        <p style={{ paddingLeft: "8px" }}>
-                          {" "}
-                          {packagePrices[selectedPackage]}
-                          <b>¥</b>
+                      <div>
+                        <p>
+                          <select
+                            value={selectedPackage}
+                            onChange={(e) => setSelectedPackage(e.target.value)}
+                            style={{ marginLeft: "10px", padding: "5px" }}
+                          >
+                            <option value="Gói T7">Gói T7</option>
+                            <option value="Gói T7+12">Gói T7+12</option>
+                            <option value="Gói Trọn Đời">Gói Trọn Đời</option>
+                          </select>
                         </p>
-                      ) : (
-                        <p style={{ paddingLeft: "8px" }}>
-                          {" "}
-                          {packagePrices[selectedPackage]}
-                          <b>¥</b> {exchangeRateText} {salePersent} ={" "}
-                          <b>
-                            {finalPrice} {currencyUnit}
-                          </b>{" "}
+                        {/* Select box để chọn phương thức thanh toán */}
+                        <p>
+                          <select
+                            value={paymentMethod}
+                            onChange={(e) =>
+                              setPaymentMethod(e.target.value) &
+                              setSaleMethod(e.target.value)
+                            }
+                            style={{ marginLeft: "10px", padding: "5px" }}
+                          >
+                            <option value="Chuyển khoản Yucho">
+                              Chuyển khoản Yucho
+                            </option>
+                            <option value="Chuyển khoản NH Việt Nam">
+                              Chuyển khoản NH Việt Nam
+                            </option>
+                            <option value="Thanh toán qua Momo">
+                              Thanh toán qua Momo
+                            </option>
+                          </select>
                         </p>
-                      )}
+                        {paymentMethod === "Chuyển khoản Yucho" ? (
+                          <p style={{ paddingLeft: "8px" }}>
+                            {" "}
+                            {packagePrices[selectedPackage]}
+                            <b>¥</b>
+                          </p>
+                        ) : (
+                          <p style={{ paddingLeft: "8px" }}>
+                            {" "}
+                            {packagePrices[selectedPackage]}
+                            <b>¥</b> {exchangeRateText} {salePersent} ={" "}
+                            <b>
+                              {finalPrice} {currencyUnit}
+                            </b>{" "}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
