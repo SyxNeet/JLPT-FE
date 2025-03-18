@@ -579,8 +579,7 @@ function SourcesPage({ query }) {
           <div className="d-flex justify-content-center">
             <Button
               appearance="primary"
-              className="button-type-2"
-              style={{ maxWidth: "381px", width: "100%" }}
+              className="button-type-2 btn-payment"
               onClick={handlePayment}
             >
               <span>Đăng ký ngay!</span>
