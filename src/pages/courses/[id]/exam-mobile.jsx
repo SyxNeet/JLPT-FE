@@ -144,6 +144,8 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
   const [isSubmittingAll, setIsSubmittingAll] = useState(false);
   const [isNavCollapsed, setIsNavCollapsed] = useState(false); // Add state for navigation visibility
   const timerRef = useRef(null);
+  // Remove the ref that tracks initialization since it's not session-persistent
+  // const attendCourseInitialized = useRef(false);
 
   let { examMode, isSubmitted, quizResultId, attendCourseId, activeSection } = useSelector(
     (state) => state.exam
@@ -166,11 +168,26 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSubmitted, attendCourseId]);
 
+  // Completely replace the useEffect that calls attendCourseQuiz 
+  // with a more robust solution using localStorage
   useEffect(() => {
-    if (examMode) {
-      dispatch(attendCourseQuiz({
-        id: quizInfo.course_id
-      }))
+    if (examMode && quizInfo?.course_id) {
+      // Create a unique key for this quiz session
+      const attendKey = `quizAttend_${quizInfo.course_id}_${quizInfo.id}`;
+      
+      // Check if we've already initialized this quiz in this session
+      const hasInitialized = window.sessionStorage.getItem(attendKey);
+      
+      if (!hasInitialized) {
+        // Call the API and mark as initialized for this session
+        dispatch(attendCourseQuiz({
+          id: quizInfo.course_id
+        }));
+        
+        // Set a flag in sessionStorage (not localStorage) to remember
+        // this for the current browser session only
+        window.sessionStorage.setItem(attendKey, 'true');
+      }
     }
   }, [examMode, dispatch, quizInfo]);
 

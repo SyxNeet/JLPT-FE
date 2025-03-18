@@ -387,7 +387,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
       border: '8px solid #00B14F',
       backgroundColor: '#ccefdc',
       boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-      zIndex: 1000,
+      zIndex: isMobile ? 1000 : 1500, // Higher z-index for desktop
       display: 'flex',
       borderRadius: isMobile ? '20px 20px 0 0' : '20px',
       flexDirection: 'column'
@@ -776,7 +776,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
           position: isMobile ? 'static' : 'fixed',
           left: isMobile ? 'auto' : '20px',
           bottom: isMobile ? 'auto' : '112px',
-          zIndex: 1000,
+          zIndex: isMobile ? 1000 : 1500, // Higher z-index for desktop
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
