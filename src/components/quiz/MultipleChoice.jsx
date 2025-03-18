@@ -111,7 +111,7 @@ function MultipleChoice({
         value={value}
       >
         {answerRows.map((row, rowIndex) => (
-          <Row key={`row-${rowIndex}`} style={{ marginBottom: '15px' }}>
+          <Row key={`row-${rowIndex}`} style={{  marginBottom: isMobile? '0px' : '15px'  }}>
             {row.map((item, colIndex) => {
               const index = isMobile ? 
                 // For mobile: index is just the row index
