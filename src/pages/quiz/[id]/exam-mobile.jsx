@@ -199,6 +199,17 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
 
   const updateActiveQuizIndex = (value) => {
     dispatch(setActiveQuizIndex(value));
+    
+    // Auto-scroll to the selected question
+    setTimeout(() => {
+      const questionElement = document.getElementById(`quiz-question-${value}`);
+      if (questionElement) {
+        questionElement.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start'
+        });
+      }
+    }, 100);
   };
 
   const handleCheckCurrentAnswer = () => {
@@ -643,6 +654,7 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                       wordBreak: "break-word",
                       whiteSpace: "normal",
                     }}
+                    id={`quiz-question-${index}`} // Add this ID attribute for scrolling
                   />
                 ))}
             </div>
