@@ -613,11 +613,11 @@ function QuizExamMobile({ quizInfo, quizList , activeQuizIndex}) {
                 quizList.map((quiz, index) => (
                   <Question
                   sectionGroup={quizInfo.group}
-                  index={activeQuizIndex}
-                  key={quizList[activeQuizIndex].id}
-                  quiz={quizList[activeQuizIndex]}
+                  index={index}
+                  key={quiz.id}
+                  quiz={quiz}
                   isPracticeMode={isPracticeMode}
-                    showFurigana={showFurigana}
+                    showFurigana={false}
                     isMobile={true}
                     style={{
                       fontSize: "0.95rem",

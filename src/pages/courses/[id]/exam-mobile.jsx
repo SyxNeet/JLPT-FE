@@ -637,12 +637,12 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 {quizList.length > 0 &&
                               quizList.map((quiz, index) => (
                                 <Question
-                                 sectionGroup={quizInfo.group}
+                                  sectionGroup={quizInfo.group}
                                   index={index}
                                   key={quiz.id}
                                   quiz={quiz}
                                   isPracticeMode={isPracticeMode}
-                                  showFurigana={showFurigana} // Pass down the furigana visibility
+                                  showFurigana={false} // Pass down the furigana visibility
                                   isMobile={true}
                                   style={{
                                     fontSize: "0.95rem",
