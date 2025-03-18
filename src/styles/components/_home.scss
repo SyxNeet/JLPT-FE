@@ -525,6 +525,12 @@ ins {
       color: #fff;
     }
   }
+  @media (max-width: 390px){
+    width: 100px;
+    span{
+      font-size: 18px;
+    }    
+  }
 }
 
 .button-exam-2{
@@ -547,6 +553,12 @@ ins {
   } 
   @media (max-width: 768px){
     width: 150px;
+  }
+  @media (max-width: 390px){
+    width: 100px;
+    span{
+      font-size: 18px;
+    }    
   }
 }
 
@@ -580,6 +592,12 @@ ins {
     span{
       color: rgba(0, 177, 79, 1);
     }
+  }
+  @media (max-width: 390px){
+    width: 100px;
+    span{
+      font-size: 18px;
+    }    
   }
 }
 
