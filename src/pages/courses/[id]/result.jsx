@@ -118,11 +118,15 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
     setShowConfirmModal(true);
   };
 
-  // Confirm retry and redirect - Fix the redirect issue
+  // Confirm retry and redirect - Fix the redirect issue and add mobile support
   const confirmRetry = () => {
     setIsRedirecting(true);
-    const redirectURL = `/courses/${fullQuiz?.course_info?._id || courseId}/exam`;
-    console.log("Redirecting to:", redirectURL);
+    
+    // Use different paths for mobile vs desktop
+    const baseUrl = `/courses/${fullQuiz?.course_info?._id || courseId}/exam`;
+    const redirectURL = isMobile ? `${baseUrl}-mobile` : baseUrl;
+    
+    console.log(`Redirecting to ${isMobile ? 'mobile' : 'desktop'} exam:`, redirectURL);
     
     // Use a timeout to ensure the state change has time to propagate
     setTimeout(() => {

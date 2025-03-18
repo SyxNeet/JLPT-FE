@@ -550,34 +550,51 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                       }
                     `}</style>
 
-                    {quizList.map((quiz, index) => (
-                      <div
-                        key={index}
-                        onClick={() => updateActiveQuizIndex(index)}
-                        className="text-center"
-                        style={{
-                          display: "inline-block",
-                          minWidth: "40px",
-                          height: "40px",
-                          lineHeight: "35px",
-                          borderRadius: "5px",
-                          margin: "4px",
-                          backgroundColor:
-                            activeQuizIndex === index ? "white" : "transparent",
-                          color: activeQuizIndex === index ? "#02B150" : "white",
-                          cursor: "pointer",
-                          fontWeight: "bold",
-                          border:
-                            quiz.selected_answer !== undefined
-                              ? "2px solid white"
-                              : activeQuizIndex === index
+                    {quizList.map((quiz, index) => {
+                      // Check if question has been answered
+                      const isAnswered = quiz.user_answer !== undefined && 
+                        ((Array.isArray(quiz.user_answer) && quiz.user_answer.length > 0) ||
+                        (typeof quiz.user_answer === 'object' && Object.keys(quiz.user_answer).length > 0) ||
+                        (!Array.isArray(quiz.user_answer) && quiz.user_answer !== null));
+
+                      return (
+                        <div
+                          key={index}
+                          onClick={() => updateActiveQuizIndex(index)}
+                          className="text-center"
+                          style={{
+                            display: "inline-block",
+                            minWidth: "40px",
+                            height: "40px",
+                            lineHeight: "35px",
+                            borderRadius: "5px",
+                            margin: "4px",
+                            backgroundColor: 
+                              activeQuizIndex === index 
+                                ? "white" 
+                                : isAnswered 
+                                  ? "#1675e0" // Blue background for answered questions
+                                  : "transparent",
+                            color: 
+                              activeQuizIndex === index 
+                                ? "#02B150" 
+                                : isAnswered 
+                                  ? "white" // White text for answered questions
+                                  : "white",
+                            cursor: "pointer",
+                            fontWeight: "bold",
+                            border:
+                              activeQuizIndex === index
                                 ? "2px solid white"
-                                : "1px solid rgba(255, 255, 255, 0.6)",
-                        }}
-                      >
-                        {index + 1}
-                      </div>
-                    ))}
+                                : isAnswered
+                                  ? "none" // No border needed for answered questions with background
+                                  : "1px solid rgba(255, 255, 255, 0.6)",
+                          }}
+                        >
+                          {index + 1}
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {/* Use CustomAudioPlayer instead of standard audio element */}
