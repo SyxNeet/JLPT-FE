@@ -160,36 +160,30 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
 
   const dispatch = useDispatch();
 
+  // Modify the useEffect to make the redirect more robust
   useEffect(() => {
-    // redirect to result page after submitting
+    // Add debugging to track the state changes
+    console.log("Redirect check - isSubmitted:", isSubmitted, "attendCourseId:", attendCourseId);
+    
     if (isSubmitted && attendCourseId) {
-      window.location.replace(`/courses/${attendCourseId}/result`);
+      // Use a timeout to ensure the state changes have propagated through Redux
+      console.log("Conditions met! Redirecting to result page...");
+      setTimeout(() => {
+        window.location.href = `/courses/${attendCourseId}/result`;
+      }, 100);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSubmitted, attendCourseId]);
 
   // Completely replace the useEffect that calls attendCourseQuiz 
   // with a more robust solution using localStorage
   useEffect(() => {
-    if (examMode && quizInfo?.course_id) {
-      // Create a unique key for this quiz session
-      const attendKey = `quizAttend_${quizInfo.course_id}_${quizInfo.id}`;
-      
-      // Check if we've already initialized this quiz in this session
-      const hasInitialized = window.sessionStorage.getItem(attendKey);
-      
-      if (!hasInitialized) {
-        // Call the API and mark as initialized for this session
-        dispatch(attendCourseQuiz({
-          id: quizInfo.course_id
-        }));
-        
-        // Set a flag in sessionStorage (not localStorage) to remember
-        // this for the current browser session only
-        window.sessionStorage.setItem(attendKey, 'true');
-      }
+    if (examMode) {
+      console.log("attendCourseQuiz")
+      dispatch(attendCourseQuiz({
+        id: quizInfo.course_id
+      }))
     }
-  }, [examMode, dispatch, quizInfo]);
+  }, [examMode]);
 
   const breadcrumbItems = useMemo(() => {
     if (quizInfo?.id) {
@@ -270,7 +264,6 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
       total_time: totalTime,
       exam: quizList,
     };
-
     if (isSubmittingAll) {
       dispatch(submitExam({
         payload: {
