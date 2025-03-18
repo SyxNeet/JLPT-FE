@@ -608,12 +608,6 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     })}
                   </div>
 
-                  {/* Use CustomAudioPlayer instead of standard audio element */}
-                  {quizInfo?.audio && (
-                    <div className="mt-2 mb-2">
-                      <CustomAudioPlayer src={quizInfo.audio} />
-                    </div>
-                  )}
                 </div>
               </div>
             )}
@@ -654,6 +648,13 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     </div>
                   </Col>
                 </Row>
+              </div>
+            )}
+
+             {/* Only show audio player in expanded state */}
+             {!isNavCollapsed && quizInfo?.audio && (
+              <div className="mt-2 mb-2">
+                <CustomAudioPlayer src={quizInfo.audio} />
               </div>
             )}
           </Col>
