@@ -384,7 +384,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                 <Col xs={8} className="text-center">
                   {!isPracticeMode ? (
                     <div>
-                      <span className="" style={{ color: "white", fontSize: "16px" }}>
+                      <span className="" style={{ color: "white", fontSize: "14px" }}>
                         Thời gian còn lại
                       </span>
                       <div className="">
@@ -482,7 +482,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
           </Col>
 
           {/* Horizontal scrollable quiz navigation with toggle button */}
-          <Col xs={24} className="mb-3">
+          <Col xs={24}>
             {!isNavCollapsed && (
               <div
                 className="w-100"

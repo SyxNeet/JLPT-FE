@@ -350,7 +350,7 @@ function App({ Component, ...rest }) {
           bottom: 0;
           left: 0;
           right: 0;
-          background-color: #333;
+          background-color: #rgb(0, 177, 79) !important;;
           height: 60px; /* Explicitly set height */
         }
         
@@ -382,6 +382,15 @@ function App({ Component, ...rest }) {
           .container-nav-bottom {
             box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
           }
+        }
+        
+        /* Add white text to bottom navigation */
+        .container-nav-bottom .rs-nav-item {
+          color: white;
+        }
+        
+        .container-nav-bottom .item-nav-bottom {
+          color: white;
         }
       `}</style>
     </Provider>

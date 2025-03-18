@@ -106,7 +106,7 @@ function Timer(
         <div 
           style={{
             color: "white",
-            fontSize: "18px",
+            fontSize: "16px",
             fontWeight: "bold",
             letterSpacing: "2px"
           }}
@@ -169,7 +169,7 @@ function Timer(
             <div
               style={{
                 fontFamily: "Poppins, sans-serif",
-                fontSize: isMobile ? "20px" : "32px",
+                fontSize: isMobile ? "14px" : "32px",
                 fontWeight: "700",
                 color: "white",
               }}
@@ -183,7 +183,7 @@ function Timer(
         <div
           style={{
             color: "rgba(0, 177, 79, 1)",
-            fontSize: isMobile ? "20px" : "32px",
+            fontSize: isMobile ? "14px" : "32px",
             fontWeight: "700",
             marginBottom: "1.5rem",
           }}
@@ -208,7 +208,7 @@ function Timer(
             <div
               style={{
                 fontFamily: "Poppins, sans-serif",
-                fontSize: isMobile ? "20px" : "32px",
+                fontSize: isMobile ? "14px" : "32px",
                 fontWeight: "700",
                 color: "white",
               }}
