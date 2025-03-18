@@ -8,8 +8,8 @@ const { Column, HeaderCell, Cell } = Table;
 
 const CorrectRateTable = ({ data, selectedLevel, onDataUpdated }) => {
   const { showToast } = useMessage();
-  // Add local state to manage the table data
-  const [localData, setLocalData] = useState([]);
+  // Initialize local state with props data
+  const [localData, setLocalData] = useState(data);
   
   // Update local data when props change
   useEffect(() => {
@@ -30,10 +30,10 @@ const CorrectRateTable = ({ data, selectedLevel, onDataUpdated }) => {
         if (response.success) {
           showToast('Xóa lịch sử thi thành công!');
           
-          // Immediately remove the deleted item from the local data
+          // Immediately update local state to remove the deleted row
           setLocalData(prevData => prevData.filter(item => item.id !== recordId));
           
-          // Notify parent component to refresh data
+          // Notify parent component to refresh data if needed
           if (typeof onDataUpdated === 'function') {
             onDataUpdated();
           }
@@ -47,6 +47,7 @@ const CorrectRateTable = ({ data, selectedLevel, onDataUpdated }) => {
     }
   };
   
+  // Create table data from local state, not from props directly
   const dataTable = localData.map((i, idx) => ({
     id: i.id,
     index: idx+1,
@@ -56,7 +57,7 @@ const CorrectRateTable = ({ data, selectedLevel, onDataUpdated }) => {
   return (
     <Table
       autoHeight
-      data={dataTable}
+      data={dataTable} // Use dataTable derived from localData
       bordered
       cellBordered
       hover

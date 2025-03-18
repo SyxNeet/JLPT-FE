@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Table, IconButton } from 'rsuite';
 import { MdDelete } from 'react-icons/md';
 import { courseService } from '@/services';
 const { Column, HeaderCell, Cell } = Table;
+import useMessage from '@/hooks/useMessage';
 
 // Format time function to display in hh:mm:ss format
 const formatTime = (minutes) => {
@@ -11,20 +12,24 @@ const formatTime = (minutes) => {
   return `${hours > 0 ? `${hours}h ` : ''}${mins}m`;
 };
 
-const TimeSpentTable = ({ data, selectedLevel }) => {
-  // Track deleted rows
-  const [deletedRowIds, setDeletedRowIds] = useState([]);
+const TimeSpentTable = ({ data, selectedLevel, onDataUpdated }) => {
+  const { showToast } = useMessage();
+  // Initialize local state with props data
+  const [localData, setLocalData] = useState(data);
+  
+  // Update local data when props change
+  useEffect(() => {
+    setLocalData(data);
+  }, [data]);
   
   // Determine if we're showing N1 (advanced) or N3 (basic)
   const isAdvancedLevel = selectedLevel === 'N1';
   
-  let dataTable = data.map((i, idx) => ({
+  // Create table data from local state, not from props directly
+  const dataTable = localData.map((i, idx) => ({
     stt: idx + 1,
     ...i,
   }));
-  
-  // Filter out deleted rows
-  const visibleData = dataTable.filter(row => !deletedRowIds.includes(row.id));
   
   // Handle deletion
   const handleDelete = async (recordId) => {
@@ -37,10 +42,10 @@ const TimeSpentTable = ({ data, selectedLevel }) => {
         if (response.success) {
           showToast('Xóa lịch sử thi thành công!');
           
-          // Immediately remove the deleted item from the local data
+          // Immediately update local state to remove the deleted row
           setLocalData(prevData => prevData.filter(item => item.id !== recordId));
           
-          // Notify parent component to refresh data
+          // Notify parent component to refresh data if needed
           if (typeof onDataUpdated === 'function') {
             onDataUpdated();
           }
@@ -57,7 +62,7 @@ const TimeSpentTable = ({ data, selectedLevel }) => {
   return (
     <Table
       autoHeight
-      data={visibleData}
+      data={dataTable} // Use dataTable derived from localData
       bordered
       cellBordered
       hover
