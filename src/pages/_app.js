@@ -136,11 +136,18 @@ const DesktopWidgets = () => {
         <TranslationWidget />
       </div> */}
       
-      
+      {/* Memo widget (stays at original position) */}
       <div style={{ position: 'relative', height: '50px', width: '50px' }}>
         <FloatingNoteWidget />
       </div>
-      <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+      
+      {/* Sketch canvas widget (positioned lower) */}
+      <div style={{ 
+        position: 'relative', 
+        height: '50px', 
+        width: '50px',
+        marginTop: '20px' /* Added margin to push it down */
+      }}>
         <SketchCanvasWidget />
       </div>
     </div>
