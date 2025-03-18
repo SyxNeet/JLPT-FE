@@ -89,6 +89,10 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
   const router = useRouter();
   const courseId = router.query.id;
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const screenSize = useScreenSize();
+  const isMobile = screenSize.isSmallerThan.md;
+
+  useBodyClass(isMobile ? "background-result" : "");
   
   const quizData = useMemo(() => {
     return fullQuiz?.detail_quizzes?.[activeTab]?.exam || [];
@@ -114,10 +118,16 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
     setShowConfirmModal(true);
   };
 
-  // Confirm retry and redirect
+  // Confirm retry and redirect - Fix the redirect issue
   const confirmRetry = () => {
     setIsRedirecting(true);
-    router.push(`/courses/${fullQuiz?.course_info?._id || courseId}/exam`);
+    const redirectURL = `/courses/${fullQuiz?.course_info?._id || courseId}/exam`;
+    console.log("Redirecting to:", redirectURL);
+    
+    // Use a timeout to ensure the state change has time to propagate
+    setTimeout(() => {
+      window.location.href = redirectURL;
+    }, 100);
   };
 
   // Toggle detailed results visibility
@@ -452,140 +462,116 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
     );
   };
 
-  if (isRedirecting) {
-    return (
-      <PageContainer className="container full-height result-page-container" metaData={{ title: "Redirecting..." }}>
-        <div className="d-flex justify-content-center align-items-center" style={{ height: '70vh' }}>
-          <p>Đang chuyển trang...</p>
-        </div>
-      </PageContainer>
-    );
-  };
-  const screenSize = useScreenSize();
-  const isMobile = screenSize.isSmallerThan.md;
-
-  useBodyClass(isMobile ? "background-result" : "");
-
-
   return (
     <PageContainer className="container full-height result-page-container" metaData={{ title: quizInfo?.name || "Exam Result" }}>
-      <div className="pt-3">
-        <Breadcrumb items={breadcrumbItems} />
-      </div>
-
-      {/* thông báo chúc mừng */}
-      <ExamResultCard  fullQuiz={fullQuiz}/>
-
-      {/* Action buttons below the result card */}
-      <div className="d-flex justify-content-center mt-4 pb-3">
-        <ButtonToolbar >
-          <div justified className="d-flex gap-3">
-            <Button 
-              appearance="primary" 
-              onClick={handleRetryExam}
-              className="button-exam-1"
-            >
-              <span>Làm lại</span>
-            </Button>
-            <Button 
-              appearance="primary" 
-              onClick={toggleAnalysisView}
-              className="button-exam-2"
-            >
-              <span>{showAnalysis ? "Ẩn phân tích" : "Phân tích"}</span>
-            </Button>
-            <Button 
-              appearance="primary" 
-              onClick={toggleResultsVisibility}
-              className="button-exam-3"
-              disabled={showAnalysis} // Disable when showing analysis
-            >
-              <span>{showResults ? "Ẩn đáp án" : "Đáp án"}</span>
-            </Button>
-          </div>
-        </ButtonToolbar>
-      </div>
-
-      {/* Knowledge Analysis Section */}
-      {showAnalysis && (
-        isLoadingAnalysis ? (
-          <div className="d-flex justify-content-center mt-4" style={isMobile ? {boxShadow: "rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;", border: "none"} : {}}>
-            <Card width={800} >
-              <div className="text-center p-5">
-                <Loader size="md" content="Đang tải dữ liệu phân tích..." vertical />
-              </div>
-            </Card>
-          </div>
-        ) : (
-          <KnowledgeAnalysisTable data={analysisData} />
-        )
-      )}
-
-      {/* kết quả thi - Only show if showResults is true */}
-      {showResults && (
-        <div className="d-flex justify-content-center mt-4">
-          <Card width={800}>
-            {fullQuiz?.detail_quizzes?.length > 0 && (
-              <Tabs 
-                defaultActiveKey={0} 
-                onSelect={(key) => {
-                    setActiveTab(key)
-                  }
-                }
-                className="w-100"
-                variant="pills"
-                fill
-                style={{
-                  "--tab-count": fullQuiz.detail_quizzes.length,
-                }}
-              >
-                {fullQuiz.detail_quizzes.map((list, index) => (
-                  <Tab 
-                    eventKey={index} 
-                    key={index} 
-                    title={list?.quiz_info?.name || `Part ${index + 1}`} 
-                    tabClassName="text-center custom-tab"
-                    style={{flexBasis: `calc(100% / var(--tab-count))`, fontWeight: 600}}
-                  >
-                    <div className="shadow-sm rounded-4 p-4 bg-white">
-                      {list.exam?.map((q, idx) => (
-                        <Question index={idx} key={`${q.id || idx}`} quiz={q} showResult />
-                      ))}
-                    </div>
-                  </Tab>
-                ))}
-              </Tabs>
-            )}
-          </Card>
+      {isRedirecting ? (
+        <div className="d-flex justify-content-center align-items-center" style={{ height: '70vh' }}>
+          <Loader content="Đang chuyển trang..." size="lg" />
         </div>
-      )}
+      ) : (
+        <>
+          <div className="pt-3">
+            <Breadcrumb items={breadcrumbItems} />
+          </div>
 
-      {/* Confirmation Modal for Retry */}
-      {/* <Modal open={showConfirmModal} onClose={() => setShowConfirmModal(false)} size="xs">
-        <Modal.Header>
-          <Modal.Title>Xác nhận làm lại</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <p>Bạn có chắc chắn muốn làm lại bài thi này?</p>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button onClick={() => setShowConfirmModal(false)} appearance="subtle">
-            Hủy
-          </Button>
-          <Button onClick={confirmRetry} appearance="primary" color="green">
-            Xác nhận
-          </Button>
-        </Modal.Footer>
-      </Modal> */}
-      <CustomModal
-          isShow={showConfirmModal}
-          title="Bạn chắc chắn muốn làm lại bài thi"
-          content="Nhấn chắc chắn đồng nghĩa với việc kết quả vừa thi của bạn sẽ bị huỷ"
-          backdrop="static"
-          handleOk={confirmRetry}
-          handleCancel={() => setShowConfirmModal(false)}
-        >
-        </CustomModal>
+          {/* thông báo chúc mừng */}
+          <ExamResultCard fullQuiz={fullQuiz}/>
+
+          {/* Action buttons below the result card */}
+          <div className="d-flex justify-content-center mt-4 pb-3">
+            <ButtonToolbar>
+              <div justified className="d-flex gap-3">
+                <Button 
+                  appearance="primary" 
+                  onClick={handleRetryExam}
+                  className="button-exam-1"
+                >
+                  <span>Làm lại</span>
+                </Button>
+                <Button 
+                  appearance="primary" 
+                  onClick={toggleAnalysisView}
+                  className="button-exam-2"
+                >
+                  <span>{showAnalysis ? "Ẩn phân tích" : "Phân tích"}</span>
+                </Button>
+                <Button 
+                  appearance="primary" 
+                  onClick={toggleResultsVisibility}
+                  className="button-exam-3"
+                  disabled={showAnalysis} // Disable when showing analysis
+                >
+                  <span>{showResults ? "Ẩn đáp án" : "Đáp án"}</span>
+                </Button>
+              </div>
+            </ButtonToolbar>
+          </div>
+
+          {/* Knowledge Analysis Section */}
+          {showAnalysis && (
+            isLoadingAnalysis ? (
+              <div className="d-flex justify-content-center mt-4" style={isMobile ? {boxShadow: "rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;", border: "none"} : {}}>
+                <Card width={800} >
+                  <div className="text-center p-5">
+                    <Loader size="md" content="Đang tải dữ liệu phân tích..." vertical />
+                  </div>
+                </Card>
+              </div>
+            ) : (
+              <KnowledgeAnalysisTable data={analysisData} />
+            )
+          )}
+
+          {/* kết quả thi - Only show if showResults is true */}
+          {showResults && (
+            <div className="d-flex justify-content-center mt-4">
+              <Card width={800}>
+                {fullQuiz?.detail_quizzes?.length > 0 && (
+                  <Tabs 
+                    defaultActiveKey={0} 
+                    onSelect={(key) => {
+                        setActiveTab(key)
+                      }
+                    }
+                    className="w-100"
+                    variant="pills"
+                    fill
+                    style={{
+                      "--tab-count": fullQuiz.detail_quizzes.length,
+                    }}
+                  >
+                    {fullQuiz.detail_quizzes.map((list, index) => (
+                      <Tab 
+                        eventKey={index} 
+                        key={index} 
+                        title={list?.quiz_info?.name || `Part ${index + 1}`} 
+                        tabClassName="text-center custom-tab"
+                        style={{flexBasis: `calc(100% / var(--tab-count))`, fontWeight: 600}}
+                      >
+                        <div className="shadow-sm rounded-4 p-4 bg-white">
+                          {list.exam?.map((q, idx) => (
+                            <Question index={idx} key={`${q.id || idx}`} quiz={q} showResult />
+                          ))}
+                        </div>
+                      </Tab>
+                    ))}
+                  </Tabs>
+                )}
+              </Card>
+            </div>
+          )}
+
+          {/* Confirmation Modal for Retry */}
+          <CustomModal
+            isShow={showConfirmModal}
+            title="Bạn chắc chắn muốn làm lại bài thi"
+            content="Nhấn chắc chắn đồng nghĩa với việc kết quả vừa thi của bạn sẽ bị huỷ"
+            backdrop="static"
+            handleOk={confirmRetry}
+            handleCancel={() => setShowConfirmModal(false)}
+          />
+        </>
+      )}
     </PageContainer>
   );
 }
