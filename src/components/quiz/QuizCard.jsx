@@ -8,6 +8,7 @@ import SafeImage from "../common/SafeImage";
 import TextTruncated from "../common/TextTruncated";
 
 import TouchIcon from '@rsuite/icons/Touch';
+import { authService } from "@/services";
 
 function QuizCardOfCourse({
   _id,
@@ -21,13 +22,37 @@ function QuizCardOfCourse({
   const router = useRouter();
 
   const rawDescription = getRawText(description);
-  const navigateToDetail = () => {
-    router.push(`/courses/${_id}/${useExamMobile ? 'exam-mobile' : 'exam'}`);
-  };
 
-  const navigateToQuizDetail = (quizId) => {
-    router.push(`/quiz/${quizId}/${useExamMobile ? 'exam-mobile' : 'exam'}`);
+  const getUserInfo = async () => {
+    try {
+      return await authService.getUserInfo();
+    } catch (error) {
+      console.error("Error fetching user info:", error);
+      return null;
+    }
   };
+  
+  const navigate = async (path) => {
+    const user = await getUserInfo();
+    const isPremiumCourse = type === 'premium';
+    const isPremiumUser = user?.type === 'premium';
+    const isSubscriptionValid = user?.expiredAt === null || new Date(user?.expiredAt) > new Date();
+  
+    if (isPremiumCourse && (!isPremiumUser || !isSubscriptionValid)) {
+      router.push(`/payment`);
+    } else {
+      router.push(path);
+    }
+  };
+  
+  const navigateToDetail = () => {
+    navigate(`/courses/${_id}/${useExamMobile ? 'exam-mobile' : 'exam'}`);
+  };
+  
+  const navigateToQuizDetail = (quizId) => {
+    navigate(`/quiz/${quizId}/${useExamMobile ? 'exam-mobile' : 'exam'}`);
+  };
+  
 
   const renderPrice = ({is_free, price}) => {
     if (is_free) {

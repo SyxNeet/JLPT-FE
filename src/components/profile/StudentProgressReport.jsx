@@ -69,7 +69,7 @@ const StudentProgressReport = () => {
         <Message type="info">Chưa có dữ liệu báo cáo học tập cho cấp độ {selectedLevel}.</Message>
       ) : (
         <PanelGroup accordion defaultActiveKey={0}>
-          <Panel header="Điểm số và tiến độ" eventKey={0} collapsible>
+          <Panel header="Điểm số và tiến độ" eventKey={0} collapsible  style={{ maxHeight: "400px", height: "100%", overflowY: "auto"}}> 
             <Row>
               <Col xs={24}>
                 {/* Pass selectedLevel to ScoreTable */}
