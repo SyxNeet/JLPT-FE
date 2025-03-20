@@ -313,7 +313,16 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
 
     toggleShowModal(true);
   };
-
+  const showExitConfirmation = () => {
+    setModalData({
+      title: "Bạn chắc chắn muốn rời bài thi",
+      content: "Nhấn 'chắc chắn' đồng nghĩa với việc phần thi của bạn sẽ không được lưu lại",
+      isExit: true,
+      confirmText: "Chắc chắn",
+      cancelText: "Ở lại",
+    });
+    toggleShowModal(true);
+  };
   const handlePreSubmitAll = () => {
     setIsSubmittingAll(true);
     setModalData({
@@ -351,7 +360,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
       },
       justQuiz: true
     }));
-
+   
     // Set the quiz data before trying to reset the timer
     setTimeout(() => {
       // Safe check if the timer ref and resetTimer method exist
@@ -373,6 +382,37 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
   const renderExamContent = () => {
     return (
       <div className="mb-5">
+          {/* Floating Quit Button */}
+          <div
+          style={{
+            position: "fixed",
+            top: "69%",
+            left: "30px",
+            transform: "translateY(-50%)",
+            zIndex: 1000,
+          }}
+        >
+          <button
+            onClick={showExitConfirmation}
+            style={{
+              background: "transparent", // No background color
+              border: "none", // No border
+              padding: 0, // Remove default padding
+              cursor: "pointer", // Show pointer on hover
+              width: "60px", // Adjust button size
+              height: "60px", // Adjust button size
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <img
+              src="/images/down-btn.png" // Replace with your image URL
+              alt="Exit"
+              style={{ width: "40px", height: "40px" }} // Adjust image size
+            />
+          </button>
+        </div>
         <div className="d-flex justify-content-end mb-2">
 
 

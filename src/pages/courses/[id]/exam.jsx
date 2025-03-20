@@ -30,11 +30,11 @@ import {
 import { getQuizList, submitExam, attendCourseQuiz } from "@/redux/exam/examThunk";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { connect, useDispatch, useSelector } from "react-redux";
-import { Button, Col, Divider, Drawer, Row, Tag, Content, Placeholder, Loader, Message, Input, Toggle } from "rsuite";
+import { Button, Col, Divider, Drawer, Row, IconButton, Tag, Content, Placeholder, Loader, Message, Input, Toggle } from "rsuite";
 
 import ArrowLeftLineIcon from "@rsuite/icons/ArrowLeftLine";
 import ArrowRightLineIcon from "@rsuite/icons/ArrowRightLine";
-import { MdCheckCircleOutline, MdFileUpload } from "react-icons/md";
+import { MdKeyboardDoubleArrowLeft, MdFileUpload } from "react-icons/md";
 import { Trans } from "next-i18next";
 
 import { combineListLocales, localeItems } from "@/config/localeConfig";
@@ -96,7 +96,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
       const courseType = quizData?.course_info?.type;
 
       // console.log("courseType", courseType)
-      
+
 
       // Return 404 page if quizData is not found
       if (!quizData) {
@@ -117,7 +117,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
           },
         };
       }
-      
+
 
       const translation = await serverSideTranslations(
         locale,
@@ -135,7 +135,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
       //---------------------------------------------------------------
       return {
         props: {
-        ...translation,
+          ...translation,
           //-------------
           // commentList,
           // user
@@ -145,7 +145,7 @@ export const getServerSideProps = wrapper.getServerSideProps(
     }
 );
 
-function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, commentList, user }) {
+function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }) {
 
   //----------------------------------------------------------------------------------------
   // const [newComment, setNewComment] = useState(""); // State để lưu nội dung comment mới
@@ -256,7 +256,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   //   );
   // };
   //------------------------------------------------------------------------------
-  
+
   const [showModal, toggleShowModal] = useToggle(false);
   const [showQuizNavigation, toggleShowQuizNavigation] = useToggle(false);
   const [modalData, setModalData] = useState({
@@ -297,6 +297,63 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
     }
   }, [examMode]);
 
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (examMode) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    const handlePopState = (e) => {
+      if (examMode) {
+        e.preventDefault();
+        history.pushState(null, null, window.location.pathname);
+        showExitConfirmation();
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('popstate', handlePopState);
+    // Push initial state to enable popstate tracking
+    history.pushState(null, null, window.location.pathname);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [examMode]);
+
+  const showExitConfirmation = () => {
+    setModalData({
+      title: "Bạn chắc chắn muốn rời bài thi",
+      content: "Nhấn 'chắc chắn' đồng nghĩa với việc phần thi của bạn sẽ không được lưu lại",
+      isExit: true,
+      confirmText: "Chắc chắn",
+      cancelText: "Ở lại",
+    });
+    toggleShowModal(true);
+  };
+
+  const handleModalConfirm = () => {
+    if (modalData.isExit) {
+      window.location.href = `/courses/${quizInfo.course_id}`;
+    } else {
+      handleSubmit();
+    }
+  };
+
+  const handleExit = () => {
+    setIsSubmittingAll(false);
+    setModalData({
+      title: "Bạn chắc chắn muốn rời bài thi",
+      content: `Nhấn "Rời khỏi" đồng nghĩa với việc phần thi của bạn sẽ không được lưu lại`,
+      isExit: true,
+      onConfirm: () => window.location.href = `/courses/${quizInfo.course_id}`,
+    });
+    toggleShowModal(true);
+  };
+
   const breadcrumbItems = useMemo(() => {
     if (quizInfo?.id) {
       return [
@@ -334,7 +391,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
     const isLastSection = activeSection === quizSection.length - 1;
 
     // Create appropriate message based on whether it's the last section
-    let title = isLastSection ? "Bạn chắc chắn muốn nộp bài thi" : "Bạn chắc chắn muốn chuyển qua phần " + quizSection[activeSection+1]?.title
+    let title = isLastSection ? "Bạn chắc chắn muốn nộp bài thi" : "Bạn chắc chắn muốn chuyển qua phần " + quizSection[activeSection + 1]?.title
 
     let currentSectionTitle = quizSection[activeSection]?.title || `Phần ${activeSection + 1}`;
     let nextSectionTitle = !isLastSection ? quizSection[activeSection + 1]?.title || `Phần ${activeSection + 2}` : '';
@@ -426,6 +483,38 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
   const renderExamContent = () => {
     return (
       <div className="">
+        {/* Floating Quit Button */}
+        <div
+          style={{
+            position: "fixed",
+            top: "69%",
+            left: "30px",
+            transform: "translateY(-50%)",
+            zIndex: 1000,
+          }}
+        >
+          <button
+            onClick={showExitConfirmation}
+            style={{
+              background: "transparent", // No background color
+              border: "none", // No border
+              padding: 0, // Remove default padding
+              cursor: "pointer", // Show pointer on hover
+              width: "60px", // Adjust button size
+              height: "60px", // Adjust button size
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <img
+              src="/images/down-btn.png" // Replace with your image URL
+              alt="Exit"
+              style={{ width: "40px", height: "40px" }} // Adjust image size
+            />
+          </button>
+        </div>
+
         {/* ...rest of the content... */}
         <Row style={{ display: "flex", alignItems: "stretch" }}>
           {isDesktop ? (
@@ -479,9 +568,8 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                     {quizSection.map((section, idx) => (
                       <div
                         key={section.id}
-                        className={`shadow-sm pt-3 text-center ${
-                          activeSection === section.id ? "active-section" : ""
-                        }`}
+                        className={`shadow-sm pt-3 text-center ${activeSection === section.id ? "active-section" : ""
+                          }`}
                         style={{
                           width: "100%",
                           cursor: "pointer",
@@ -498,7 +586,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                                 ? "9px solid rgba(62, 103, 214, 1)"
                                 : "9px solid rgba(0, 177, 79, 1)",
                         }}
-                        // onClick={() => setActiveSection(section.id)} // Kích hoạt sự kiện onClick
+                      // onClick={() => setActiveSection(section.id)} // Kích hoạt sự kiện onClick
                       >
                         <span
                           style={{
@@ -536,7 +624,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                 {/* Audio player if quizInfo has audio field */}
                 {quizInfo?.audio && (
                   <div className="my-2">
-                      <CustomAudioPlayer src={quizInfo.audio} />
+                    <CustomAudioPlayer src={quizInfo.audio} />
                   </div>
                 )}
 
@@ -621,7 +709,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
           isShow={showModal}
           {...modalData}
           backdrop="static"
-          handleOk={handleSubmit}
+          handleOk={handleModalConfirm}
           handleCancel={toggleShowModal}
         ></CustomModal>
       </div>

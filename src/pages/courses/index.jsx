@@ -584,7 +584,15 @@ function SourcesPage({ query }) {
           </div>
         </Content>
       ) : null}
-      <Content className="container">
+      <Content
+        className="container"
+        style={{
+          backgroundImage: "url('/images/banner-qc.png')",
+          backgroundSize: "contain",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
         <Row
           className="d-flex justify-content-center align-items-center"
           style={isMobile ? {} : { minHeight: "480px" }}
