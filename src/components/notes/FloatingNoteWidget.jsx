@@ -416,7 +416,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         right: 0,
         bottom: bottomNavHeight + 'px', // Position above the bottom nav
         zIndex: 1005,
-        height: '40vh',
+        height: (panelType== 'list')? '' : '40vh',
         minHeight: '40vh',
         animation: 'slideUp 0.3s ease-out',
       };
@@ -529,7 +529,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         flex: 1,
         padding: '0 10px 10px 10px',
         height: isMobile ? "60%" : 'calc(100% - 90px)', // Adjusted for header and drag handle
-        maxHeight: isMobile ? 'calc(60vh - 100px)' : '300px', // Adjust to match the new panel height
+        maxHeight: isMobile ? '30vh' : '300px', // Adjust to match the new panel height
         msOverflowStyle: 'scrollbar',
         scrollbarWidth: 'thin',
         display: 'block'
