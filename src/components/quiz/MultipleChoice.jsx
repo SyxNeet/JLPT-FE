@@ -59,6 +59,7 @@ function MultipleChoice({
     for (let i = 0; i < items.length; i += itemsPerRow) {
       rows.push(items.slice(i, i + itemsPerRow));
     }
+    console.log("rows",rows)
     return rows;
   };
 
@@ -113,18 +114,16 @@ function MultipleChoice({
         {answerRows.map((row, rowIndex) => (
           <Row key={`row-${rowIndex}`} style={{  marginBottom: isMobile? '0px' : '15px'  }}>
             {row.map((item, colIndex) => {
-              const index = isMobile ? 
-                // For mobile: index is just the row index
-                rowIndex : 
-                // For desktop: calculate index based on 2 columns
-                rowIndex * 2 + colIndex;
+              let index = rowIndex
+              if (answerRows.length <= 2) 
+                index = rowIndex * 2 + colIndex;
                 
               return (
                 // Full width on mobile (xs=24), half width on desktop (xs=12)
                 <Col 
                   xs={24} 
                   sm={filteredAnswers.some(item => item.choice.length > 10) ? 24 : 12} 
-                  key={`col-${index}`} 
+                  key={`col-${colIndex}`} 
                   style={{ paddingBottom: '4px' }}
                 >
                   {/* Customize the radio/checkbox container */}
