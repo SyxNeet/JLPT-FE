@@ -484,7 +484,7 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
           {/* Action buttons below the result card */}
           <div className="d-flex justify-content-center mt-4 pb-3">
             <ButtonToolbar>
-              <div justified className="d-flex gap-3">
+              <div justified className="result-btn-grid">
                 <Button 
                   appearance="primary" 
                   onClick={handleRetryExam}
