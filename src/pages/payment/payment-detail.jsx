@@ -266,7 +266,7 @@ function PaymentPage({user}) {
                       fontWeight: "400",
                       fontSize: "20px",
                       letterSpacing: "0%"
-                      }}>{user.name}</span> </p>
+                      }}>{user.name} - {user.email}</span> </p>
                 </div>
 
               </div>

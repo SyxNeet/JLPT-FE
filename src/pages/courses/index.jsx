@@ -587,10 +587,22 @@ function SourcesPage({ query }) {
       <Content
         className="container"
         style={{
-          backgroundImage: "url('/images/banner-qc.png')",
-          backgroundSize: "contain",
+          backgroundImage: !isMobile ? "url('/images/banner-qc.png')" : undefined,
+          backgroundSize: !isMobile ? "cover" : "contain",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
+          width: !isMobile ? "100%" : undefined,
+          transition: "transform 0.3s ease-in-out",
+        }}
+        onMouseEnter={() => {
+          if (isMobile) {
+            document.querySelector(".container").style.transform = "scale(1.05)";
+          }
+        }}
+        onMouseLeave={() => {
+          if (isMobile) {
+            document.querySelector(".container").style.transform = "scale(1)";
+          }
         }}
       >
         <Row
