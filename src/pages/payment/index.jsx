@@ -41,7 +41,7 @@ function PaymentPage() {
   const router = useRouter();
   const { package: initialPackage, paymentMethod: initialPaymentMethod } = router.query;
 
-  const [selectedPackage, setSelectedPackage] = useState(initialPackage || "Gói T7");
+  const [selectedPackage, setSelectedPackage] = useState(initialPackage || "Gói T7/T12");
   const [paymentMethod, setPaymentMethod] = useState(initialPaymentMethod || "Chuyển khoản NH Việt Nam");
   const [saleMethod, setSaleMethod] = useState("- 5%");
   const [exchangeRate, setExchangeRate] = useState(170); // Default exchange rate
@@ -58,7 +58,7 @@ function PaymentPage() {
   };
   
   const packagePrices = {
-    "Gói T7": 835,
+    "Gói T7/T12": 835,
     "Gói T7+12": 1335,
     "Gói Trọn Đời": 1835,
   };
@@ -84,13 +84,13 @@ function PaymentPage() {
     const calculateFinalPrice = () => {
       const basePrice = packagePrices[selectedPackage];
       let finalPrice;
-    
+
       if (paymentMethod === "Chuyển khoản NH Việt Nam" || paymentMethod === "Thanh toán qua Momo") {
         finalPrice = basePrice * exchangeRate * 0.95;
       } else {
         finalPrice = basePrice;
       }
-    
+      console.log(Math.ceil(finalPrice / 1000) * 1000)
       return Math.ceil(finalPrice / 1000) * 1000; // Làm tròn lên bội số của 1000
     };
     
@@ -165,12 +165,12 @@ function PaymentPage() {
                   <div className="payment-list-grid p-4 ">
                     {/* Gói T7 */}
                     <div
-                      className={` card-payment-1 p-2 ${selectedPackage === "Gói T7" ? "selected" : ""}`}
-                      onClick={() => setSelectedPackage("Gói T7")}
+                      className={` card-payment-1 p-2 ${selectedPackage === "Gói T7/T12" ? "selected" : ""}`}
+                      onClick={() => setSelectedPackage("Gói T7/T12")}
                       style={{ cursor: "pointer" }}
                     >
                       <div className="order-details-card">
-                        <p className="text-name">Gói T7</p>
+                        <p className="text-name">Gói T7/T12</p>
                         <div className="text-align-end-1">
                           <span className="text-price-1">JP¥835</span>
                           <p className="text-date">
@@ -255,7 +255,7 @@ function PaymentPage() {
                             onChange={(e) => setSelectedPackage(e.target.value)}
                             style={{ marginLeft: "10px", padding: "5px" }}
                           >
-                            <option value="Gói T7">Gói T7</option>
+                            <option value="Gói T7/T12">Gói T7/T12</option>
                             <option value="Gói T7+12">Gói T7+12</option>
                             <option value="Gói Trọn Đời">Gói Trọn Đời</option>
                           </select>
@@ -327,7 +327,7 @@ function PaymentPage() {
                             onChange={(e) => setSelectedPackage(e.target.value)}
                             style={{ marginLeft: "10px", padding: "5px" }}
                           >
-                            <option value="Gói T7">Gói T7</option>
+                            <option value="Gói T7/T12">Gói T7/T12</option>
                             <option value="Gói T7+12">Gói T7+12</option>
                             <option value="Gói Trọn Đời">Gói Trọn Đời</option>
                           </select>

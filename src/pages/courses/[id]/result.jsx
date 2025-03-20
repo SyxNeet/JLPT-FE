@@ -190,7 +190,6 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
           score: 0,
           totalCorrectAnswer: 0,
           totalSkipAnswer: 0,
-          totalQuestion: section.quiz.questionCount,
         });
         
         totalRows += 1;
@@ -222,7 +221,7 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
                   )}
                   <td>{row.group}</td>
                   <td className="text-center">{row.score}</td>
-                  <td className="text-center">{row.totalCorrectAnswer}/{row.totalQuestion}</td>
+                  <td className="text-center">{row.totalCorrectAnswer}/{row.totalQuestions}</td>
                   <td className="text-center">{row.totalSkipAnswer}</td>
                   {row.isFirstInSection && (
                   <td rowSpan={row.rowspan} className="align-middle section-cell">

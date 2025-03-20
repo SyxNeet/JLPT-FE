@@ -536,7 +536,15 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
             {filteredNotes.map((note) => (
               <List.Item
                 key={note.id}
-                style={{ marginBottom: "10px", padding: '10px', cursor: 'pointer' , backgroundColor: "#ccefdc", borderRadius: "10px", border: "2px solid #02B150"}}
+                style={{ 
+                  marginBottom: "10px", 
+                  padding: '10px', 
+                  cursor: 'pointer', 
+                  backgroundColor: "#ccefdc", 
+                  borderRadius: "10px", 
+                  border: "2px solid #02B150", 
+                  textAlign: 'left' // Align content to the left
+                }}
                 onClick={() => handleNoteClick(note)}
               >
                 <FlexboxGrid align="middle">
@@ -546,13 +554,15 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       fontWeight: 'bold',
-                      color: "#02B150"
+                      color: "#02B150",
+                      textAlign: 'left' // Align title to the left
                     }}>
                       {note.title}
                     </div>
                     <div style={{
                       fontSize: '11px',
                       color: '#02B150',
+                      textAlign: 'left' // Align date to the left
                     }}>
                       {formatDate(note.created_at || note.createdAt)}
                     </div>
@@ -743,7 +753,9 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
                   border: '1px dashed #02B15080',
                   borderRadius: '4px',
                   height: '100%',
-                  overflowY: 'auto'
+                  overflowY: 'auto',
+                  textAlign: 'left', // Align content to the left
+                  color: '#000' // Set text color to black
                 }}
               >
                 {currentNote.content}

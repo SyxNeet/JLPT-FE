@@ -65,7 +65,7 @@ function PaymentPage({user}) {
   const [exchangeRate, setExchangeRate] = useState(170);
   const [finalPrice, setFinalPrice] = useState(0);
   const packagePrices = {
-    "Gói T7": 835,
+    "Gói T7/T12": 835,
     "Gói T7+12": 1335,
     "Gói Trọn Đời": 1835,
   };
