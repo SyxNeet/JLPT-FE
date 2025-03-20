@@ -369,12 +369,11 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
     };
 
     if (isSubmittingAll) {
-      // Submit all sections and redirect to results
       dispatch(submitExam({
         payload: {
           ...quizData,
           attend_course_id: attendCourseId,
-          submit_all: true // Add flag to indicate submitting all sections
+          submit_all: true
         }
       }));
       dispatch(updateSubmitStatus(attendCourseId));
@@ -382,7 +381,6 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
       return;
     }
 
-    // Original behavior for submitting next section
     dispatch(submitExam({
       payload: {
         ...quizData,
@@ -396,20 +394,22 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
       return;
     }
 
-    // Set the quiz data before trying to reset the timer
     dispatch(setActiveSection(activeSection));
     dispatch(setQuizData(fullQuiz[activeSection]));
     dispatch(setActiveQuizIndex(0));
 
-    // Add a short delay to ensure the Timer component has been re-rendered with new duration
+    // Reset timer
     setTimeout(() => {
-      // Safe check if the timer ref and resetTimer method exist
       if (timerRef.current && typeof timerRef.current.resetTimer === 'function') {
         timerRef.current.resetTimer();
-      } else {
-        console.warn('Timer resetTimer method is not available');
       }
     }, 100);
+
+    // Scroll the questions container to top
+    const questionsContainer = document.querySelector('.rounded-4.p-4');
+    if (questionsContainer) {
+      questionsContainer.scrollTop = 0;
+    }
 
     toggleShowModal();
   };
