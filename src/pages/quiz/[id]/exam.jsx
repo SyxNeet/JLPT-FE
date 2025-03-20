@@ -441,36 +441,6 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
     return (
       <div className="mb-5">
           {/* Floating Quit Button */}
-          <div
-          style={{
-            position: "fixed",
-            top: "69%",
-            left: "30px",
-            transform: "translateY(-50%)",
-            zIndex: 1000,
-          }}
-        >
-          <button
-            onClick={showExitConfirmation}
-            style={{
-              background: "transparent", // No background color
-              border: "none", // No border
-              padding: 0, // Remove default padding
-              cursor: "pointer", // Show pointer on hover
-              width: "60px", // Adjust button size
-              height: "60px", // Adjust button size
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <img
-              src="/images/down-btn.png" // Replace with your image URL
-              alt="Exit"
-              style={{ width: "40px", height: "40px" }} // Adjust image size
-            />
-          </button>
-        </div>
         <Row>
           <Col xs={16} xl={18}>
             <div className="shadow-sm rounded-4 p-4">

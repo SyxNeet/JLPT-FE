@@ -120,6 +120,8 @@ const MobileBottomNav = () => {
 
 // Widget container for desktop
 const DesktopWidgets = () => {
+  const [showWidgets, setShowWidgets] = useState(true);
+
   return (
     <div 
       style={{
@@ -132,24 +134,50 @@ const DesktopWidgets = () => {
         zIndex: 998
       }}
     >
-      {/* <div style={{ position: 'relative', height: '50px', width: '50px' }}>
-        <TranslationWidget />
-      </div> */}
+      {/* Toggle button */}
+      <button
+        onClick={() => setShowWidgets(!showWidgets)}
+        style={{
+          background: 'transparent',
+          border: 'none',
+          padding: 0,
+          cursor: 'pointer',
+          width: '40px',
+          height: '40px',
+          marginLeft: "10px",
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: showWidgets ? 'rotate(0deg)' : 'rotate(180deg)',
+          transition: 'transform 0.3s ease'
+        }}
+      >
+        <img
+          src="/images/down-btn.png"
+          alt="Toggle widgets"
+          style={{ width: '40px', height: '40px' }}
+        />
+      </button>
       
-      {/* Memo widget (stays at original position) */}
-      <div style={{ position: 'relative', height: '50px', width: '50px' }}>
-        <FloatingNoteWidget />
-      </div>
-      
-      {/* Sketch canvas widget (positioned lower) */}
-      <div style={{ 
-        position: 'relative', 
-        height: '50px', 
-        width: '50px',
-        marginTop: '20px' /* Added margin to push it down */
-      }}>
-        <SketchCanvasWidget />
-      </div>
+      {/* Only render widgets if showWidgets is true */}
+      {showWidgets && (
+        <>
+          {/* Memo widget */}
+          <div style={{ position: 'relative', height: '50px', width: '50px' }}>
+            <FloatingNoteWidget />
+          </div>
+          
+          {/* Sketch canvas widget */}
+          <div style={{ 
+            position: 'relative', 
+            height: '50px', 
+            width: '50px',
+            marginTop: '20px'
+          }}>
+            <SketchCanvasWidget />
+          </div>
+        </>
+      )}
     </div>
   );
 };
