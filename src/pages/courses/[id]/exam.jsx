@@ -297,32 +297,76 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
     }
   }, [examMode]);
 
-  // useEffect(() => {
-    // const handleBeforeUnload = (e) => {
-    //   if (examMode) {
-    //     e.preventDefault();
-    //     e.returnValue = '';
-    //   }
-    // };
+  useEffect(() => {
+    const handleNavigation = (e) => {
+      if (examMode) {
+        e.preventDefault();
+        showExitConfirmation();
+      }
+    };
 
-    // const handlePopState = (e) => {
-    //   if (examMode) {
-    //     e.preventDefault();
-    //     history.pushState(null, null, window.location.pathname);
-    //     showExitConfirmation();
-    //   }
-    // };
+    // Add click event listener to all navigation menu items
+    const navLinks = document.querySelectorAll('nav a, .nav-link');
+    navLinks.forEach(link => {
+      link.addEventListener('click', handleNavigation);
+    });
 
-    // window.addEventListener('beforeunload', handleBeforeUnload);
-    // window.addEventListener('popstate', handlePopState);
+    return () => {
+      // Clean up event listeners
+      navLinks.forEach(link => {
+        link.removeEventListener('click', handleNavigation);
+      });
+    };
+  }, [examMode]);
+
+  useEffect(() => {
+    // Handle navigation/menu clicks
+    const handleNavigation = (e) => {
+      if (examMode) {
+        e.preventDefault(); 
+        showExitConfirmation();
+      }
+    };
+
+    // Handle browser back button
+    const handlePopState = (e) => {
+      if (examMode) {
+        e.preventDefault();
+        // Push current state back to prevent navigation
+        window.history.pushState(null, null, window.location.pathname);
+        showExitConfirmation();
+      }
+    };
+
+    // Handle browser/tab close
+    const handleBeforeUnload = (e) => {
+      if (examMode) {
+        e.preventDefault();
+        e.returnValue = ''; // Required for Chrome
+        return ''; // Required for other browsers
+      }
+    };
+
+    // Add all event listeners
+    const navLinks = document.querySelectorAll('nav a, .nav-link');
+    navLinks.forEach(link => {
+      link.addEventListener('click', handleNavigation);
+    });
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
     // Push initial state to enable popstate tracking
-    // history.pushState(null, null, window.location.pathname);
+    window.history.pushState(null, null, window.location.pathname);
 
-    // return () => {
-    //   window.removeEventListener('beforeunload', handleBeforeUnload);
-    //   window.removeEventListener('popstate', handlePopState);
-    // };
-  // }, [examMode]);
+    // Cleanup
+    return () => {
+      navLinks.forEach(link => {
+        link.removeEventListener('click', handleNavigation);
+      });
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [examMode]);
 
   const showExitConfirmation = () => {
     setModalData({

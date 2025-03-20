@@ -260,6 +260,64 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
     // }
   }, [examMode]);
 
+  useEffect(() => {
+    // Handle navigation/menu clicks
+    const handleNavigation = (e) => {
+      if (examMode) {
+        e.preventDefault(); 
+        showExitConfirmation();
+      }
+    };
+
+    // Handle browser back button
+    const handlePopState = (e) => {
+      if (examMode) {
+        e.preventDefault();
+        // Push current state back to prevent navigation
+        window.history.pushState(null, null, window.location.pathname);
+        showExitConfirmation();
+      }
+    };
+
+    // Handle browser/tab close
+    const handleBeforeUnload = (e) => {
+      if (examMode) {
+        e.preventDefault();
+        e.returnValue = ''; // Required for Chrome
+        return ''; // Required for other browsers
+      }
+    };
+
+    // Add all event listeners
+    const navLinks = document.querySelectorAll('nav a, .nav-link');
+    navLinks.forEach(link => {
+      link.addEventListener('click', handleNavigation);
+    });
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
+    // Push initial state to enable popstate tracking
+    window.history.pushState(null, null, window.location.pathname);
+
+    // Cleanup
+    return () => {
+      navLinks.forEach(link => {
+        link.removeEventListener('click', handleNavigation);
+      });
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [examMode]);
+
+
+  const handleModalConfirm = () => {
+    if (modalData.isExit) {
+      window.location.href = `/quiz/${quizInfo.id}`; // Note: Changed to quiz URL
+    } else {
+      handleSubmit();
+    }
+  };
+
   const breadcrumbItems = useMemo(() => {
     if (quizInfo?.id) {
       return [
@@ -413,19 +471,8 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
             />
           </button>
         </div>
-        <div className="d-flex justify-content-end mb-2">
-
-
-          <NoSSR>
-            {!isDesktop && (
-              <Button className="ms-3" onClick={toggleShowQuizNavigation}>
-                {tExam("view_all_questions")}
-              </Button>
-            )}
-          </NoSSR>
-        </div>
         <Row>
-          <Col xs={24} xl={18}>
+          <Col xs={16} xl={18}>
             <div className="shadow-sm rounded-4 p-4">
               {quizList.length > 0 &&
                 quizList.map((quiz, index) => (
@@ -435,9 +482,9 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
             </div>
           </Col>
           <NoSSR>
-            {isDesktop ? (
               <Col
                 xl={6}
+                xs={10}
                 style={{
                   position: "fixed", // This makes it fixed at the right
                   top: "60px", // Start from top with some spacing
@@ -516,22 +563,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
                   </div>
                 </div>
               </Col>
-            ) : (
-              <Drawer
-                open={showQuizNavigation}
-                onClose={toggleShowQuizNavigation}
-                size="xs"
-              >
-                <Drawer.Header>
-                  <Drawer.Title>{tExam("review_your_answers")}</Drawer.Title>
-                </Drawer.Header>
-                <Drawer.Body>
-                  <QuizNavigation
-                    onSelect={() => toggleShowQuizNavigation(false)}
-                  />
-                </Drawer.Body>
-              </Drawer>
-            )}
+            
           </NoSSR>
 
         </Row>
