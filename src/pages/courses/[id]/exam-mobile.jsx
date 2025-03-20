@@ -538,7 +538,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                   <BiChevronUp size={24} />
                 </div>
                 
-                <div className="d-flex flex-column">
+                <div className="d-flex flex-column" style={{ width: "90%"}}>
                   {/* Horizontal scrollable navigation - with padding for collapse button */}
                   <div
                     style={{
@@ -615,39 +615,66 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
             {/* Collapsed state - show toggle button inline with audio player */}
             {isNavCollapsed && (
               <div className="w-100">
-                <Row className="align-items-center">
-                  {/* Audio Player - 90% width */}
-                  <Col xs={21}>
-                    {quizInfo?.audio && (
+                {quizInfo?.audio ? (
+                  <Row 
+                    className="align-items-center"
+                    style={{
+                      backgroundColor: "transparent" // Set transparent background for the row
+                    }}
+                  >
+                    {/* Audio Player - 90% width */}
+                    <Col xs={21}>
                       <div className="my-2">
                         <CustomAudioPlayer src={quizInfo.audio} />
                       </div>
-                    )}
-                  </Col>
-                  
-                  {/* Expand button - 10% width */}
-                  <Col xs={3} className="d-flex">
-                    <div 
-                      onClick={toggleNavigation}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: "40px",
-                        height: "40px",
-                        color: "white",
-                        marginTop: "10px",
-                        cursor: "pointer",
-                        backgroundColor: "#02B150",
-                        borderRadius: "50%",
-                        border: "1px solid rgba(255,255,255,0.5)",
-                        boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
-                      }}
-                    >
-                      <BiChevronDown size={24} />
-                    </div>
-                  </Col>
-                </Row>
+                    </Col>
+                    
+                    {/* Expand button - 10% width */}
+                    <Col xs={3} className="d-flex">
+                      <div 
+                        onClick={toggleNavigation}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "40px",
+                          height: "40px",
+                          color: "white",
+                          marginTop: "10px",
+                          cursor: "pointer",
+                          backgroundColor: "#02B150",
+                          borderRadius: "50%",
+                          border: "1px solid rgba(255,255,255,0.5)",
+                          boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
+                        }}
+                      >
+                        <BiChevronDown size={24} />
+                      </div>
+                    </Col>
+                  </Row>
+                ) : (
+                  <div 
+                    onClick={toggleNavigation}
+                    style={{
+                      position: "absolute",
+                      top: "5px", // Adjust position above the section
+                      right: "10px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "40px",
+                      height: "40px",
+                      color: "white",
+                      cursor: "pointer",
+                      backgroundColor: "#02B150",
+                      borderRadius: "50%",
+                      border: "1px solid rgba(255,255,255,0.5)",
+                      boxShadow: "0 2px 4px rgba(0,0,0,0.2)"
+                    }}
+                  >
+                    <BiChevronDown size={24} />
+                  </div>
+                )}
               </div>
             )}
 

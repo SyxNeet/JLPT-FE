@@ -136,6 +136,7 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
 
   // Toggle detailed results visibility
   const toggleResultsVisibility = () => {
+    setShowAnalysis(false); // Hide analysis when showing results
     setShowResults(!showResults);
   };
 
@@ -502,7 +503,6 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
                   appearance="primary" 
                   onClick={toggleResultsVisibility}
                   className="button-exam-3"
-                  disabled={showAnalysis} // Disable when showing analysis
                 >
                   <span>{showResults ? "Ẩn đáp án" : "Đáp án"}</span>
                 </Button>

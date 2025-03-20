@@ -25,7 +25,7 @@ ins {
     justify-content: center;
   }
   .rs-drawer-content {
-    background-color: #CCEFDCE5;
+    background-color: transparent;
     height: auto;
     border-radius: 0 0 20px 20px;
   }
@@ -596,7 +596,7 @@ ins {
   @media (max-width: 390px){
     width: 100px;
     span{
-      font-size: 18px;
+      font-size: 16px;
     }    
   }
 }
