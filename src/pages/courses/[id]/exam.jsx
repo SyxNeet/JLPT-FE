@@ -11,6 +11,7 @@ import Timer from "@/components/quiz/Timer";
 import { useScreenSize } from "@/contexts/ScreenSizeContext";
 import useToggle from "@/hooks/useToggle";
 import { wrapper } from "@/redux";
+import { CustomAudioPlayer } from "@/components/quiz/AudioPlayer"; // Add CustomAudioPlayer
 import {
   selectActiveQuiz,
   selectIsPracticeMode,
@@ -333,7 +334,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
     const isLastSection = activeSection === quizSection.length - 1;
 
     // Create appropriate message based on whether it's the last section
-    let title = isLastSection ? "Bạn chắc chắn muốn nộp bài thi" : "Bạn chắc chắn muốn chuyển qua phần " + quizSection[activeSection]?.title
+    let title = isLastSection ? "Bạn chắc chắn muốn nộp bài thi" : "Bạn chắc chắn muốn chuyển qua phần " + quizSection[activeSection+1]?.title
 
     let currentSectionTitle = quizSection[activeSection]?.title || `Phần ${activeSection + 1}`;
     let nextSectionTitle = !isLastSection ? quizSection[activeSection + 1]?.title || `Phần ${activeSection + 2}` : '';
@@ -535,14 +536,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz, 
                 {/* Audio player if quizInfo has audio field */}
                 {quizInfo?.audio && (
                   <div className="my-2">
-                    <audio
-                      controls
-                      className="w-100"
-                      key={`audio-${activeSection}-${quizInfo.id}`}
-                    >
-                      <source src={quizInfo.audio} type="audio/mpeg" />
-                      Your browser does not support the audio element.
-                    </audio>
+                      <CustomAudioPlayer src={quizInfo.audio} />
                   </div>
                 )}
 

@@ -26,7 +26,7 @@ import { MdFileUpload } from "react-icons/md";
 import { combineListLocales, localeItems } from "@/config/localeConfig";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import useLocale from "@/hooks/useLocale";
-
+import { CustomAudioPlayer } from "@/components/quiz/AudioPlayer"; // Add CustomAudioPlayer
 import ArrowLeftLineIcon from "@rsuite/icons/ArrowLeftLine";
 import ArrowRightLineIcon from "@rsuite/icons/ArrowRightLine";
 
@@ -412,10 +412,7 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex }) {
                 {/* Audio player if quizInfo has audio field */}
                 {quizInfo?.audio && (
                   <div className="my-2">
-                    <audio controls className="w-100" key={`audio-${activeSection}-${quizInfo.id}`}>
-                      <source src={quizInfo.audio} type="audio/mpeg" />
-                      Your browser does not support the audio element.
-                    </audio>
+                      <CustomAudioPlayer src={quizInfo.audio} />
                   </div>
                 )}
 

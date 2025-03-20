@@ -111,13 +111,13 @@ function SourcesPage({ query }) {
   const [selectedYear, setSelectedYear] = useState(query.year || null);
   const [yearOptions, setYearOptions] = useState([]);
 
-  const {
-    data: { data: courceList} = {},
-    error: courseListError,
-    isLoading: courceListIsLoading,
-  } = useSWR(["courceList"], () =>
-    courseService.getTrendingCourses(formatQuery())
-  );
+  // const {
+  //   data: { data: courceList} = {},
+  //   error: courseListError,
+  //   isLoading: courceListIsLoading,
+  // } = useSWR(["courceList"], () =>
+  //   courseService.getTrendingCourses(formatQuery())
+  // );
 
   const {
     data: { data: sourceList, totalPage } = {},
@@ -230,38 +230,38 @@ function SourcesPage({ query }) {
   };
 
   // MINH HỌA CHO CÁC KHÓA HỌC PHỔ BIẾN
-  const renderTrendingCourceList = () => {
-    if (courceListIsLoading) {
-      // TODO: Improve loading card placeholder
-      return (
-        <div>
-          <Placeholder.Paragraph rows={8} />
-          <Loader backdrop content="loading..." vertical />
-        </div>
-      );
-    }
+  // const renderTrendingCourceList = () => {
+  //   if (courceListIsLoading) {
+  //     // TODO: Improve loading card placeholder
+  //     return (
+  //       <div>
+  //         <Placeholder.Paragraph rows={8} />
+  //         <Loader backdrop content="loading..." vertical />
+  //       </div>
+  //     );
+  //   }
 
-    if (!courceList?.length) {
-      return (
-        <Message showIcon type="info" header="No Results Found" className="pt-3">
-          Chưa có khóa học.
-        </Message>
-      );
-    }
-    const limitedSourceList = courceList;
+  //   if (!courceList?.length) {
+  //     return (
+  //       <Message showIcon type="info" header="No Results Found" className="pt-3">
+  //         Chưa có khóa học.
+  //       </Message>
+  //     );
+  //   }
+  //   const limitedSourceList = courceList;
 
-    return (
-      <div className="source-list-grid" style={{gap: "50px"}}>
-        {limitedSourceList.map((item) => (
-          <QuizCardOfCourse 
-            key={item.id} 
-            {...item} 
-            useExamMobile={isMobile} // Pass flag to use mobile URL when on mobile
-          />
-        ))}
-      </div>
-    );
-  };
+  //   return (
+  //     <div className="source-list-grid" style={{gap: "50px"}}>
+  //       {limitedSourceList.map((item) => (
+  //         <QuizCardOfCourse 
+  //           key={item.id} 
+  //           {...item} 
+  //           useExamMobile={isMobile} // Pass flag to use mobile URL when on mobile
+  //         />
+  //       ))}
+  //     </div>
+  //   );
+  // };
 
   const renderSourceList = () => {
     if (sourceListIsLoading) {
@@ -587,11 +587,11 @@ function SourcesPage({ query }) {
       <Content className="container">
         <Row
           className="d-flex justify-content-center align-items-center"
-          style={isMobile ? {} : { minHeight: "624px" }}
+          style={isMobile ? {} : { minHeight: "480px" }}
         >
           <Col xs={24} md={24} lg={18}>
             <div className="ps-lg-3">
-              {showSourceList ? renderSourceList() : renderTrendingCourceList()}
+              {showSourceList ? renderSourceList() : <div></div>}
             </div>
           </Col>
         </Row>

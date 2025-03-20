@@ -232,7 +232,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
     setIsSubmittingAll(false);
     const isLastSection = activeSection === quizSection.length - 1;
 
-    let title = isLastSection ? "Bạn chắc chắn muốn nộp bài thi" : "Bạn chắc chắn muốn chuyển qua phần " + quizSection[activeSection]?.title;
+    let title = isLastSection ? "Bạn chắc chắn muốn nộp bài thi" : "Bạn chắc chắn muốn chuyển qua phần " + quizSection[activeSection+1]?.title;
 
     let currentSectionTitle = quizSection[activeSection]?.title || `Phần ${activeSection + 1}`;
     let nextSectionTitle = !isLastSection ? quizSection[activeSection + 1]?.title || `Phần ${activeSection + 2}` : '';
