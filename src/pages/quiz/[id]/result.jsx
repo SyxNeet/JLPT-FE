@@ -163,7 +163,7 @@ function ExamResult({ quizInfo, quizList, examResult }) {
                   >
                     <div className="shadow-sm rounded-4">
                       {quizList.map(({ id }, index) => (
-                        <Question index={index} key={id} showResult />
+                        <Question sectionGroup={quizInfo.group} index={index} key={id} showResult />
                       ))}
                     </div>
                   </Tab>

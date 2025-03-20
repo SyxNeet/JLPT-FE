@@ -553,7 +553,7 @@ function ExamResult({ quizInfo, quizList, examResult, fullQuiz }) {
                       >
                         <div className="shadow-sm rounded-4 p-4 bg-white">
                           {list.exam?.map((q, idx) => (
-                            <Question index={idx} key={`${q.id || idx}`} quiz={q} showResult />
+                            <Question sectionGroup={list.quiz_info.group} index={idx} key={`${q.id || idx}`} quiz={q} showResult />
                           ))}
                         </div>
                       </Tab>

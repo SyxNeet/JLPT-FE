@@ -297,32 +297,32 @@ function QuizExam({ quizInfo, quizList, activeQuizIndex, quizSection, fullQuiz }
     }
   }, [examMode]);
 
-  useEffect(() => {
-    const handleBeforeUnload = (e) => {
-      if (examMode) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
+  // useEffect(() => {
+    // const handleBeforeUnload = (e) => {
+    //   if (examMode) {
+    //     e.preventDefault();
+    //     e.returnValue = '';
+    //   }
+    // };
 
-    const handlePopState = (e) => {
-      if (examMode) {
-        e.preventDefault();
-        history.pushState(null, null, window.location.pathname);
-        showExitConfirmation();
-      }
-    };
+    // const handlePopState = (e) => {
+    //   if (examMode) {
+    //     e.preventDefault();
+    //     history.pushState(null, null, window.location.pathname);
+    //     showExitConfirmation();
+    //   }
+    // };
 
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    window.addEventListener('popstate', handlePopState);
+    // window.addEventListener('beforeunload', handleBeforeUnload);
+    // window.addEventListener('popstate', handlePopState);
     // Push initial state to enable popstate tracking
-    history.pushState(null, null, window.location.pathname);
+    // history.pushState(null, null, window.location.pathname);
 
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      window.removeEventListener('popstate', handlePopState);
-    };
-  }, [examMode]);
+    // return () => {
+    //   window.removeEventListener('beforeunload', handleBeforeUnload);
+    //   window.removeEventListener('popstate', handlePopState);
+    // };
+  // }, [examMode]);
 
   const showExitConfirmation = () => {
     setModalData({
