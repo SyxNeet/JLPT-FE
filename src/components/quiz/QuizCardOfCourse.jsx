@@ -72,7 +72,7 @@ function QuizCardOfCourse({
         className="quiz-card-container cursor-pointer card-course"
         // onClick={navigateToDetail}
       >
-        <div className="d-flex flex-column justify-content-between p-3 h-100 ">
+        <div className="d-flex flex-column justify-content-between h-100 " style={{padding: "1rem 0"}}>
           <div className="d-flex flex-column justify-content-center align-items-center">
             <span
               className="h5 fw-500 text-color-inherit text-decoration-none"
