@@ -263,8 +263,14 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
     }
   };
 
+  // Add a new state to track if note is being created
+  const [isCreatingNote, setIsCreatingNote] = useState(false);
+
   const handleCreateNote = async () => {
+    if (isCreatingNote) return; // Prevent duplicate creation
+    
     try {
+      setIsCreatingNote(true); // Set flag when starting creation
       if (formValue.title && formValue.content) {
         const newNote = await noteService.createNote({
           title: formValue.title,
@@ -273,7 +279,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
 
         if (newNote) {
           // Refresh the notes list
-          fetchNotes();
+          await fetchNotes();
           // Reset form and go back to list view
           setFormValue({ title: '', content: '' });
           setActivePanel('list');
@@ -283,6 +289,16 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
     } catch (err) {
       setError('Failed to create note. Please try again later.');
       console.error(err);
+    } finally {
+      setIsCreatingNote(false); // Reset flag after creation attempt
+    }
+  };
+
+  // Remove the handleCreateNoteBlur function as it's causing duplicate creations
+  // Instead, update the Form to use onSubmit
+  const handleFormSubmit = () => {
+    if (formValue.title && formValue.content) {
+      handleCreateNote();
     }
   };
 
@@ -348,12 +364,6 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
     }
   };
 
-  const handleCreateNoteBlur = () => {
-    if (formValue.title && formValue.content) {
-      handleCreateNote();
-    }
-  };
-
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
@@ -405,8 +415,9 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
         left: 0,
         right: 0,
         bottom: bottomNavHeight + 'px', // Position above the bottom nav
-        height: '40vh', // Increase from 30vh to 60vh (60% of viewport height)
         zIndex: 1005,
+        height: '40vh',
+        minHeight: '40vh',
         animation: 'slideUp 0.3s ease-out',
       };
     } else {
@@ -651,8 +662,9 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
                 size="sm"
                 color="green"
                 onClick={handleCreateNote}
+                disabled={isCreatingNote}
               >
-                Lưu
+                {isCreatingNote ? 'Đang lưu...' : 'Lưu'}
               </Button>
             ) : (
               <IconButton
@@ -684,6 +696,7 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
             model={noteModel}
             formValue={formValue}
             onChange={setFormValue}
+            onSubmit={handleFormSubmit}
             style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
           >
             <Form.Group style={{ marginBottom: '10px' }}>
@@ -713,7 +726,6 @@ const FloatingNoteWidget = ({ isMobile = false }) => {
                 accepter={Textarea} 
                 value={formValue.content}
                 placeholder="Nội dung"
-                onBlur={handleCreateNoteBlur}
               />
             </Form.Group>
           </Form>
