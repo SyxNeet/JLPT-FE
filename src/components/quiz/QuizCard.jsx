@@ -79,7 +79,7 @@ function QuizCardOfCourse({
               // href={`/quiz/${_id}`}
             >
               <TextTruncated lines={1} className="text-center" >
-                <span lines={1} style={{color: "rgba(0, 0, 0, 1)", fontWeight: "600", fontSize: "26px"}}>{title}</span>
+                <span lines={1} style={{color: "rgba(0, 0, 0, 1)", fontWeight: "600", fontSize: "24px"}}>{title}</span>
               </TextTruncated>
             </span>
             {/* <div class="d-flex">
