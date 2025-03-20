@@ -174,6 +174,19 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
     }
   }, [isSubmitted, attendCourseId]);
 
+  useEffect(() => {
+    setTimeout(() => {
+    const questionElement = document.getElementById(`top-quiz`);
+    if (questionElement) {
+      questionElement.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'start'
+      });
+    }
+  }, 500);
+  }, [activeSection]);
+
+
   // Completely replace the useEffect that calls attendCourseQuiz 
   // with a more robust solution using localStorage
   useEffect(() => {
@@ -555,11 +568,11 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
                     className="mb-0"
                   >
                     {/* Hide scrollbar for Chrome/Safari */}
-                    <style jsx>{`
+                    {/* <style jsx>{`
                       div::-webkit-scrollbar {
                         display: none;
                       }
-                    `}</style>
+                    `}</style> */}
 
                     {quizList.map((quiz, index) => {
                       // Check if question has been answered
@@ -688,7 +701,7 @@ function QuizExamMobile({ quizInfo, quizList, activeQuizIndex, quizSection, full
         </div>
 
         {/* Add padding to the content to account for the fixed section */}
-        <div style={{ paddingTop: `${fixedSectionHeight}px` }}>
+        <div style={{ paddingTop: `${fixedSectionHeight}px` }} id="top-quiz">
           {/* Questions and Answers */}
           <Col xs={24}>
             <div
