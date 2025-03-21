@@ -8,7 +8,11 @@
     "sitemap": "next-sitemap",
     "start": "next start",
     "lint": "next lint",
-    "format": "prettier --write . --log-level warn"
+    "format": "prettier --write . --log-level warn",
+    "pm2:start": "pm2 start ecosystem.config.js",
+    "pm2:dev": "pm2 start ecosystem.config.js --env development",
+    "pm2:stop": "pm2 stop ecosystem.config.js",
+    "pm2:delete": "pm2 delete ecosystem.config.js"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^16.3.0",
